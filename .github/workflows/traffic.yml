@@ -1,0 +1,71 @@
+name: traffic
+
+# Daily accumulation of repository view counts. The traffic API returns about
+# 14 days, so the job keeps one row per date on the stats branch and sums them.
+# pull_request is intentionally absent: this job reads a secret and pushes a branch.
+# If TRAFFIC_TOKEN is not configured the job succeeds and does nothing.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  accumulate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Skip when TRAFFIC_TOKEN is unset
+        id: gate
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TRAFFIC_TOKEN}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "TRAFFIC_TOKEN is not set. Skipping the traffic update."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Write accumulated counters and push the stats branch
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git fetch origin stats || true
+          history_args=()
+          if git cat-file -e origin/stats:traffic-history.json 2>/dev/null; then
+            git show origin/stats:traffic-history.json > /tmp/traffic-history.json
+            history_args=(--history /tmp/traffic-history.json)
+          fi
+          python .github/scripts/traffic_stats.py \
+            --repo "$REPO" \
+            --dest /tmp/traffic-out \
+            "${history_args[@]}"
+          if git rev-parse --verify origin/stats >/dev/null 2>&1; then
+            git checkout -B stats origin/stats
+          else
+            git checkout --orphan stats
+            git rm -rf . >/dev/null
+          fi
+          cp /tmp/traffic-out/traffic-history.json /tmp/traffic-out/unique-visitors.json \
+            /tmp/traffic-out/uniques-14d.json .
+          git add traffic-history.json unique-visitors.json uniques-14d.json
+          if git diff --cached --quiet; then
+            echo "traffic: counters unchanged"
+            exit 0
+          fi
+          git -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            -c user.name="github-actions[bot]" \
+            commit -m "chore: update repository traffic counters"
+          git push origin stats

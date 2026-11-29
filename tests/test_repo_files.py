@@ -63,9 +63,16 @@ def test_all_third_party_actions_pinned_to_sha() -> None:
 def test_no_secrets_and_no_pull_request_target() -> None:
     for path in [*WORKFLOWS.glob("*.yml"), REPO / "action.yml"]:
         text = path.read_text()
-        assert not re.search(r"secrets\.[A-Za-z_]", text), path.name
         assert "secrets: inherit" not in text, path.name
         assert "pull_request_target" not in text, path.name
+        if path.name == "traffic.yml":
+            assert re.fullmatch(
+                r"(?s).*secrets\.TRAFFIC_TOKEN.*",
+                text,
+            )
+            assert not re.search(r"secrets\.(?!TRAFFIC_TOKEN\b)[A-Za-z_]", text), path.name
+            continue
+        assert not re.search(r"secrets\.[A-Za-z_]", text), path.name
 
 
 def test_ci_and_selftest_are_read_only() -> None:
@@ -83,6 +90,7 @@ def test_website_workflow_is_read_only_sha_pinned_and_does_not_deploy() -> None:
     assert wf["permissions"] == {"contents": "read"}
     on = wf["on"]
     assert set(on) == {"pull_request", "push"}
+    assert on["pull_request"] is None or "paths" not in (on["pull_request"] or {})
     assert "main" in on["push"]["branches"]
     expected_paths = [
         "website/**",
@@ -90,7 +98,6 @@ def test_website_workflow_is_read_only_sha_pinned_and_does_not_deploy() -> None:
         "bench/external/results.json",
         ".github/workflows/website.yml",
     ]
-    assert on["pull_request"]["paths"] == expected_paths
     assert on["push"]["paths"] == expected_paths
     assert "pull_request_target" not in text
     assert "id-token" not in text
