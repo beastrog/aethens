@@ -63,9 +63,16 @@ def test_all_third_party_actions_pinned_to_sha() -> None:
 def test_no_secrets_and_no_pull_request_target() -> None:
     for path in [*WORKFLOWS.glob("*.yml"), REPO / "action.yml"]:
         text = path.read_text()
-        assert not re.search(r"secrets\.[A-Za-z_]", text), path.name
         assert "secrets: inherit" not in text, path.name
         assert "pull_request_target" not in text, path.name
+        if path.name == "traffic.yml":
+            assert re.fullmatch(
+                r"(?s).*secrets\.TRAFFIC_TOKEN.*",
+                text,
+            )
+            assert not re.search(r"secrets\.(?!TRAFFIC_TOKEN\b)[A-Za-z_]", text), path.name
+            continue
+        assert not re.search(r"secrets\.[A-Za-z_]", text), path.name
 
 
 def test_ci_and_selftest_are_read_only() -> None:
