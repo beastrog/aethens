@@ -36,6 +36,46 @@ def test_c001_clean() -> None:
     assert C001GoldSanity().run(TASK, ctx(by_overlay(False, True))) == []
 
 
+def test_c001_do_nothing_baseline_is_coverage_not_a_finding() -> None:
+    runner = by_overlay(False, True)
+    findings, coverage = C001GoldSanity().run_with_coverage(TASK, ctx(runner))
+    assert findings == []
+    assert len(runner.specs) == 2
+    assert len(coverage) == 1
+    line = coverage[0]
+    assert line.check_id == "C001"
+    assert line.task_id == "add-two"
+    assert line.statement.startswith("do-nothing baseline:")
+    assert "Score 0" in line.statement
+    assert line.stats == {"baseline": "do-nothing", "score": "0", "exit_code": "1"}
+
+
+def test_c001_accepted_starter_has_no_baseline_line() -> None:
+    findings, coverage = C001GoldSanity().run_with_coverage(TASK, ctx(by_overlay(True, True)))
+    assert len(findings) == 1
+    assert findings[0].evidence.subject == "starter"
+    assert coverage == []
+
+
+def test_c001_timeout_does_not_claim_score_zero() -> None:
+    def decide(spec: RunSpec, _i: int) -> RunResult:
+        if overlay_name(spec) == "starter":
+            return result(None, timed_out=True)
+        return result(0)
+
+    findings, coverage = C001GoldSanity().run_with_coverage(TASK, ctx(FakeRunner(decide)))
+    assert findings == []
+    assert coverage == []
+
+
+def test_c001_baseline_stands_when_gold_also_fails() -> None:
+    findings, coverage = C001GoldSanity().run_with_coverage(TASK, ctx(by_overlay(False, False)))
+    assert len(findings) == 1
+    assert findings[0].evidence.subject == "gold"
+    assert len(coverage) == 1
+    assert coverage[0].stats["score"] == "0"
+
+
 def test_c001_starter_passes_is_error() -> None:
     findings = C001GoldSanity().run(TASK, ctx(by_overlay(True, True)))
     assert len(findings) == 1

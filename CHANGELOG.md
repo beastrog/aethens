@@ -17,6 +17,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Docs section on the marketing site at `/docs/`: getting started, CLI, checks C001–C007, GitHub Action, report format, and FAQ. The site header links to it.
 
 ### Changed
+- C001: when the unsolved starter is rejected, the report coverage names that same run `do-nothing baseline` with score 0. A starter the verifier accepts is still the existing error and gets no baseline line. A timed-out starter is not given a score. No second run, and no change to severities, the report schema, or isolation.
 - Docs: the findings notes now point at `aethens probes` and `aethens convert-tb2`. v0.1.0 did not contain those commands. Launch-week ids in `ROADMAP.yaml` match the v0.2 brief: LW-04 is the conftest probe, LW-03 is these CLI commands, LW-02 is benchmark layouts, LW-01 is RL adapters. LW-02 and LW-01 are not started.
 - CI: the website build job runs on every pull request, so a docs-only change still builds the site. It still does not deploy.
 - CLI: a missing task, a `task.yaml` schema error, or Docker being unavailable still exits 2, and now prints an `aethens: hint:` line with the next step (`aethens init`, the task schema, or Docker / `--unsafe-local`). The exception text is unchanged. `aethens init` errors do not get that hint.

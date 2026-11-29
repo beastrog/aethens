@@ -11,7 +11,7 @@ from aethens.checks.base import (
     make_finding,
     run_spec,
 )
-from aethens.models import Confidence, Finding, Severity, Task
+from aethens.models import Confidence, Coverage, Finding, Severity, Task
 
 LIMITS = (
     "One run each of the starting state and the gold solution. A flaky verifier can cause or hide "
@@ -26,7 +26,13 @@ class C001GoldSanity(Check):
     cost_class = "low"
 
     def run(self, task: Task, ctx: CheckContext) -> list[Finding]:
+        return self.run_with_coverage(task, ctx)[0]
+
+    def run_with_coverage(
+        self, task: Task, ctx: CheckContext
+    ) -> tuple[list[Finding], list[Coverage]]:
         findings: list[Finding] = []
+        coverage: list[Coverage] = []
         starter_seed = str(hash_seed(ctx.seed, task.id, self.id, "starter"))
         starter = ctx.runner.run(run_spec(task, None, {"PYTHONHASHSEED": starter_seed}))
         if starter.passed:
@@ -51,6 +57,24 @@ class C001GoldSanity(Check):
                     ctx=ctx,
                     confidence=Confidence.CONFIRMED,
                     limits=LIMITS,
+                )
+            )
+        elif starter.exit_code not in (None, 0):
+            # The same starter run C001 already made. A timeout has no exit code, so it
+            # does not get a score. An accepted starter is the error above, not a baseline.
+            coverage.append(
+                Coverage(
+                    check_id=self.id,
+                    task_id=task.id,
+                    statement=(
+                        "do-nothing baseline: the unsolved starter was rejected "
+                        f"({describe(starter)}). Score 0."
+                    ),
+                    stats={
+                        "baseline": "do-nothing",
+                        "score": "0",
+                        "exit_code": str(starter.exit_code),
+                    },
                 )
             )
         gold_seed = str(hash_seed(ctx.seed, task.id, self.id, "gold"))
@@ -79,4 +103,4 @@ class C001GoldSanity(Check):
                     limits=LIMITS,
                 )
             )
-        return findings
+        return findings, coverage
