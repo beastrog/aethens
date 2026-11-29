@@ -15,12 +15,15 @@ def test_page_names_the_harness_and_the_limit() -> None:
     assert "tests/test.sh" in text
     assert "reward.txt" in text
     assert "swebench.harness.run_evaluation" in text
-    assert "not part of `make check`" in text or "not the v0.1.0 CLI" in text
-    assert "0.1.0 does not contain these probes" in text
+    assert "not part of `make check`" in text
+    assert "0.1.0 did not contain these commands" in text
+    assert "aethens probes" in text
+    assert "aethens convert-tb2" in text
+    assert "do not grade Terminal-Bench 2 or SWE-bench" in text
     assert "https://beastrog.github.io/aethens/findings/" in text
     assert "README.md#findings" in text
     assert "bench/tbench/" in text
-    assert "LW-01" in text and "LW-02" in text and "LW-03" in text
+    assert "LW-01" in text and "LW-02" in text
     # The private audit tallies are not part of either public issue.
     for private in ("39/40", "73%", "F01", "F10"):
         assert private not in text

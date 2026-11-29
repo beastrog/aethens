@@ -13,8 +13,10 @@ const base = import.meta.env.BASE_URL;
       What we reported, after checking it with their harness.
     </h1>
     <p class="mt-6 text-paper/90">
-      These notes name defects in other people’s benchmarks. The Terminal-Bench 2 converter and the
-      SWE-bench patch probes that surfaced them are not part of the v0.1.0 release. Each result was
+      These notes name defects in other people’s benchmarks. They were not part of the v0.1.0 release.
+      The CLI can now write unreviewed partial-gold and mutant overlays (<code class="text-gold">aethens probes</code>)
+      and convert a local Terminal-Bench 2 checkout (<code class="text-gold">aethens convert-tb2</code>).
+      Those commands do not grade either benchmark. Each published result was
       confirmed with that benchmark’s own harness, not with Aethens’ grader. The policy for findings
       that are not yet public is
       <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>.

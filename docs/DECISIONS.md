@@ -348,4 +348,13 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   `MissingFileError` (points at `aethens init`), `SchemaError` (points at `aethens-task/v1`),
   and `DockerUnavailableError` (Docker, or `--unsafe-local` with the isolation warning).
   `aethens init` failures are not given an audit hint.
+- D-091 (launch-week CLI, no check-semantics change) `aethens probes` writes unreviewed
+  overlays: partial-gold blanks the last module-level function of the last gold Python
+  file, and one mutant uses `select_mutants(..., cap=1)` with the task id as salt.
+  JSON `label_source` is null. No C003 sidecar is written, so an unreviewed label cannot
+  become a confirmed finding. `aethens convert-tb2` calls `aethens.tb2convert.convert_tree`,
+  the same converter as `bench/tbench/convert_tb2.py`, moved into the package so a wheel
+  can run it. The converter's oracle container is unchanged (root, network, the task's
+  own `solve.sh`). `DockerRunner` flags are untouched. No new dependency. A first-DTSTART
+  check is not part of this command.
 

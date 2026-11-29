@@ -2,17 +2,20 @@
 
 Two findings about other people's benchmarks are public, because the maintainer filed them on 27 Nov 2026. The short notes are the [README Findings section](https://github.com/beastrog/aethens/blob/main/README.md#findings) and the site [Findings](https://beastrog.github.io/aethens/findings/) page. This page says what was probed, where the steps live, and which harness confirmed each result. It does not add a finding that is not already in those issues.
 
-`aethens` 0.1.0 does not contain these probes. It audits `aethens-task/v1` Python tasks with checks C001–C007. Shipping the probes in the CLI, loading these benchmarks from the CLI, and RL adapters are tracked as LW-01, LW-02 and LW-03 in [ROADMAP.yaml](../ROADMAP.yaml) and are not started. The accuracy tables in the README are this repository's own bench. They are not a measurement of Terminal-Bench 2 or SWE-bench.
+`aethens` 0.1.0 did not contain these commands. The CLI now writes two unreviewed candidate overlays (`aethens probes`) and can convert a local Terminal-Bench 2 checkout (`aethens convert-tb2`). Those commands do not grade Terminal-Bench 2 or SWE-bench. The grades below were confirmed with each benchmark's own harness. Built-in benchmark layouts (LW-02) and RL adapters (LW-01) are not started. The accuracy tables in the README are this repository's own bench. They are not a measurement of Terminal-Bench 2 or SWE-bench.
 
 Nothing below was graded by Aethens' own report. Each result was confirmed by running the benchmark's harness.
 
 ## What is in this repository
 
-There is no probe script for either finding.
+`aethens probes TASK --out DIR` reads one `aethens-task/v1` directory and writes two overlays. It does not run the verifier and does not write a C003 label (`label_source` in the JSON is null).
 
-`bench/tbench/` (`fetch_tb2.sh`, `convert_tb2.py`, `run_tb2.py`) converts Terminal-Bench 2 tasks into the Aethens task format so they can run under the unchanged sandbox. It does not contain the `constraints-scheduling` calendar, and converted tasks are not committed. It is not part of `make check` and it is not the v0.1.0 CLI.
+- `partial-gold/` is the gold overlay with the last top-level function of the last Python file replaced by `raise NotImplementedError("partial gold")`. Other gold files are copied unchanged. This is the shape of a gold patch missing its last hunk. It is not a SWE-bench patch, and no SWE-bench instance is included.
+- `mutant/` is the same overlay with one C004 mutant applied (`--seed`, default 0).
 
-SWE-bench candidate patches are not in the tree. The public issue offers the patch files and the official `report.json` privately. `audits/private/` is gitignored and is not a published source.
+`aethens convert-tb2 --tb2 CHECKOUT --out DIR` is the Terminal-Bench 2 converter. The same function is `python bench/tbench/convert_tb2.py`. It needs Docker, a local checkout (fetch with `bench/tbench/fetch_tb2.sh`), and the task images already pulled. The oracle container runs that task's `solve.sh` as root with network so the gold overlay can be captured. That preparation does not change `aethens audit` isolation. Converted tasks are not committed. The command is not part of `make check`.
+
+The `constraints-scheduling` calendar is not in this repository. SWE-bench candidate patches are not in the tree. The public issue offers the patch files and the official `report.json` privately. `audits/private/` is gitignored and is not a published source. A first-`DTSTART` check is not shipped.
 
 ## Terminal-Bench 2: `constraints-scheduling`
 

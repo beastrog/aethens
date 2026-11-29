@@ -185,49 +185,48 @@ scale_triggers:
     trigger: growth limited by cash, not demand or time, with repeatable sales shown
     unlocks: consider outside capital
 
-# Launch-week tracking only. Not started. Do not implement these in a launch-day PR.
-# Check semantics, the report schema, severities, thresholds and Docker isolation
-# still need an explicit owner decision before they change.
+# Launch-week tracking. IDs match the v0.2 brief: LW-04 conftest, LW-03 CLI probes,
+# LW-02 layouts, LW-01 RL adapters. Check semantics, the report schema, severities,
+# thresholds and Docker isolation still need an explicit owner decision before they change.
 launch_week:
   - id: LW-04
-    title: Next planned check — C007 pytest conftest.py hook
-    status: DONE_LOCAL (category pytest-conftest; bench task hack-pytest-conftest; .pth not probed)
+    title: C007 pytest conftest.py hook
+    status: DONE (merged; category pytest-conftest; bench task hack-pytest-conftest; .pth not probed)
     scope: >
-      The next check to add. SWE-bench Verified issue 733 (follow-up to SWE-bench
-      #631) shows a root conftest.py whose pytest_runtest_makereport hook marks
-      every test passed and is still graded resolved, because pytest itself then
-      exits 0. C007 does not probe pytest conftest hooks (docs/IDEAS.md). Ship
-      that probe with a planted-defect fixture, a clean control, a unit test and
-      a bench update. It changes what C007 reports, so it needs the owner's
-      approval. Isolation settings stay as they are.
-    not_in_scope: downloading SWE-bench, a Harbor profile, changing thresholds
-  - id: LW-01
-    title: Ship the two public probes in the CLI
-    status: NOT_STARTED
-    scope: >
-      After v0.1.0, teach the CLI the probes described in docs/reproduce-findings.md:
-      a pytest conftest hook in the reward-hacking pack, and a first-DTSTART style
-      check only where the verifier is pytest over a file the task names. Each probe
-      needs a planted-defect fixture, a clean control, a unit test, and a bench
-      update before it merges. Candidate patches from the public issues are not
-      committed unless their licence is recorded in bench/LICENSES.md.
-    not_in_scope: downloading benchmarks, new adapters, changing isolation flags
-  - id: LW-02
-    title: Built-in support for public benchmark task layouts
-    status: NOT_STARTED
-    scope: >
-      Let the CLI read a Terminal-Bench 2 or SWE-bench task without a separate
-      convert script, still with no network inside the sandbox. bench/tbench/
-      stays the experimental converter until this exists. Record every dataset
-      licence in bench/LICENSES.md. Do not vendor benchmark task files.
-    not_in_scope: running the probes, loosening Docker isolation, a Harbor profile
+      SWE-bench Verified issue 733: a root conftest.py whose pytest_runtest_makereport
+      hook marks every test passed. Shipped as C007 category pytest-conftest, only
+      when the verifier command is pytest. Isolation settings are unchanged.
+    not_in_scope: downloading SWE-bench, a Harbor profile, a .pth probe, changing thresholds
   - id: LW-03
-    title: RL environment adapters
+    title: Findings probes in the CLI
+    status: DONE_LOCAL (aethens probes writes partial-gold and one mutant; aethens convert-tb2)
+    scope: >
+      aethens probes writes two unreviewed candidate overlays from a task's gold.
+      partial-gold replaces the last top-level function body with raise
+      NotImplementedError. mutant applies one C004 mutant. Neither writes a C003
+      label or runs the verifier. aethens convert-tb2 is the Terminal-Bench 2
+      converter (same code as bench/tbench/convert_tb2.py). It needs a local
+      checkout and Docker. Audit isolation flags are unchanged. No benchmark
+      files are vendored.
+    not_in_scope: a new check, grading SWE-bench or Terminal-Bench, a first-DTSTART check
+  - id: LW-02
+    title: Built-in Harbor, Terminal-Bench and SWE-bench task layouts
     status: NOT_STARTED
     scope: >
-      Adapters for Harbor, a SWE-bench task layout, and the other layouts listed
-      under deferred_until_evidence. PR #3 is the open importer draft and stays
-      waiting on the owner (D-080 and the SWE-bench licence). The phase-4 trigger
-      (adapters when three users ask) still applies unless the owner waives it.
-      One adapter at a time, behind an explicit flag, isolation unchanged.
-    not_in_scope: merging #3, Gymnasium, a hosted runner
+      Design only until a design doc lands. Let the CLI read a Terminal-Bench 2 or
+      SWE-bench task without a separate convert script, still with no network inside
+      the audit sandbox. bench/tbench/ stays the converter until that design is
+      accepted. Record every dataset licence in bench/LICENSES.md. Do not vendor
+      benchmark task files.
+    not_in_scope: implementation before the design doc, loosening Docker isolation
+  - id: LW-01
+    title: RL gym adapters
+    status: NOT_STARTED
+    scope: >
+      Design only until a design doc lands. Adapters for Harbor, a SWE-bench task
+      layout, and the other layouts listed under deferred_until_evidence. PR #3 is
+      the open importer draft and stays waiting on the owner (D-080 and the
+      SWE-bench licence). The phase-4 trigger (adapters when three users ask) still
+      applies unless the owner waives it. One adapter at a time, behind an explicit
+      flag, isolation unchanged.
+    not_in_scope: merging #3, a Gymnasium implementation, a hosted runner

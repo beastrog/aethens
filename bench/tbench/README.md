@@ -32,6 +32,8 @@ run in the unmodified image before it counts.
 ```sh
 bench/tbench/fetch_tb2.sh /path/to/terminal-bench-2          # pinned 2fd12b88
 docker pull alexgshaw/<task>:20251031                        # per task, see task.toml
+aethens convert-tb2 --tb2 /path/to/terminal-bench-2 --out /tmp/tb2 \
+  --only example-task-a,example-task-b --docker "sg docker -c"   # same converter
 python bench/tbench/convert_tb2.py --tb2 /path/to/terminal-bench-2 --out /tmp/tb2 \
   --only example-task-a,example-task-b --docker "sg docker -c"   # --docker only if needed
 python bench/tbench/run_tb2.py /tmp/tb2/tasks /tmp/tb2/out --budget standard

@@ -19,7 +19,7 @@ import traceback
 from pathlib import Path
 
 from aethens import __version__
-from aethens.adapters import load_tasks
+from aethens.adapters import load_task, load_tasks
 from aethens.audit import run_audit
 from aethens.checks import (
     C001GoldSanity,
@@ -34,10 +34,12 @@ from aethens.checks import (
 )
 from aethens.errors import AethensError, DockerUnavailableError, MissingFileError, SchemaError
 from aethens.models import Budget, Report, Severity
+from aethens.probes import one_mutant, partial_gold, read_gold, write_probes
 from aethens.report import render_json, render_markdown
 from aethens.runner import DockerRunner, LocalRunner, Runner
 from aethens.runner.docker import LEDGER
 from aethens.scaffold import write_example
+from aethens.tb2convert import convert_tree
 
 ALL_CHECKS: dict[str, type[Check]] = {
     "C001": C001GoldSanity,
@@ -63,6 +65,8 @@ examples:
   aethens init demo
   aethens audit demo --budget smoke --check C001
   aethens audit path/to/task --format markdown --fail-on warning
+  aethens probes demo --out /tmp/probes
+  aethens convert-tb2 --tb2 /path/to/terminal-bench-2 --out /tmp/tb2
 
 exit codes:
   0  no finding at or above --fail-on
@@ -162,6 +166,55 @@ def build_parser() -> argparse.ArgumentParser:
         default="aethens-task",
         help="directory to create (default: %(default)s)",
     )
+    probes = sub.add_parser(
+        "probes",
+        help="write unreviewed partial-gold and mutant candidate overlays",
+        description=(
+            "Write two candidate overlays from the task's gold directory. "
+            "partial-gold replaces the last top-level function body with "
+            'raise NotImplementedError("partial gold"). '
+            "mutant applies one deterministic C004 mutant (--seed, default 0). "
+            "This does not run the verifier and does not write a C003 label. "
+            "label_source in the JSON is null until a person reviews the files."
+        ),
+    )
+    probes.add_argument("path", help="a task directory (contains task.yaml)")
+    probes.add_argument("--out", required=True, help="directory to create; refuses to overwrite")
+    probes.add_argument(
+        "--seed",
+        type=int,
+        default=0,
+        help="seed for the one mutant (default: %(default)s)",
+    )
+    probes.add_argument(
+        "--kind",
+        choices=["partial-gold", "mutant", "both"],
+        default="both",
+        help="which overlays to write (default: %(default)s)",
+    )
+    convert = sub.add_parser(
+        "convert-tb2",
+        help="convert a local Terminal-Bench 2 checkout into aethens tasks",
+        description=(
+            "Convert a local Terminal-Bench 2 checkout into aethens-task/v1 directories. "
+            "Needs Docker and the task images already pulled. The oracle container runs "
+            "the task's solve.sh as root with network; that is preparation, and it does "
+            "not change aethens audit isolation. Converted tasks are not committed. "
+            "This command is not part of make check. Nothing from the benchmark is vendored."
+        ),
+    )
+    convert.add_argument("--tb2", required=True, help="checkout directory")
+    convert.add_argument(
+        "--out",
+        required=True,
+        help="output directory (conversion.json plus tasks)",
+    )
+    convert.add_argument("--only", default="", help="comma-separated task names")
+    convert.add_argument(
+        "--docker",
+        default="",
+        help='command prefix for docker, for example "sg docker -c"',
+    )
     return parser
 
 
@@ -249,6 +302,42 @@ def _print_tool_error(exc: AethensError) -> None:
         print(f"aethens: hint: {hint}", file=sys.stderr)
 
 
+def _probes(path: str, out: str, seed: int, kind: str) -> int:
+    try:
+        task = load_task(path)
+        files = read_gold(task.root / task.gold)
+        built = []
+        if kind in ("partial-gold", "both"):
+            built.append(partial_gold(files))
+        if kind in ("mutant", "both"):
+            built.append(one_mutant(files, seed=seed, salt=task.id))
+        written = write_probes(Path(out), built)
+    except AethensError as exc:
+        _print_tool_error(exc)
+        return EXIT_TOOL_ERROR
+    for folder in written:
+        print(folder)
+    print(
+        "These overlays are unreviewed. label_source is null. "
+        "They are not C003 labels, and the verifier was not run."
+    )
+    return EXIT_OK
+
+
+def _convert_tb2(tb2: str, out: str, only: str, docker_prefix: str) -> int:
+    try:
+        log = convert_tree(Path(tb2), Path(out), only=only, docker_prefix=docker_prefix)
+    except AethensError as exc:
+        _print_tool_error(exc)
+        return EXIT_TOOL_ERROR
+    except OSError as exc:
+        print(f"aethens: error: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_TOOL_ERROR
+    for name, row in log.items():
+        print(name, row["status"], row.get("reason", row.get("oracle_reward", "")))
+    return EXIT_OK
+
+
 def _init(path: str) -> int:
     try:
         written = write_example(Path(path))
@@ -272,6 +361,10 @@ def _main(argv: list[str] | None) -> int:
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     if args.command == "init":
         return _init(args.path)
+    if args.command == "probes":
+        return _probes(args.path, args.out, args.seed, args.kind)
+    if args.command == "convert-tb2":
+        return _convert_tb2(args.tb2, args.out, args.only, args.docker)
     if args.command != "audit":
         parser.print_help()
         return EXIT_OK
