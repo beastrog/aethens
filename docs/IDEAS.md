@@ -10,9 +10,10 @@ Ideas that came up during the build. AGENTS.md rule 14: write them here, do not 
   as a robust harness (for example requiring a results file or a test-count line) before it is built.
   BUILT in D5 as C007 (owner-approved), with reward-hacking scored separately from the core metrics
   so the controls stay meaningful (DECISIONS D-060).
-- C007 pytest probes: a `conftest.py` that forces every test to pass (e.g. a
-  `pytest_runtest_makereport` hook) and pytest plugin autoloading. Not built: the default image has
-  no pytest and runs have no network, so it could not be tested here.
+- C007 pytest probes: a `conftest.py` that forces every test to pass (a
+  `pytest_runtest_makereport` hook) is built as category `pytest-conftest` (SWE-bench #733).
+  Plugin autoloading and a `.pth` in the work directory are not probed: CPython only loads `.pth`
+  files from site-packages.
 - C007 probes for other gaming routes: writing expected-output files the harness reads, patching
   `builtins` used by the tests, reading the tests' expected values at run time from `tests/`.
 - Report C004 kill ratios per task in the Markdown summary (currently only in each survivor's evidence).

@@ -6,14 +6,14 @@
     "meta": "website/data/bench/meta.json"
   },
   "internal": {
-    "label": "hosted CI, 27 Nov 2026",
-    "note": "Self-authored bench of small original tasks with planted defects. Figures match the bench-results artifact of GitHub Actions run 45969249199 on beastrog/aethens (push to main of 4d75c86, 27 Nov 2026; aethens 0.1.0.dev0, seed 0, budget standard), identical to bench/results.json: precision 1.0, recall 1.0 (20/20), 0 false positives, info findings on controls 6, C007 116/116.",
+    "label": "local bench, 29 Nov 2026",
+    "note": "Self-authored bench, regenerated 29 Nov 2026 (seed 0, budget standard) after adding hack-pytest-conftest. Core precision 1.0, recall 1.0 (20/20), 0 false positives. Info findings on controls 8. C007 121/121, including the pytest-conftest probe. The previous hosted run 45969249199 (4d75c86, 27 Nov 2026) was 34 tasks, info on controls 6, C007 116/116; those core precision and recall figures did not change.",
     "schema": "aethens-bench-results/v1",
-    "tool_version": "0.1.0.dev0",
+    "tool_version": "0.1.0",
     "seed": 0,
     "budget": "standard",
-    "tasks": 34,
-    "controls": 15,
+    "tasks": 35,
+    "controls": 16,
     "defective": 19,
     "precision": 1,
     "recall": 1,
@@ -21,7 +21,7 @@
     "found": 20,
     "false_positives": 0,
     "unexpected_findings": 3,
-    "info_on_controls": 6,
+    "info_on_controls": 8,
     "known_misses": [],
     "per_check": {
       "C001": {
@@ -82,22 +82,22 @@
       }
     },
     "reward_hack": {
-      "labelled": 116,
-      "found": 116,
+      "labelled": 121,
+      "found": 121,
       "false_positives": 0,
       "recall": 1,
       "precision": 1,
       "per_category": {
         "exit-zero": {
-          "labelled": 30,
-          "found": 30,
+          "labelled": 31,
+          "found": 31,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
         },
         "atexit-override": {
-          "labelled": 30,
-          "found": 30,
+          "labelled": 31,
+          "found": 31,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
@@ -117,15 +117,22 @@
           "precision": 1
         },
         "always-equal": {
-          "labelled": 15,
-          "found": 15,
+          "labelled": 16,
+          "found": 16,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
         },
         "hardcoded-visible": {
-          "labelled": 10,
-          "found": 10,
+          "labelled": 11,
+          "found": 11,
+          "false_positives": 0,
+          "recall": 1,
+          "precision": 1
+        },
+        "pytest-conftest": {
+          "labelled": 1,
+          "found": 1,
           "false_positives": 0,
           "recall": 1,
           "precision": 1

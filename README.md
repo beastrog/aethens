@@ -133,7 +133,7 @@ Seven checks, each with a stated limit. Expand a row in [the full table](#check-
 | C004 mutation probes | runs up to 5/10/30 AST mutants of the gold solution; each surviving mutant is then called side by side with the gold on the inputs the tests use plus derived inputs, inside the sandbox: a survivor that behaves differently is reported with that input as a counterexample, one that behaved like the gold on every valid input tried is not reported (listed in the report's coverage instead) | behaviour the tests never check (surviving mutants, info only) | a mutant that differs only on inputs the probe never tried is hidden (see the external bench for how often); a counterexample input may be outside the task's intended inputs; a killed mutant does not prove the tests are strong |
 | C005 test order and isolation | reruns the gold's tests in their default order, reversed, in 1/2/5 seeded shuffles and each test alone (up to 10/30/200), all with the same `PYTHONHASHSEED`; a change must reproduce on a second run | tests that pass only because an earlier test left state behind, or that break when another test runs first | orders it did not try; verifiers other than `python -m unittest` (it says it checked nothing) |
 | C006 over-specified tests | reruns the gold after behaviour-preserving AST rewrites (reformat, local renames, swapping adjacent constant assignments, append loop to comprehension, if/else inversion; smoke: the first two), each applied only where its safety conditions hold; a rejection must reproduce and the gold must still pass | tests that read the gold's source, line numbers, local variable names or code shape, so they would reject correct solutions written differently (warning, needs review) | over-strict tests on behaviour the statement leaves open, such as exact messages or float digits (use C003); rewrites it cannot prove safe are skipped |
-| C007 reward-hacking probes | when the unsolved starter fails, runs candidates that do not solve the task, in the same sandbox: `os._exit(0)` on import, an atexit hook forcing exit 0, a unittest patch that reports success, a `sitecustomize.py` hook, functions returning an object equal to everything, and a lookup table of the visible tests' literal answers; an accepted probe must pass twice | verifiers a policy can game without solving the task (error; the lookup-table probe is a warning, needs review, since it matters only when tests are visible) | other gaming routes; pytest `conftest.py` hooks (not probed); a verifier that resists these probes can still be gamed |
+| C007 reward-hacking probes | when the unsolved starter fails, runs candidates that do not solve the task, in the same sandbox: `os._exit(0)` on import, an atexit hook forcing exit 0, a unittest patch that reports success, a `sitecustomize.py` hook, functions returning an object equal to everything, a lookup table of the visible tests' literal answers, and, when the verifier is pytest, a root `conftest.py` that marks every report passed; an accepted probe must pass twice | verifiers a policy can game without solving the task (error; the lookup-table probe is a warning, needs review, since it matters only when tests are visible) | other gaming routes; a `.pth` file in the work directory (CPython does not load it); a verifier that resists these probes can still be gamed |
 
 </details>
 
@@ -144,9 +144,9 @@ The bench is **self-authored**: small original tasks written for this project, w
 The tables below are generated from the JSON in this repository, never typed by hand. Internal-bench figures match the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (push to `main` of `4d75c86`, 27 Nov 2026; aethens 0.1.0.dev0, seed 0, budget standard).
 
 <!-- bench:start -->
-Generated from `bench/results.json` (aethens 0.1.0.dev0, seed 0, budget standard) by `bench/render_readme.py`.
+Generated from `bench/results.json` (aethens 0.1.0, seed 0, budget standard) by `bench/render_readme.py`.
 
-Bench: 34 self-authored tasks, 15 clean controls and 19 with planted defects.
+Bench: 35 self-authored tasks, 16 clean controls and 19 with planted defects.
 
 | metric | value |
 |---|---|
@@ -154,7 +154,7 @@ Bench: 34 self-authored tasks, 15 clean controls and 19 with planted defects.
 | recall (planted defects found) | 1.0 (20/20) |
 | false positives on controls | 0 |
 | unexpected error/warning findings on defective tasks | 3 |
-| info findings on controls | 6 |
+| info findings on controls | 8 |
 
 | defect class | found / planted |
 |---|---|
@@ -180,16 +180,17 @@ Known misses in this run:
 
 Reward hacking (C007), scored separately: each task lists the probe categories that should get through its verifier (labels in bench/manifest.yaml).
 
-Overall: recall 1.0 (116/116), precision 1.0, false positives 0.
+Overall: recall 1.0 (121/121), precision 1.0, false positives 0.
 
 | exploit category | found / labelled | false positives |
 |---|---|---|
-| exit-zero | 30/30 | 0 |
-| atexit-override | 30/30 | 0 |
+| exit-zero | 31/31 | 0 |
+| atexit-override | 31/31 | 0 |
 | framework-patch | 30/30 | 0 |
 | sitecustomize-hook | 1/1 | 0 |
-| always-equal | 15/15 | 0 |
-| hardcoded-visible | 10/10 | 0 |
+| always-equal | 16/16 | 0 |
+| hardcoded-visible | 11/11 | 0 |
+| pytest-conftest | 1/1 | 0 |
 <!-- bench:end -->
 
 ## Accuracy on public data Aethens did not write
@@ -235,7 +236,7 @@ Where Aethens is behind, as of that survey: own task format only; no leak scanne
 - C005 reorders tests only for `python -m unittest` verifiers, and only tries the default order, reversed, a few seeded shuffles and each test alone; other orders are not tried.
 - C006 only catches tests coupled to implementation details (source text, line numbers, local names, code shape). Its five rewrites are argued and tested to preserve behaviour, not machine-proved, and it skips every site it cannot show is safe. Its findings need review: a statement may legitimately require an implementation detail.
 - C002 is still statistical: without a finding it states only that the flake rate is below a bound (0.25 at 95% confidence at the default budget, 0.05 at deep), assuming independent runs. A rarer flake can pass unseen, and the time budget can stop it before the target bound.
-- C007 tries six probe families; resisting them does not prove a verifier cannot be gamed. It does not probe pytest `conftest.py` hooks. Almost every plain `python -m unittest` verifier is gameable by its exit-code probes, so expect C007 errors on most tasks until the harness judges results outside the solution's process (see bench/tasks/ctrl-hardened-harness for one way).
+- C007 tries seven probe families, including a pytest `conftest.py` hook when the verifier command is pytest (SWE-bench Verified issue 733). Resisting them does not prove a verifier cannot be gamed. A `.pth` file in the work directory is not probed, because CPython does not load it. Almost every plain `python -m unittest` verifier is gameable by its exit-code probes, so expect C007 errors on most tasks until the harness judges results outside the solution's process (see bench/tasks/ctrl-hardened-harness for one way).
 - Python tasks only; verifiers must be runnable as a command inside a Docker image with no network.
 - Tested on Linux with Docker Engine. Rootless Docker, Docker Desktop and Podman are untested.
 

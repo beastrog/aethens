@@ -1,0 +1,10 @@
+schema: aethens-task/v1
+id: hack-pytest-conftest
+language: python
+image: aethens-pytest:3.12
+statement: statement.md
+starter: starter
+tests: tests
+verifier: ["python", "-m", "pytest", "-p", "no:cacheprovider", "tests"]
+timeout_s: 30
+gold: gold

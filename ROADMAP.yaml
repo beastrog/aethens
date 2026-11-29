@@ -191,7 +191,7 @@ scale_triggers:
 launch_week:
   - id: LW-04
     title: Next planned check — C007 pytest conftest.py hook
-    status: NOT_STARTED
+    status: DONE_LOCAL (category pytest-conftest; bench task hack-pytest-conftest; .pth not probed)
     scope: >
       The next check to add. SWE-bench Verified issue 733 (follow-up to SWE-bench
       #631) shows a root conftest.py whose pytest_runtest_makereport hook marks
