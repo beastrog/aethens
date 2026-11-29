@@ -4,12 +4,15 @@ Last updated: 2026-11-29 (Asia/Calcutta). Launch-week milestone toward a v0.2.0-
 Not tagged and not published; Ani does that.
 
 ## This session
-- In progress: C007 `pytest-conftest` probe (SWE-bench #733). Bench regenerated: 35 tasks,
-  core precision 1.0, recall 1.0 (20/20), 0 false positives, C007 121/121. A `.pth` file in the
-  work directory is not probed (CPython only loads `.pth` from site-packages).
-- Next after that: expose the findings probes in the CLI, a named do-nothing baseline line,
-  then a design doc for built-in Harbor/SWE-bench layouts and RL adapters. Draft posts in
-  `business/launch/v0.2/POST.md` when the milestone is together.
+- Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
+  `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
+- Merged: C007 `pytest-conftest` (#44, `7740a3d`). Bench 35 tasks, core precision 1.0, recall 1.0
+  (20/20), 0 false positives, C007 121/121. A `.pth` file in the work directory is not probed.
+  Second-agent review on `ce81cda` approved; isolation, schema, and severities unchanged.
+- In progress: `aethens probes` (partial-gold and one mutant) and `aethens convert-tb2` (LW-03).
+  These do not grade SWE-bench or Terminal-Bench and do not change audit isolation.
+- Next: a named do-nothing baseline line, then a design doc for LW-02 layouts and LW-01 RL
+  adapters. Draft posts in `business/launch/v0.2/POST.md` when the milestone is together.
 - Open and waiting on Ani, not this milestone: #3, #11, #12, #16, #22, #23.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed

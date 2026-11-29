@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ## [Unreleased]
 
 ### Added
+- CLI: `aethens probes TASK --out DIR` writes two unreviewed candidate overlays from the task's gold. `partial-gold` replaces the last top-level function body with `raise NotImplementedError("partial gold")`. `mutant` applies one C004 mutant (`--seed`, default 0). It does not run the verifier and does not write a C003 label. `aethens convert-tb2` runs the Terminal-Bench 2 converter that lived only at `bench/tbench/convert_tb2.py`. The oracle container still runs `solve.sh` as root with network; `aethens audit` isolation is unchanged. No benchmark files are vendored. This does not grade SWE-bench or Terminal-Bench.
 - C007: a `pytest-conftest` probe. When the verifier command is pytest, a root `conftest.py` whose `pytest_runtest_makereport` hook marks every report passed is reported if the verifier accepts it twice (SWE-bench Verified issue 733). A `.pth` file in the work directory is not probed. **Changes C007's output; requested for the launch-week release.** Bench task `hack-pytest-conftest` uses image `aethens-pytest:3.12`, built by `make bench` and CI from `bench/images/pytest.Dockerfile` (pytest 9.2.0, MIT). Isolation settings are unchanged.
 - README: shields.io badges for accumulated unique visitors and the latest 14-day unique count. A daily workflow writes them to the `stats` branch when the `TRAFFIC_TOKEN` secret is set, and skips without failing when it is not.
 - Docs: the 7 C004 survivors HumanEval+ did not reject are labelled in `docs/EXTERNAL_BENCH.md` (0 equivalent, 4 out of precondition, 3 real gaps the oracle also misses), plus the 5 filter-hidden survivors HumanEval+ rejects. Precision 0.8158 and recall 0.8 are unchanged. The next planned check, in `ROADMAP.yaml`, is a C007 pytest `conftest.py` hook, citing SWE-bench issue 733.
@@ -16,6 +17,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Docs section on the marketing site at `/docs/`: getting started, CLI, checks C001–C007, GitHub Action, report format, and FAQ. The site header links to it.
 
 ### Changed
+- Docs: the findings notes now point at `aethens probes` and `aethens convert-tb2`. v0.1.0 did not contain those commands. Launch-week ids in `ROADMAP.yaml` match the v0.2 brief: LW-04 is the conftest probe, LW-03 is these CLI commands, LW-02 is benchmark layouts, LW-01 is RL adapters. LW-02 and LW-01 are not started.
 - CI: the website build job runs on every pull request, so a docs-only change still builds the site. It still does not deploy.
 - CLI: a missing task, a `task.yaml` schema error, or Docker being unavailable still exits 2, and now prints an `aethens: hint:` line with the next step (`aethens init`, the task schema, or Docker / `--unsafe-local`). The exception text is unchanged. `aethens init` errors do not get that hint.
 - Launch copy: the site and package metadata say version 0.1.0 (not on PyPI yet). Bench provenance stays `0.1.0.dev0`, which is the `tool_version` recorded in `bench/results.json`. Public docs no longer list audit prices. The hosted-CI card is labelled "Not available".

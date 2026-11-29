@@ -23,7 +23,7 @@ const base = import.meta.env.BASE_URL;
       <ul class="mt-4 list-disc pl-5 space-y-2 text-paper/90">
         <li>Other languages, and adapters for Harbor, SWE-bench, or verifiers environments.</li>
         <li>A leak scanner.</li>
-        <li>The Terminal-Bench 2 converter and the SWE-bench patch probes. Those are how the <a class="prose-link" href={`${base}findings/`}>published findings</a> were produced. They are not part of v0.1.0.</li>
+        <li>Grading a Terminal-Bench 2 or SWE-bench task from the CLI. <code class="text-gold">aethens probes</code> writes unreviewed partial-gold and mutant overlays, and <code class="text-gold">aethens convert-tb2</code> converts a local checkout. Neither grades those benchmarks. The <a class="prose-link" href={`${base}findings/`}>published findings</a> were confirmed with each benchmark’s own harness. They were not part of v0.1.0.</li>
         <li>Hosted CI. It is planned and not available. There is no signup.</li>
         <li>Rootless Docker, Docker Desktop, and Podman. Those are untested.</li>
       </ul>

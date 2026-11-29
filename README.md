@@ -82,7 +82,7 @@ Tasks use the `aethens-task/v1` directory format: [docs/task-format.md](docs/tas
 
 ## Findings
 
-These notes name defects in other people's benchmarks. The Terminal-Bench 2 converter and the SWE-bench patch probes that surfaced them are not part of the v0.1.0 release. Each result was confirmed with that benchmark's own harness, not with Aethens' grader. Policy for findings that are not yet public: [docs/DISCLOSURE.md](docs/DISCLOSURE.md). The same text is on the site: [Findings](https://beastrog.github.io/aethens/findings/). Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md).
+These notes name defects in other people's benchmarks. They were not part of the v0.1.0 release. The CLI can now write unreviewed partial-gold and mutant overlays (`aethens probes`) and convert a local Terminal-Bench 2 checkout (`aethens convert-tb2`). Those commands do not grade either benchmark. Each published result was confirmed with that benchmark's own harness, not with Aethens' grader. Policy for findings that are not yet public: [docs/DISCLOSURE.md](docs/DISCLOSURE.md). The same text is on the site: [Findings](https://beastrog.github.io/aethens/findings/). Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md).
 
 **Terminal-Bench 2.** A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench's own harness.
 

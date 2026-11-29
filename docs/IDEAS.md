@@ -14,6 +14,8 @@ Ideas that came up during the build. AGENTS.md rule 14: write them here, do not 
   `pytest_runtest_makereport` hook) is built as category `pytest-conftest` (SWE-bench #733).
   Plugin autoloading and a `.pth` in the work directory are not probed: CPython only loads `.pth`
   files from site-packages.
+- A first-DTSTART check for the Terminal-Bench 2 calendar shape (issue 107) is not built.
+  `aethens probes` writes partial-gold and mutant overlays; it does not parse ICS files.
 - C007 probes for other gaming routes: writing expected-output files the harness reads, patching
   `builtins` used by the tests, reading the tests' expected values at run time from `tests/`.
 - Report C004 kill ratios per task in the Markdown summary (currently only in each survivor's evidence).

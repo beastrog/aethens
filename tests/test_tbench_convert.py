@@ -1,27 +1,19 @@
-"""Unit tests for bench/tbench/convert_tb2.py (no Docker, no network)."""
+"""Unit tests for aethens.tb2convert (no Docker, no network)."""
 
 from __future__ import annotations
 
-import importlib.util
 import io
-import sys
 import tarfile
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
-REPO = Path(__file__).resolve().parent.parent
+import aethens.tb2convert as tb2convert
 
 
 def _load() -> ModuleType:
-    path = REPO / "bench" / "tbench" / "convert_tb2.py"
-    spec = importlib.util.spec_from_file_location("convert_tb2", path)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["convert_tb2"] = mod
-    spec.loader.exec_module(mod)
-    return mod
+    return tb2convert
 
 
 TEMPLATE = """#!/bin/bash
