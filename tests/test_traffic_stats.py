@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from typing import Any, Protocol, cast
 
 import yaml
 
@@ -12,12 +13,20 @@ REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / ".github" / "scripts" / "traffic_stats.py"
 
 
-def _load():
+class _TrafficStats(Protocol):
+    def merge_payload(
+        self, history: dict[str, Any] | None, payload: dict[str, Any]
+    ) -> dict[str, Any]: ...
+
+    def write_outputs(self, stats: dict[str, Any], dest: Path) -> None: ...
+
+
+def _load() -> _TrafficStats:
     spec = importlib.util.spec_from_file_location("traffic_stats", SCRIPT)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
+    return cast(_TrafficStats, module)
 
 
 def test_merge_replaces_the_same_day_and_sums_the_rest() -> None:
