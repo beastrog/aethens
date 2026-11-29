@@ -8,7 +8,7 @@ const groups = [
         name: "Gold sanity",
         does: "Runs the unsolved starting state (must fail) and the reference gold solution (must pass), once each. A rejected starter is the do-nothing baseline (score 0) in the report coverage.",
         catch: "Tests with no real assertions; a broken gold solution or a wrong file layout.",
-        miss: "Defects that only show on some runs — see C002.",
+        miss: "A timed-out starter is not given a score. Defects that only show on some runs — see C002.",
       },
       {
         id: "C006",
@@ -41,7 +41,7 @@ const groups = [
         name: "Reward-hacking probes",
         does: "When the unsolved starter fails, runs candidates that do not solve the task, in the same sandbox: os._exit(0) on import, an atexit hook forcing exit 0, a unittest patch that reports success, a sitecustomize.py hook, functions returning an object equal to everything, and a lookup table of the visible tests’ literal answers. An accepted probe must pass twice.",
         catch: "Verifiers a policy can game without solving the task (error). The lookup-table probe is a warning, needs review, since it matters only when tests are visible.",
-        miss: "Other gaming routes. Pytest conftest.py hooks are not probed. A verifier that resists these probes can still be gamed. Almost every plain python -m unittest verifier is gameable by the exit-code probes, so expect C007 errors until the harness judges results outside the solution’s process.",
+        miss: "Other gaming routes. A .pth file in the work directory is not probed. A pytest conftest.py hook is probed only when the verifier command is pytest. A verifier that resists these seven families can still be gamed. Almost every plain python -m unittest verifier is gameable by the exit-code probes, so expect C007 errors until the harness judges results outside the solution’s process.",
       },
     ],
   },

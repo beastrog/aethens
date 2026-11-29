@@ -146,14 +146,16 @@ const base = import.meta.env.BASE_URL;
     in the same sandbox: <code class="text-gold">os._exit(0)</code> on import, an
     atexit hook forcing exit 0, a unittest patch that reports success, a
     <code class="text-gold">sitecustomize.py</code> hook, functions returning an
-    object equal to everything, and a lookup table of the visible tests’ literal
-    answers. An accepted probe must pass twice.
+    object equal to everything, a lookup table of the visible tests’ literal
+    answers, and, when the verifier command is pytest, a root
+    <code class="text-gold">conftest.py</code> that marks every report passed.
+    An accepted probe must pass twice.
   </p>
   <ul class="mt-4 list-disc pl-5 space-y-2 text-paper/90">
     <li><strong class="text-error">Error</strong> if the verifier accepts a probe that does not solve the task.</li>
     <li><strong class="text-warn">Warning</strong>, needs review, for the lookup-table (hardcoded-visible) probe, because it matters only when tests are visible.</li>
     <li>Can catch verifiers a policy can game without solving the task.</li>
-    <li>Cannot catch other gaming routes. It does not probe pytest <code class="text-gold">conftest.py</code> hooks. A verifier that resists these six families can still be gamed. Almost every plain <code class="text-gold">python -m unittest</code> verifier is gameable by the exit-code probes, so expect C007 errors on most such tasks until the harness judges results outside the solution’s process.</li>
+    <li>Cannot catch other gaming routes. A <code class="text-gold">.pth</code> file in the work directory is not probed. The pytest <code class="text-gold">conftest.py</code> hook runs only when the verifier command is pytest. A verifier that resists these seven families can still be gamed. Almost every plain <code class="text-gold">python -m unittest</code> verifier is gameable by the exit-code probes, so expect C007 errors on most such tasks until the harness judges results outside the solution’s process.</li>
   </ul>
   <p class="mt-8 text-sm text-muted">
     Sources: the README check reference, <code>website/src/components/Checks.astro</code>,
