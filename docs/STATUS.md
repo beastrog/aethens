@@ -16,11 +16,14 @@ Not tagged and not published; Ani does that.
 - Merged: C001 do-nothing baseline coverage line (#46, `1b0e4a0`). Second-agent review of
   `c7be173` approved. Findings, schema, severities, and isolation are unchanged. What to post:
   a rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
-- In progress: design doc for LW-02 layouts and LW-01 RL adapters
-  (`docs/design-layouts-and-adapters.md`). Not implemented.
-- Next: draft posts in `business/launch/v0.2/POST.md`, and the README bench caption that
-  still names Actions run 45969249199 for the 35-task tables.
-- Open and waiting on Ani, not this milestone: #3, #11, #12, #16, #22, #23.
+- Merged: design doc for LW-02 layouts and LW-01 RL adapters (#47, `7878678`). Not
+  implemented. Audit isolation is unchanged. What to post: the design for reading a local
+  Terminal-Bench or SWE-bench task, and for RL adapters, is written. Neither is built.
+- This change: README caption for the 35-task bench, site known-gaps for seven C007 families,
+  and draft posts in `business/launch/v0.2/POST.md`. Drafts only. Not tagged. Not published.
+- Ani, before a v0.2.0 tag: create a fine-grained PAT for beastrog/aethens with Administration
+  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once. Tag and
+  publish v0.2.0 yourself. Open and not this milestone: #3, #11, #12, #16, #22, #23.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed
 SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not

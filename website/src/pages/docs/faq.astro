@@ -64,7 +64,7 @@ const base = import.meta.env.BASE_URL;
     <li>C005 reorders tests only for <code class="text-gold">python -m unittest</code> verifiers, and only tries the default order, reversed, a few seeded shuffles, and each test alone.</li>
     <li>C006 only catches tests coupled to implementation details (source text, line numbers, local names, code shape). Its five rewrites are not machine-proved, and findings need review.</li>
     <li>C002 is statistical: without a finding it states only that the flake rate is below a bound (0.25 at 95% confidence at the default budget, 0.05 at deep), assuming independent runs. A rarer flake can pass unseen, and the time budget can stop it before the target bound.</li>
-    <li>C007 tries six probe families; resisting them does not prove a verifier cannot be gamed. It does not probe pytest <code class="text-gold">conftest.py</code> hooks. Almost every plain <code class="text-gold">python -m unittest</code> verifier is gameable by its exit-code probes until the harness judges results outside the solution’s process.</li>
+    <li>C007 tries seven probe families, including a pytest <code class="text-gold">conftest.py</code> hook when the verifier command is pytest. A <code class="text-gold">.pth</code> file in the work directory is not probed. Resisting these probes does not prove a verifier cannot be gamed. Almost every plain <code class="text-gold">python -m unittest</code> verifier is gameable by its exit-code probes until the harness judges results outside the solution’s process.</li>
   </ul>
   <p class="mt-4 text-paper/90">
     More detail is on the <a class="prose-link" href={`${base}docs/checks/`}>checks</a> page.

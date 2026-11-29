@@ -141,7 +141,7 @@ Seven checks, each with a stated limit. Expand a row in [the full table](#check-
 
 The bench is **self-authored**: small original tasks written for this project, with defects planted on purpose (task list and expected findings: [bench/manifest.yaml](bench/manifest.yaml)). Its numbers show whether Aethens catches the defects that were planted. They do not measure real-world recall on other people's benchmarks.
 
-The tables below are generated from the JSON in this repository, never typed by hand. Internal-bench figures match the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (push to `main` of `4d75c86`, 27 Nov 2026; aethens 0.1.0.dev0, seed 0, budget standard).
+The tables below are generated from `bench/results.json` in this repository, never typed by hand (aethens 0.1.0, seed 0, budget standard; local bench, 29 Nov 2026: 35 tasks, C007 121/121). They are not the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (`4d75c86`, 27 Nov 2026; 34 tasks, C007 116/116, tool 0.1.0.dev0). Core precision and recall were 1.0 on both runs.
 
 <!-- bench:start -->
 Generated from `bench/results.json` (aethens 0.1.0, seed 0, budget standard) by `bench/render_readme.py`.
@@ -220,7 +220,7 @@ Capabilities below are taken from [docs/COMPETITIVE.md](docs/COMPETITIVE.md), re
 | Findings proven by execution | Yes | Yes | PoCs, in part | Yes (probes) |
 | Test order and isolation | C005 | Not seen | Not seen | Not seen |
 | Over-strict tests, no LLM | C006 rewrites; C003 if you supply labels | Only with the optional LLM layer | Not seen | Not seen |
-| Reward-hacking probes | C007 (six families) | Yes | Yes | Yes |
+| Reward-hacking probes | C007 (seven families) | Yes | Yes | Yes |
 | Solution / answer leakage | Not built | Yes | Yes | Not seen |
 | Published accuracy of the auditor | Own planted-defect bench, and HumanEval judged by HumanEval+ | README: "Not yet built: dedup and calibration." | Not seen | Deterministic precision 0.757 on its own 33-environment, 54-defect corpus (project's claim). No public-data calibration seen. |
 | LLM required? | No | Optional `--deep-review` | Agents used for exploitation | LLM auditor arm; probes can run without it |
