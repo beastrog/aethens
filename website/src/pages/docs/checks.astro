@@ -28,7 +28,9 @@ const base = import.meta.env.BASE_URL;
   <h2 id="c001" class="mt-12 font-serif italic text-2xl">C001 — Gold sanity</h2>
   <p class="mt-4 text-paper/90">
     Runs the unsolved starting state (must fail) and the reference gold solution
-    (must pass), once each.
+    (must pass), once each. When the starter is rejected, that same run is named
+    in the report coverage as the do-nothing baseline, score 0. A starter the
+    verifier accepts is still an error, and a timed-out starter is not given a score.
   </p>
   <ul class="mt-4 list-disc pl-5 space-y-2 text-paper/90">
     <li><strong class="text-error">Error</strong> if the verifier accepts the starter, or if the gold fails.</li>

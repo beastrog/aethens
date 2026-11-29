@@ -357,4 +357,11 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   can run it. The converter's oracle container is unchanged (root, network, the task's
   own `solve.sh`). `DockerRunner` flags are untouched. No new dependency. A first-DTSTART
   check is not part of this command.
+- D-092 (launch-week, owner asked) The do-nothing baseline is C001's existing starter
+  run, surfaced as a coverage line when that run is rejected (`exit_code` not 0 and
+  not missing): statement starts `do-nothing baseline:`, stats `baseline=do-nothing`,
+  `score=0`, `exit_code`. Findings are unchanged. An accepted starter stays the C001
+  error and does not also get a score of 0. A timeout does not claim a score. Report
+  schema stays aethens-report/v2. Isolation flags are unchanged. This adds a coverage
+  entry on tasks whose starter fails; it does not change precision or recall.
 

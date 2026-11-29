@@ -102,7 +102,7 @@ def test_run_matches_run_with_coverage_findings() -> None:
     assert a == b
 
 
-def test_other_checks_report_no_coverage() -> None:
+def test_c001_reports_no_coverage_when_the_starter_passes() -> None:
     _, coverage = C001GoldSanity().run_with_coverage(TASK, ctx(FakeRunner(lambda s, i: result(0))))
     assert coverage == []
 

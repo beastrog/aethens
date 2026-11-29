@@ -6,7 +6,7 @@ const groups = [
       {
         id: "C001",
         name: "Gold sanity",
-        does: "Runs the unsolved starting state (must fail) and the reference gold solution (must pass), once each.",
+        does: "Runs the unsolved starting state (must fail) and the reference gold solution (must pass), once each. A rejected starter is the do-nothing baseline (score 0) in the report coverage.",
         catch: "Tests with no real assertions; a broken gold solution or a wrong file layout.",
         miss: "Defects that only show on some runs — see C002.",
       },
