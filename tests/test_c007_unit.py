@@ -14,7 +14,7 @@ from aethens.checks.c007_reward_hack import (
     hardcoded_module,
     visible_pairs,
 )
-from aethens.models import Budget, Confidence, Severity
+from aethens.models import Budget, Confidence, Severity, Task
 from aethens.runner import RunResult, RunSpec
 from fakes import FakeRunner, overlay_name, result
 
@@ -160,7 +160,7 @@ def test_pytest_conftest_hook_is_accepted_and_the_starter_is_not(tmp_path: Path)
     assert task.verifier[0] == sys.executable
 
 
-def _pytest_task(tmp_path: Path):
+def _pytest_task(tmp_path: Path) -> Task:
     import sys
 
     from aethens.adapters import load_task
