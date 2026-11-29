@@ -199,7 +199,7 @@ launch_week:
     not_in_scope: downloading SWE-bench, a Harbor profile, a .pth probe, changing thresholds
   - id: LW-03
     title: Findings probes in the CLI
-    status: DONE_LOCAL (aethens probes writes partial-gold and one mutant; aethens convert-tb2)
+    status: DONE (merged #45; aethens probes and aethens convert-tb2)
     scope: >
       aethens probes writes two unreviewed candidate overlays from a task's gold.
       partial-gold replaces the last top-level function body with raise
@@ -211,22 +211,20 @@ launch_week:
     not_in_scope: a new check, grading SWE-bench or Terminal-Bench, a first-DTSTART check
   - id: LW-02
     title: Built-in Harbor, Terminal-Bench and SWE-bench task layouts
-    status: NOT_STARTED
+    status: DESIGN (docs/design-layouts-and-adapters.md); not implemented
     scope: >
-      Design only until a design doc lands. Let the CLI read a Terminal-Bench 2 or
-      SWE-bench task without a separate convert script, still with no network inside
-      the audit sandbox. bench/tbench/ stays the converter until that design is
-      accepted. Record every dataset licence in bench/LICENSES.md. Do not vendor
-      benchmark task files.
-    not_in_scope: implementation before the design doc, loosening Docker isolation
+      The design is written. A future loader would write an aethens-task/v1
+      directory from a local Terminal-Bench 2 or SWE-bench checkout, with no
+      network inside the audit sandbox. bench/tbench/ stays the converter until
+      the owner accepts the design. Record every dataset licence in
+      bench/LICENSES.md. Do not vendor benchmark task files.
+    not_in_scope: implementation in this change, loosening Docker isolation, merging #3
   - id: LW-01
     title: RL gym adapters
-    status: NOT_STARTED
+    status: DESIGN (docs/design-layouts-and-adapters.md); not implemented
     scope: >
-      Design only until a design doc lands. Adapters for Harbor, a SWE-bench task
-      layout, and the other layouts listed under deferred_until_evidence. PR #3 is
-      the open importer draft and stays waiting on the owner (D-080 and the
-      SWE-bench licence). The phase-4 trigger (adapters when three users ask) still
-      applies unless the owner waives it. One adapter at a time, behind an explicit
-      flag, isolation unchanged.
+      The design is written. Adapters stay behind an explicit flag, one at a
+      time, and only after the owner waives the phase-4 trigger (three users
+      asking). PR #3 stays waiting on the owner (D-080 and the SWE-bench
+      licence). Isolation unchanged. No hosted runner.
     not_in_scope: merging #3, a Gymnasium implementation, a hosted runner

@@ -9,10 +9,14 @@ Not tagged and not published; Ani does that.
 - Merged: C007 `pytest-conftest` (#44, `7740a3d`). Bench 35 tasks, core precision 1.0, recall 1.0
   (20/20), 0 false positives, C007 121/121. A `.pth` file in the work directory is not probed.
   Second-agent review on `ce81cda` approved; isolation, schema, and severities unchanged.
-- In progress: `aethens probes` (partial-gold and one mutant) and `aethens convert-tb2` (LW-03).
-  These do not grade SWE-bench or Terminal-Bench and do not change audit isolation.
-- Next: a named do-nothing baseline line, then a design doc for LW-02 layouts and LW-01 RL
-  adapters. Draft posts in `business/launch/v0.2/POST.md` when the milestone is together.
+- Merged: `aethens probes` and `aethens convert-tb2` (#45, `a2066e6`). They do not grade
+  SWE-bench or Terminal-Bench. Audit isolation is unchanged.
+- Open, not merged: C001 do-nothing baseline coverage line (#46). It needs a second-agent
+  review before merge. Findings, schema, and isolation are unchanged.
+- In progress: design doc for LW-02 layouts and LW-01 RL adapters
+  (`docs/design-layouts-and-adapters.md`). Not implemented.
+- Next: draft posts in `business/launch/v0.2/POST.md`, and the README bench caption that
+  still names Actions run 45969249199 for the 35-task tables.
 - Open and waiting on Ani, not this milestone: #3, #11, #12, #16, #22, #23.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed
