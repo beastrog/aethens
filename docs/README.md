@@ -36,6 +36,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [../GOVERNANCE.md](../GOVERNANCE.md) | How the project is maintained |
 | [DISCLOSURE.md](DISCLOSURE.md) | How findings about other people's benchmarks are handled |
 | [reproduce-findings.md](reproduce-findings.md) | How the two public Terminal-Bench 2 and SWE-bench findings were confirmed |
+| [design-layouts-and-adapters.md](design-layouts-and-adapters.md) | Design only for Harbor, Terminal-Bench, and SWE-bench layouts (LW-02) and RL adapters (LW-01). Not implemented |
 | [LICENSING.md](LICENSING.md) | Third-party notices and dependency licences |
 | [../NOTICE](../NOTICE) | Apache-2.0 NOTICE shipped in the sdist |
 

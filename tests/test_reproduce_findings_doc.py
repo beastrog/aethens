@@ -38,8 +38,20 @@ def test_readme_and_docs_index_link_the_page() -> None:
     assert "reproduce-findings.md" in disclosure
 
 
-def test_roadmap_tracks_the_three_follow_ups_as_not_started() -> None:
+def test_roadmap_keeps_layouts_and_adapters_unimplemented() -> None:
     text = (REPO / "ROADMAP.yaml").read_text(encoding="utf-8")
-    for item in ("LW-01", "LW-02", "LW-03"):
-        assert item in text
-    assert "status: NOT_STARTED" in text.split("launch_week:", 1)[1]
+    section = text.split("launch_week:", 1)[1]
+    assert "LW-01" in section and "LW-02" in section and "LW-03" in section
+    assert "docs/design-layouts-and-adapters.md" in section
+    assert section.count("not implemented") >= 2
+
+
+def test_layout_design_refuses_implementation_and_isolation_changes() -> None:
+    text = (REPO / "docs" / "design-layouts-and-adapters.md").read_text(encoding="utf-8")
+    assert "design only" in text
+    assert "not implemented" in text.lower() or "Not built" in text
+    assert "isolation is unchanged" in text
+    assert "does not merge it" in text
+    assert "does not waive" in text
+    for private in ("39/40", "73%", "F01", "F10"):
+        assert private not in text

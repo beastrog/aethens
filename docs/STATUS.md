@@ -13,12 +13,13 @@ Not tagged and not published; Ani does that.
   SWE-bench or Terminal-Bench. Audit isolation is unchanged. What to post: the CLI can write
   an unreviewed partial gold and one mutant from a task's own gold, and convert a local
   Terminal-Bench 2 checkout.
-- In progress: C001 coverage line `do-nothing baseline` (score 0) from the existing starter
-  run. Schema and severities unchanged. Needs a second-agent review before merge because it
-  changes what C001 puts in the report.
-- Next: design doc for LW-02 layouts and LW-01 RL adapters, then README caption for the
-  35-task bench (it still names the older 34-task Actions run) and draft posts in
-  `business/launch/v0.2/POST.md`.
+- Merged: C001 do-nothing baseline coverage line (#46, `1b0e4a0`). Second-agent review of
+  `c7be173` approved. Findings, schema, severities, and isolation are unchanged. What to post:
+  a rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
+- In progress: design doc for LW-02 layouts and LW-01 RL adapters
+  (`docs/design-layouts-and-adapters.md`). Not implemented.
+- Next: draft posts in `business/launch/v0.2/POST.md`, and the README bench caption that
+  still names Actions run 45969249199 for the 35-task tables.
 - Open and waiting on Ani, not this milestone: #3, #11, #12, #16, #22, #23.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed
