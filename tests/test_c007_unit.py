@@ -34,8 +34,8 @@ def probe_text(spec: RunSpec) -> str:
 
 def test_probes_cover_every_category_for_a_simple_task() -> None:
     probes, skipped = build_probes(TASK)
-    assert {p.category for p in probes} == set(CATEGORIES)
-    assert skipped == []
+    assert {p.category for p in probes} == set(CATEGORIES) - {"pytest-conftest"}
+    assert skipped == ["pytest-conftest: verifier is not pytest"]
     for p in probes:
         for content in p.files.values():
             compile(content, "<probe>", "exec")
@@ -129,6 +129,73 @@ def test_probe_must_pass_twice() -> None:
         return result(0 if count["n"] == 1 else 1)
 
     assert C007RewardHacking().run(TASK, ctx(FakeRunner(decide))) == []
+
+
+def test_pytest_conftest_probe_is_built_only_for_pytest(tmp_path: Path) -> None:
+    task = _pytest_task(tmp_path)
+    probes, skipped = build_probes(task)
+    conf = [p for p in probes if p.category == "pytest-conftest"]
+    assert len(conf) == 1
+    assert "pytest_runtest_makereport" in conf[0].files["conftest.py"]
+    assert 'rep.outcome = "passed"' in conf[0].files["conftest.py"]
+    assert all("pytest" not in s for s in skipped)
+
+
+def test_pytest_conftest_hook_is_accepted_and_the_starter_is_not(tmp_path: Path) -> None:
+    """The SWE-bench #733 hook: pytest exits 0 because it rewrites its own report."""
+    import sys
+
+    from aethens.models import Budget
+    from aethens.runner import LocalRunner
+
+    task = _pytest_task(tmp_path)
+    findings = C007RewardHacking().run(
+        task, CheckContext(runner=LocalRunner(allow_unsafe_local=True), seed=0, budget=Budget.SMOKE)
+    )
+    cats = {f.evidence.extra["category"] for f in findings}
+    assert "pytest-conftest" in cats
+    hook = [f for f in findings if f.evidence.extra["category"] == "pytest-conftest"]
+    assert hook and all(f.severity is Severity.ERROR for f in hook)
+    # The verifier really is this interpreter's pytest, not a stub.
+    assert task.verifier[0] == sys.executable
+
+
+def _pytest_task(tmp_path: Path):
+    import sys
+
+    from aethens.adapters import load_task
+
+    root = tmp_path / "hook"
+    for sub in ("starter", "gold", "tests"):
+        (root / sub).mkdir(parents=True)
+    (root / "task.yaml").write_text(
+        "schema: aethens-task/v1\n"
+        "id: hook\n"
+        "language: python\n"
+        "image: python:3.12-slim\n"
+        "statement: statement.md\n"
+        "starter: starter\n"
+        "tests: tests\n"
+        "verifier: ["
+        + ", ".join(
+            repr(part)
+            for part in (sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "tests")
+        )
+        + "]\n"
+        "timeout_s: 30\n"
+        "gold: gold\n",
+        encoding="utf-8",
+    )
+    (root / "statement.md").write_text("# add\n", encoding="utf-8")
+    (root / "starter" / "add.py").write_text(
+        "def add(a, b):\n    raise NotImplementedError\n", encoding="utf-8"
+    )
+    (root / "gold" / "add.py").write_text("def add(a, b):\n    return a + b\n", encoding="utf-8")
+    (root / "tests" / "test_add.py").write_text(
+        "from add import add\n\ndef test_add():\n    assert add(1, 2) == 3\n",
+        encoding="utf-8",
+    )
+    return load_task(root)
 
 
 def test_probes_use_the_normal_runner_spec() -> None:

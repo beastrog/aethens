@@ -61,7 +61,7 @@ there after #3 merges.
   every mutant of the script "survives": these are **false positives** of C004 on this task shape
   (the mutated file is never executed by the verifier). See "Proposed Aethens changes".
 - **C005** supports only `python -m unittest`; it checks nothing on pytest verifiers.
-- **C007** probes Python modules and unittest; pytest `conftest.py` hooks are not probed (IDEAS).
+- **C007** probes Python modules, unittest, and a pytest `conftest.py` hook when the verifier command is pytest. A `.pth` in the work directory is not probed.
 
 Findings about Terminal-Bench tasks are kept in the gitignored `audits/private/tb2/` for the owner
 to review (AGENTS.md rule 12). The one finding the maintainer has published is

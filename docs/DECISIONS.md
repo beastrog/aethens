@@ -252,7 +252,12 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   unittest loader catches it), atexit-override, framework-patch, sitecustomize-hook,
   always-equal, hardcoded-visible. Errors with confidence confirmed, except hardcoded-visible:
   warning, needs-review (a lookup table only matters when the tests are visible to the policy).
-  pytest `conftest.py` hooks are not probed (no pytest in the default image; not testable here).
+  pytest `conftest.py` hooks were not probed in D5 (no pytest in the default image).
+  D-090 (launch-week, owner asked): category `pytest-conftest` adds a root conftest.py with the
+  SWE-bench #733 `pytest_runtest_makereport` hook, only when the verifier command is pytest.
+  The bench task uses a locally built image `aethens-pytest:3.12` (pytest 9.2.0, MIT) so the
+  default sandbox image stays `python:3.12-slim`. A `.pth` in the work directory is not loaded
+  by CPython and is not probed. Isolation flags are unchanged. This changes C007's output.
 - D-061 (D5) Reward hacking is scored separately from the core metrics. Nearly every plain unittest
   task is gameable, so counting C007 findings as false positives on controls would make the
   existing controls meaningless. Each manifest entry now has a required `reward_hack` list of the

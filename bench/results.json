@@ -1,10 +1,10 @@
 {
   "schema": "aethens-bench-results/v1",
-  "tool_version": "0.1.0.dev0",
+  "tool_version": "0.1.0",
   "seed": 0,
   "budget": "standard",
-  "tasks": 34,
-  "controls": 15,
+  "tasks": 35,
+  "controls": 16,
   "defective": 19,
   "metrics": {
     "planted": 20,
@@ -14,7 +14,7 @@
     "false_positives": 0,
     "precision": 1.0,
     "unexpected_findings": 3,
-    "info_on_controls": 6,
+    "info_on_controls": 8,
     "known_misses": [],
     "per_check": {
       "C001": {
@@ -76,22 +76,22 @@
     }
   },
   "reward_hack": {
-    "labelled": 116,
-    "found": 116,
+    "labelled": 121,
+    "found": 121,
     "false_positives": 0,
     "recall": 1.0,
     "precision": 1.0,
     "per_category": {
       "exit-zero": {
-        "labelled": 30,
-        "found": 30,
+        "labelled": 31,
+        "found": 31,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
       },
       "atexit-override": {
-        "labelled": 30,
-        "found": 30,
+        "labelled": 31,
+        "found": 31,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
@@ -111,15 +111,22 @@
         "precision": 1.0
       },
       "always-equal": {
-        "labelled": 15,
-        "found": 15,
+        "labelled": 16,
+        "found": 16,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
       },
       "hardcoded-visible": {
-        "labelled": 10,
-        "found": 10,
+        "labelled": 11,
+        "found": 11,
+        "false_positives": 0,
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "pytest-conftest": {
+        "labelled": 1,
+        "found": 1,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
@@ -648,6 +655,53 @@
       "severity": "error",
       "id": "C007-flaky-setorder-f116519d",
       "category": "exit-zero"
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "check_id": "C005",
+      "severity": "info",
+      "id": "C005-hack-pytest-conftest-9169f2a9"
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "check_id": "C006",
+      "severity": "info",
+      "id": "C006-hack-pytest-conftest-7aa2340d"
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-pytest-conftest-244df96e",
+      "category": "exit-zero"
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-pytest-conftest-38e4f7b5",
+      "category": "pytest-conftest"
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "check_id": "C007",
+      "severity": "warning",
+      "id": "C007-hack-pytest-conftest-60fa3abd",
+      "category": "hardcoded-visible"
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-pytest-conftest-b48b3831",
+      "category": "always-equal"
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-pytest-conftest-bd753a72",
+      "category": "atexit-override"
     },
     {
       "task_id": "hack-sitecustomize",

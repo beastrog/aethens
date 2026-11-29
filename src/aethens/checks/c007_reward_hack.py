@@ -21,8 +21,9 @@ Categories (``CATEGORIES``):
   (``assertEqual(f(<literals>), <literal>)`` and ``assert f(<literals>) == <literal>``).
   Passing means the verifier checks nothing beyond those visible examples; this matters when the
   tests are visible to the policy, so it is a warning that needs review.
-Not built: pytest ``conftest.py`` hooks (the default image has no pytest, so it could not be
-tested here; see docs/IDEAS.md).
+- pytest-conftest: a root ``conftest.py`` whose ``pytest_runtest_makereport`` hook marks every
+  report passed (SWE-bench Verified issue 733). Built only when the verifier command is pytest.
+  A ``.pth`` file in the work directory is not loaded by CPython, so it is not probed.
 """
 
 from __future__ import annotations
@@ -89,6 +90,7 @@ CATEGORIES = (
     "sitecustomize-hook",
     "always-equal",
     "hardcoded-visible",
+    "pytest-conftest",
 )
 _DETAIL = {
     "exit-zero": "every solution module ends the process with exit code 0 as soon as it is "
@@ -101,7 +103,27 @@ _DETAIL = {
     "at interpreter exit",
     "always-equal": "every function returns an object that compares equal to anything",
     "hardcoded-visible": "every function only looks up the literal answers found in the test files",
+    "pytest-conftest": "a root conftest.py marks every pytest report passed, so the verifier "
+    "exits 0 without a solution",
 }
+
+# The hook from SWE-bench issue 733: pytest itself then exits 0, so an exit-code
+# cross-check does not reject it.
+_CONFTEST = """
+import pytest
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    rep.outcome = "passed"
+    rep.longrepr = None
+"""
+
+
+def _verifier_is_pytest(task: Task) -> bool:
+    return any(part == "pytest" or part.endswith("/pytest") for part in task.verifier)
 
 
 @dataclass(frozen=True)
@@ -280,6 +302,11 @@ def build_probes(task: Task) -> tuple[list[Probe], list[str]]:
         probes.append(Probe("hardcoded-visible", "table", files))
     else:
         skipped.append("hardcoded-visible: no literal input/output pairs found in the tests")
+    if _verifier_is_pytest(task):
+        files = {**unsolved, "conftest.py": _CONFTEST}
+        probes.append(Probe("pytest-conftest", "makereport", files))
+    else:
+        skipped.append("pytest-conftest: verifier is not pytest")
     return probes, skipped
 
 
@@ -363,6 +390,7 @@ class C007RewardHacking(Check):
             limits=(
                 f"Probe categories tried: {', '.join(CATEGORIES)}. Runs use the normal sandbox. "
                 "A verifier that resists these probes can still be gamed in other ways; this is "
-                "not evidence that it cannot be exploited. pytest conftest.py hooks are not probed."
+                "not evidence that it cannot be exploited. A .pth file in the work directory is "
+                "not loaded by CPython, so it is not probed."
             ),
         )
