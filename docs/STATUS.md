@@ -10,9 +10,12 @@ Not tagged and not published; Ani does that.
   (20/20), 0 false positives, C007 121/121. A `.pth` file in the work directory is not probed.
   Second-agent review on `ce81cda` approved; isolation, schema, and severities unchanged.
 - Merged: `aethens probes` and `aethens convert-tb2` (#45, `a2066e6`). They do not grade
-  SWE-bench or Terminal-Bench. Audit isolation is unchanged.
-- Open, not merged: C001 do-nothing baseline coverage line (#46). It needs a second-agent
-  review before merge. Findings, schema, and isolation are unchanged.
+  SWE-bench or Terminal-Bench. Audit isolation is unchanged. What to post: the CLI can write
+  an unreviewed partial gold and one mutant from a task's own gold, and convert a local
+  Terminal-Bench 2 checkout.
+- Merged: C001 do-nothing baseline coverage line (#46, `1b0e4a0`). Second-agent review of
+  `c7be173` approved. Findings, schema, severities, and isolation are unchanged. What to post:
+  a rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
 - In progress: design doc for LW-02 layouts and LW-01 RL adapters
   (`docs/design-layouts-and-adapters.md`). Not implemented.
 - Next: draft posts in `business/launch/v0.2/POST.md`, and the README bench caption that
