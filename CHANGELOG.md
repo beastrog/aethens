@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ## [Unreleased]
 
 ### Added
+- README: shields.io badges for accumulated unique visitors and the latest 14-day unique count. A daily workflow writes them to the `stats` branch when the `TRAFFIC_TOKEN` secret is set, and skips without failing when it is not.
 - Docs: the 7 C004 survivors HumanEval+ did not reject are labelled in `docs/EXTERNAL_BENCH.md` (0 equivalent, 4 out of precondition, 3 real gaps the oracle also misses), plus the 5 filter-hidden survivors HumanEval+ rejects. Precision 0.8158 and recall 0.8 are unchanged. The next planned check, in `ROADMAP.yaml`, is a C007 pytest `conftest.py` hook, citing SWE-bench issue 733.
 - Public findings, in the README and on the site: a Terminal-Bench 2 broken solution scored full reward (3/3 tests, reward 1), and SWE-bench Verified graded wrong patches resolved on 9 instances (8 test gaps across 4 repositories, plus the sympy log-parser bug), linked to SWE-bench issue 733. `django__django-16631` is described as a test gap, not a Django security issue. The probes are not part of v0.1.0. Each result was confirmed with the benchmark's own harness.
 - Docs: `docs/reproduce-findings.md` records how the two public findings (Terminal-Bench 2 issue 107 and SWE-bench issue 733) were confirmed with each benchmark's own harness. The probes are not in v0.1.0. Follow-ups are tracked as LW-01, LW-02 and LW-03 in `ROADMAP.yaml` and are not started. The short notes stay in the README Findings section and on the site Findings page.
@@ -14,6 +15,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Docs section on the marketing site at `/docs/`: getting started, CLI, checks C001–C007, GitHub Action, report format, and FAQ. The site header links to it.
 
 ### Changed
+- CI: the website build job runs on every pull request, so a docs-only change still builds the site. It still does not deploy.
 - CLI: a missing task, a `task.yaml` schema error, or Docker being unavailable still exits 2, and now prints an `aethens: hint:` line with the next step (`aethens init`, the task schema, or Docker / `--unsafe-local`). The exception text is unchanged. `aethens init` errors do not get that hint.
 - Launch copy: the site and package metadata say version 0.1.0 (not on PyPI yet). Bench provenance stays `0.1.0.dev0`, which is the `tool_version` recorded in `bench/results.json`. Public docs no longer list audit prices. The hosted-CI card is labelled "Not available".
 - v0.1.0 is on PyPI and the GitHub Marketplace. Public install text leads with `pipx install aethens` (`uv tool install` and `pip install` too); installing a clone is secondary. Action examples pin `beastrog/aethens@v0.1.0`.
