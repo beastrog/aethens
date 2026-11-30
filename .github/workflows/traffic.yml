@@ -1,4 +1,4 @@
-name: traffic
+name: Traffic stats
 
 # Daily accumulation of repository view counts. The traffic API returns about
 # 14 days, so the job keeps one row per date on the stats branch and sums them.

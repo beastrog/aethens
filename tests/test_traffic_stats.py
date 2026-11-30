@@ -90,6 +90,7 @@ def test_traffic_workflow_skips_without_the_secret_and_is_not_a_pull_request() -
     data = yaml.safe_load(text)
     if True in data:
         data["on"] = data.pop(True)
+    assert data["name"] == "Traffic stats"
     assert set(data["on"]) == {"schedule", "workflow_dispatch"}
     assert "pull_request_target" not in text
     assert "secrets.TRAFFIC_TOKEN" in text
