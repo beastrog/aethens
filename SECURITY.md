@@ -56,5 +56,5 @@ vulnerability in Discussions while it is unfixed.
 
 ## Supported versions
 
-Aethens is at its first release (`0.1.0`). Security fixes land on `main` and in the most recent
-published release.
+The version in this tree is `0.2.0`. Security fixes land on `main` and in the most recent
+published release. `v0.1.0` is the latest tag until `v0.2.0` is published.
