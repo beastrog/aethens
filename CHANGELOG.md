@@ -22,6 +22,7 @@ Package version 0.2.0. Not tagged and not published in this change. Pull request
 - Docs section on the marketing site at `/docs/`: getting started, CLI, checks C001–C007, GitHub Action, report format, and FAQ. The site header links to it.
 
 ### Changed
+- Actions: the repository traffic workflow is named `Traffic stats`, so it can be found and run from the Actions tab. The schedule and `workflow_dispatch` trigger are unchanged.
 - Docs: the README bench caption no longer says the 35-task tables match Actions run 45969249199 (that run was 34 tasks, C007 116/116). The site and comparison now say C007 has seven families, including the pytest conftest hook, and that a `.pth` in the work directory is not probed. The checks card says a timed-out starter is not given a score.
 - C001: when the unsolved starter is rejected, the report coverage names that same run `do-nothing baseline` with score 0. A starter the verifier accepts is still the existing error and gets no baseline line. A timed-out starter is not given a score. No second run, and no change to severities, the report schema, or isolation.
 - Docs: the findings notes now point at `aethens probes` and `aethens convert-tb2`. v0.1.0 did not contain those commands. Launch-week ids in `ROADMAP.yaml` match the v0.2 brief: LW-04 is the conftest probe, LW-03 is these CLI commands, LW-02 is benchmark layouts, LW-01 is RL adapters. LW-02 and LW-01 are a design doc only ([#47](https://github.com/beastrog/aethens/pull/47)); they are not implemented.
