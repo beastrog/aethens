@@ -1,0 +1,68 @@
+{
+  "days": {
+    "2026-11-16": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-17": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-18": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-19": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-20": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-21": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-22": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-23": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-24": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-25": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-26": {
+      "count": 0,
+      "uniques": 0
+    },
+    "2026-11-27": {
+      "count": 83,
+      "uniques": 14
+    },
+    "2026-11-28": {
+      "count": 116,
+      "uniques": 64
+    },
+    "2026-11-29": {
+      "count": 35,
+      "uniques": 22
+    }
+  },
+  "all_time": {
+    "count": 234,
+    "uniques": 100
+  },
+  "window_14d": {
+    "count": 234,
+    "uniques": 99
+  }
+}
