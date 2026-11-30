@@ -1,7 +1,8 @@
 # Status
 
-Last updated: 2026-11-29 (Asia/Calcutta). Launch-week milestone toward a v0.2.0-ready tree.
-Not tagged and not published; Ani does that.
+Last updated: 2026-11-30. Package version 0.2.0 is in the tree on branch `release/v0.2.0`.
+Not tagged and not published. Ani tags `v0.2.0`, creates the GitHub Release, and that
+release workflow publishes to PyPI. Do not twine-upload the same files.
 
 ## This session
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
@@ -19,11 +20,17 @@ Not tagged and not published; Ani does that.
 - Merged: design doc for LW-02 layouts and LW-01 RL adapters (#47, `7878678`). Not
   implemented. Audit isolation is unchanged. What to post: the design for reading a local
   Terminal-Bench or SWE-bench task, and for RL adapters, is written. Neither is built.
-- This change: README caption for the 35-task bench, site known-gaps for seven C007 families,
-  and draft posts in `business/launch/v0.2/POST.md`. Drafts only. Not tagged. Not published.
-- Ani, before a v0.2.0 tag: create a fine-grained PAT for beastrog/aethens with Administration
-  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once. Tag and
-  publish v0.2.0 yourself. Open and not this milestone: #3, #11, #12, #16, #22, #23.
+- This change: version 0.2.0 in pyproject and `__version__`, install and Action examples
+  point at `v0.2.0`, CHANGELOG section `[0.2.0]`, and
+  `business/launch/v0.2/RELEASE_NOTES.md` for Ani to paste. Draft posts in `POST.md`
+  now name 0.2.0, the filtered and unfiltered C004 numbers, and PRs #41–#48.
+- The README bench caption already matches the generated block: 35 tasks, C007 121/121,
+  from `bench/results.json` (tool 0.1.0). It is not Actions run 45969249199.
+- Not in 0.2.0, still open: #3, #11, #12, #16, #22, #23.
+- Ani, to publish: tag the merge commit as `v0.2.0`, then `gh release create` with
+  `RELEASE_NOTES.md`. That publish event runs `.github/workflows/release.yml` and uploads
+  to PyPI. Also create a fine-grained PAT for beastrog/aethens with Administration
+  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed
 SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not

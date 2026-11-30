@@ -24,7 +24,7 @@ The home page (`src/pages/index.astro`) is short: hero and install command, a fo
 2. Findings — Terminal-Bench 2 (full reward, 3/3) and SWE-bench Verified (issue 733)
 3. Accuracy — internal bench, C007, external HumanEval / HumanEval+ (C004 precision 0.8158 with the equivalent-mutant filter, 0.4615 without; both from `bench/external/results.json`), then the comparison with rlgate, BenchJack, and Assay (18 Nov 2026)
 4. Docs — getting started, CLI, checks, GitHub Action, report format, FAQ
-5. Roadmap — what 0.1.0 is not, expert audits, hosted CI marked "Not available", open-source status
+5. Roadmap — what 0.2.0 is not, expert audits, hosted CI marked "Not available", open-source status
 6. Footer — GitHub, Discussions, and the founder LinkedIn
 
 ## Numbers, and how to refresh them

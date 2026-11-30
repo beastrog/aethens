@@ -34,7 +34,7 @@ Real report from <code>aethens audit bench/tasks/order-alphabetical --check C005
 
 </div>
 
-Status: first release (`0.1.0`), Python tasks only. Licence: Apache-2.0. No LLMs, no network access for task code, no telemetry, no hosted service yet.
+Status: `0.2.0`, Python tasks only. Licence: Apache-2.0. No LLMs, no network access for task code, no telemetry, no hosted service yet. PyPI and the `v0.2.0` tag update when the maintainer publishes this release. Until then, `pip install aethens` still serves 0.1.0.
 
 Use it before you train or evaluate on a set of coding tasks, to find tests that accept wrong solutions, reject right ones, or give different answers on different runs.
 
@@ -47,7 +47,7 @@ pipx install aethens
 docker pull python:3.12-slim
 ```
 
-`uv tool install aethens` and `pip install aethens` install the same v0.1.0 release. From a clone, `python -m pip install .` installs that checkout instead. The example tasks are in the repository:
+`uv tool install aethens` and `pip install aethens` install the same release. After `v0.2.0` is published they install 0.2.0. From a clone, `python -m pip install .` installs that checkout instead. The example tasks are in the repository:
 
 ```sh
 git clone https://github.com/beastrog/aethens.git
@@ -67,10 +67,10 @@ Useful options: `--budget smoke|standard|deep`, `--fail-on error|warning`, `--fo
 
 `--unsafe-local` runs task code directly on your machine without container isolation, with a scrubbed environment and timeouts. Only use it on code you trust.
 
-GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audit)), tag `v0.1.0`:
+GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audit)), tag `v0.2.0` (the pin resolves after that tag exists):
 
 ```yaml
-- uses: beastrog/aethens@v0.1.0
+- uses: beastrog/aethens@v0.2.0
   with:
     path: path/to/tasks
     budget: standard
@@ -228,7 +228,7 @@ Capabilities below are taken from [docs/COMPETITIVE.md](docs/COMPETITIVE.md), re
 
 Aethens does not claim to have more probe families than these tools. Several already ship reward-hacking probes. The difference we put a number on is published, reproducible accuracy — including C004 precision on public data, with and without the equivalent-mutant filter.
 
-Where Aethens is behind, as of that survey: own task format only; no leak scanner; no Harbor or SWE-bench adapter yet. v0.1.0 is on PyPI.
+Where Aethens is behind, as of that survey: own task format only; no leak scanner; no Harbor or SWE-bench adapter yet. The design for those layouts and for RL adapters is in [docs/design-layouts-and-adapters.md](docs/design-layouts-and-adapters.md) and is not implemented. 0.1.0 is the latest package on PyPI until v0.2.0 is published.
 
 <details>
 <summary>Known misses and limits</summary>

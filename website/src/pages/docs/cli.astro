@@ -1,13 +1,16 @@
 ---
 import Docs from "../../layouts/Docs.astro";
 const base = import.meta.env.BASE_URL;
-const helpTop = `usage: aethens [-h] [--version] {audit} ...
+const helpTop = `usage: aethens [-h] [--version] {audit,init,probes,convert-tb2} ...
 
-Validate the verifiers of code tasks by running them.
+Audit the verifiers of code tasks by running them in a Docker sandbox. Every finding includes what was run, what happened, and a one-line repro.
 
 positional arguments:
-  {audit}
-    audit     audit one task directory or a directory of tasks
+  {audit,init,probes,convert-tb2}
+    audit               audit one task directory or a directory of tasks
+    init                write a minimal example task you can audit
+    probes              write unreviewed partial-gold and mutant candidate overlays
+    convert-tb2         convert a local Terminal-Bench 2 checkout into aethens tasks
 
 options:
   -h, --help  show this help message and exit
@@ -59,7 +62,7 @@ options:
   <p class="mt-4 text-sm text-muted">
     With no subcommand, Aethens prints this help and exits 0.
     <code class="text-gold">aethens --version</code> prints
-    <code class="text-gold">aethens 0.1.0</code> on this release.
+    <code class="text-gold">aethens 0.2.0</code> on this release.
   </p>
 
   <h2 id="audit" class="mt-12 font-serif italic text-2xl">aethens audit</h2>

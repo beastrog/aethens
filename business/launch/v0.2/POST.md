@@ -3,14 +3,26 @@
 Drafts only. Do not post these. Ani tags and publishes. The unique-visitor badges stay
 unavailable until the `TRAFFIC_TOKEN` secret exists and the Traffic workflow has run once.
 
-Numbers below are the local bench in `bench/results.json` (35 tasks, seed 0, budget
-standard): precision 1.0, recall 1.0 (20/20), 0 false positives, C007 121/121. External
-C004 on HumanEval is unchanged: precision 0.8158, recall 0.8. A clean report is not a
-proof that a verifier is sound.
+Numbers below are the local bench in `bench/results.json` (tool recorded as 0.1.0,
+seed 0, budget standard, 35 tasks): precision 1.0, recall 1.0 (20/20), 0 false
+positives, C007 121/121. They are not Actions run 45969249199 (34 tasks, C007 116/116).
+External C004 on HumanEval was not re-run: with the D-065 filter, precision 0.8158 and
+recall 0.8; without it, on the same run, precision 0.4615 and recall 0.8667. A clean
+report is not a proof that a verifier is sound.
+
+Pull requests: [#41](https://github.com/beastrog/aethens/pull/41)
+[#42](https://github.com/beastrog/aethens/pull/42)
+[#43](https://github.com/beastrog/aethens/pull/43)
+[#44](https://github.com/beastrog/aethens/pull/44)
+[#45](https://github.com/beastrog/aethens/pull/45)
+[#46](https://github.com/beastrog/aethens/pull/46)
+[#47](https://github.com/beastrog/aethens/pull/47)
+[#48](https://github.com/beastrog/aethens/pull/48).
+#3, #11, #12, #16, #22, and #23 are still open and are not in 0.2.0.
 
 ## Hacker News
 
-Aethens 0.2 is ready: a local CLI that runs a task's verifier in a locked-down Docker
+Aethens 0.2.0 is ready to tag: a local CLI that runs a task's verifier in a locked-down Docker
 sandbox and reports what it actually checked.
 
 Since 0.1.0: a pytest `conftest.py` hook that can mark every test passed is now a C007
@@ -24,7 +36,7 @@ https://github.com/beastrog/aethens
 
 ## X
 
-Aethens 0.2 is ready to tag.
+Aethens 0.2.0 is ready to tag.
 
 C007 now flags a pytest conftest hook that marks every test passed. A rejected starter
 shows up as the do-nothing baseline, score 0. `aethens probes` and `aethens convert-tb2`
@@ -35,7 +47,7 @@ https://github.com/beastrog/aethens
 
 ## LinkedIn
 
-Aethens 0.2 is ready for a tag. It is still a local CLI and a GitHub Action: it runs the
+Aethens 0.2.0 is ready for a tag. It is still a local CLI and a GitHub Action: it runs the
 verifier in Docker and writes a report of what was checked.
 
 Three things that came up after the first release are in the tree. A pytest conftest
@@ -52,7 +64,7 @@ https://github.com/beastrog/aethens
 
 ## Reddit
 
-Aethens 0.2 is ready to tag (Apache-2.0). It audits the verifier of a code task by
+Aethens 0.2.0 is ready to tag (Apache-2.0). It audits the verifier of a code task by
 running it in Docker: no network, non-root, capabilities dropped.
 
 New since 0.1.0:
@@ -65,6 +77,7 @@ New since 0.1.0:
   that benchmark. The audit sandbox flags are unchanged.
 
 Bench: 35 self-authored tasks, precision 1.0, recall 1.0 (20/20), 0 false positives,
-C007 121/121. HumanEval C004 precision 0.8158 and recall 0.8 are unchanged.
+C007 121/121. HumanEval C004 with the equivalent-mutant filter: precision 0.8158 and
+recall 0.8. Without the filter, same run: precision 0.4615 and recall 0.8667.
 
 https://github.com/beastrog/aethens
