@@ -71,14 +71,18 @@
     "2026-12-03": {
       "count": 3,
       "uniques": 2
+    },
+    "2026-12-04": {
+      "count": 5,
+      "uniques": 4
     }
   },
   "all_time": {
-    "count": 288,
-    "uniques": 118
+    "count": 293,
+    "uniques": 122
   },
   "window_14d": {
-    "count": 288,
-    "uniques": 115
+    "count": 293,
+    "uniques": 118
   }
 }
