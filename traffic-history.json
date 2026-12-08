@@ -83,14 +83,18 @@
     "2026-12-06": {
       "count": 5,
       "uniques": 3
+    },
+    "2026-12-07": {
+      "count": 6,
+      "uniques": 2
     }
   },
   "all_time": {
-    "count": 298,
-    "uniques": 125
+    "count": 304,
+    "uniques": 127
   },
   "window_14d": {
-    "count": 298,
-    "uniques": 120
+    "count": 304,
+    "uniques": 121
   }
 }
