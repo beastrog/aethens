@@ -91,14 +91,18 @@
     "2026-12-08": {
       "count": 6,
       "uniques": 4
+    },
+    "2026-12-09": {
+      "count": 8,
+      "uniques": 4
     }
   },
   "all_time": {
-    "count": 310,
-    "uniques": 131
+    "count": 318,
+    "uniques": 135
   },
   "window_14d": {
-    "count": 310,
-    "uniques": 123
+    "count": 318,
+    "uniques": 125
   }
 }
