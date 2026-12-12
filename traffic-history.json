@@ -95,14 +95,22 @@
     "2026-12-09": {
       "count": 8,
       "uniques": 4
+    },
+    "2026-12-10": {
+      "count": 4,
+      "uniques": 2
+    },
+    "2026-12-11": {
+      "count": 8,
+      "uniques": 5
     }
   },
   "all_time": {
-    "count": 318,
-    "uniques": 135
+    "count": 330,
+    "uniques": 142
   },
   "window_14d": {
-    "count": 318,
-    "uniques": 125
+    "count": 247,
+    "uniques": 115
   }
 }
