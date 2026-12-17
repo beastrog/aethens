@@ -225,6 +225,25 @@ def test_extract_app_size_cap_ignores_members_outside_app(
     assert not (dest / "big").exists()
 
 
+@pytest.mark.parametrize("first", ["app/hello.txt", "]", "]xxx", "BZhfoo"])
+def test_extract_app_accepts_plain_tar_starting_with_signature_bytes(
+    tmp_path: Path, first: str
+) -> None:
+    """A valid plain tar is never taken for a compressed stream, even when its first member
+    name starts with bytes that look like a compression signature (e.g. legacy lzma's
+    ``]\x00\x00``)."""
+    mod = _load()
+    entries = [(first, b"first", "file")]
+    if first != "app/hello.txt":
+        entries.append(("app/hello.txt", b"hello", "file"))
+    data = _tar_bytes(*entries)
+    if first == "]":
+        assert data.startswith(b"]\x00\x00")
+    dest = tmp_path / "dest"
+    mod._extract_app(data, dest)
+    assert (dest / "hello.txt").read_bytes() == (b"first" if first == "app/hello.txt" else b"hello")
+
+
 def test_convert_tree_records_malformed_plain_tar_as_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
