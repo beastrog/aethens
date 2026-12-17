@@ -37,6 +37,7 @@ leaves outside /app (installed packages, services) is not carried over; the sand
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import json
@@ -56,6 +57,8 @@ MAX_FILE_BYTES = 5 * 1024 * 1024  # aethens-task/v1 per-file limit
 # Total regular-file bytes one `docker cp c:/app -` tar may write (starter or solved /app).
 # The largest /app seen in earlier TB2 conversions was about 50 MB, so this leaves headroom.
 MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
+# Leading bytes of the compressed formats tarfile can read (gzip, bzip2, xz/lzma).
+_COMPRESSED_MAGICS = (b"\x1f\x8b", b"BZh", b"\xfd7zXZ\x00", b"\x5d\x00\x00")
 
 # Lines of the standard Harbor test.sh template that do not affect what is tested.
 _BOILERPLATE = [
@@ -218,16 +221,24 @@ def _extract_app(tar_bytes: bytes, dest: Path) -> None:
 
     The archive is read as a plain tar (``mode="r:"``): ``docker cp`` never
     compresses, so a compressed stream is rejected instead of being
-    decompressed. The total size of the regular files written is capped at
-    ``MAX_EXTRACTED_BYTES``, checked from the member headers before anything is
-    written.
+    decompressed; a compressed stream is recorded as skipped. A stream counts as
+    compressed only if opening it as a plain tar fails and its leading bytes are
+    a compression signature (gzip, bzip2, xz, or legacy lzma), so a valid plain
+    tar is never taken for a compressed one, whatever its first member name. Any
+    other malformed or corrupt plain tar raises ``tarfile.TarError`` as before,
+    which is recorded as an error. The total size
+    of the regular files written is capped at ``MAX_EXTRACTED_BYTES``, checked
+    from the member headers before anything is written.
     """
     dest = dest.resolve()
-    try:
-        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:") as tf:
-            _extract_app_members(tf, dest)
-    except tarfile.TarError as exc:
-        raise Skip(f"/app copy is not a plain tar: {exc}") from exc
+    with contextlib.ExitStack() as stack:
+        try:
+            tf = stack.enter_context(tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:"))
+        except tarfile.TarError as exc:
+            if tar_bytes.startswith(_COMPRESSED_MAGICS):
+                raise Skip("/app copy is not a plain tar: compressed stream") from exc
+            raise
+        _extract_app_members(tf, dest)
 
 
 def _extract_app_members(tf: tarfile.TarFile, dest: Path) -> None:
