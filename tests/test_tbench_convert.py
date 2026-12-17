@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import bz2
+import gzip
 import io
 import tarfile
 from pathlib import Path
@@ -173,3 +175,43 @@ def test_extract_app_rejects_links_and_special_files(tmp_path: Path) -> None:
     assert not (dest / "link").exists()
     assert not (dest / "hard").exists()
     assert not (dest / "fifo").exists()
+
+
+def test_extract_app_rejects_compressed_tar(tmp_path: Path) -> None:
+    mod = _load()
+    plain = _tar_bytes(("app/hello.txt", b"hello", "file"))
+    for data in (gzip.compress(plain), bz2.compress(plain)):
+        dest = tmp_path / f"dest-{len(data)}"
+        with pytest.raises(mod.Skip, match="not a plain tar"):
+            mod._extract_app(data, dest)
+        assert not dest.exists()
+
+
+def test_extract_app_caps_total_extracted_size(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _load()
+    monkeypatch.setattr(mod, "MAX_EXTRACTED_BYTES", 10)
+    dest = tmp_path / "dest"
+    # Exactly at the cap is fine.
+    mod._extract_app(_tar_bytes(("app/a", b"12345", "file"), ("app/b", b"67890", "file")), dest)
+    assert (dest / "b").read_bytes() == b"67890"
+    over = tmp_path / "over"
+    with pytest.raises(mod.Skip, match="total extracted-size cap"):
+        mod._extract_app(
+            _tar_bytes(("app/a", b"12345", "file"), ("app/b", b"678901", "file")), over
+        )
+    assert not over.exists()  # rejected from the headers, before anything is written
+
+
+def test_extract_app_size_cap_ignores_members_outside_app(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _load()
+    monkeypatch.setattr(mod, "MAX_EXTRACTED_BYTES", 10)
+    dest = tmp_path / "dest"
+    mod._extract_app(
+        _tar_bytes(("other/big", b"x" * 100, "file"), ("app/a", b"1234567890", "file")), dest
+    )
+    assert (dest / "a").read_bytes() == b"1234567890"
+    assert not (dest / "big").exists()

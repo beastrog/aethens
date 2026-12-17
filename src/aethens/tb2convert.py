@@ -53,6 +53,9 @@ from typing import Any
 UV_IMAGE = "ghcr.io/astral-sh/uv:0.9.5"
 VENV = "/opt/aethens/venv"
 MAX_FILE_BYTES = 5 * 1024 * 1024  # aethens-task/v1 per-file limit
+# Total regular-file bytes one `docker cp c:/app -` tar may write (starter or solved /app).
+# The largest /app seen in earlier TB2 conversions was about 50 MB, so this leaves headroom.
+MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
 
 # Lines of the standard Harbor test.sh template that do not affect what is tested.
 _BOILERPLATE = [
@@ -212,26 +215,49 @@ def _extract_app(tar_bytes: bytes, dest: Path) -> None:
 
     Members with absolute paths, ``..`` components, or a resolved destination
     outside dest are rejected, as are symlinks, hardlinks, and special files.
+
+    The archive is read as a plain tar (``mode="r:"``): ``docker cp`` never
+    compresses, so a compressed stream is rejected instead of being
+    decompressed. The total size of the regular files written is capped at
+    ``MAX_EXTRACTED_BYTES``, checked from the member headers before anything is
+    written.
     """
     dest = dest.resolve()
+    try:
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:") as tf:
+            _extract_app_members(tf, dest)
+    except tarfile.TarError as exc:
+        raise Skip(f"/app copy is not a plain tar: {exc}") from exc
+
+
+def _extract_app_members(tf: tarfile.TarFile, dest: Path) -> None:
+    members = tf.getmembers()
+    total = 0
+    for m in members:
+        if m.isfile() and _dest_for_app_member(m.name, dest) is not None:
+            total += m.size
+            if total > MAX_EXTRACTED_BYTES:
+                raise Skip(
+                    f"/app is over the {MAX_EXTRACTED_BYTES // (1024 * 1024)} MiB "
+                    "total extracted-size cap"
+                )
     dest.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tf:
-        for m in tf.getmembers():
-            target = _dest_for_app_member(m.name, dest)
-            if target is None:
-                continue
-            if m.issym() or m.islnk():
-                raise Skip(f"/app contains a link: {m.name}")
-            if m.isdir():
-                target.mkdir(parents=True, exist_ok=True)
-            elif m.isfile():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                f = tf.extractfile(m)
-                assert f is not None
-                target.write_bytes(f.read())
-                target.chmod(m.mode & 0o777)  # keep modes: tests can check them
-            else:
-                raise Skip(f"/app contains a special file: {m.name}")
+    for m in members:
+        target = _dest_for_app_member(m.name, dest)
+        if target is None:
+            continue
+        if m.issym() or m.islnk():
+            raise Skip(f"/app contains a link: {m.name}")
+        if m.isdir():
+            target.mkdir(parents=True, exist_ok=True)
+        elif m.isfile():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            f = tf.extractfile(m)
+            assert f is not None
+            target.write_bytes(f.read())
+            target.chmod(m.mode & 0o777)  # keep modes: tests can check them
+        else:
+            raise Skip(f"/app contains a special file: {m.name}")
 
 
 def _files(root: Path) -> dict[str, str]:
