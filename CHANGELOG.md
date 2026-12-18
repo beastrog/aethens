@@ -39,10 +39,10 @@ Package version 0.2.0. Not tagged and not published in this change. Pull request
 ## [0.1.0] - 2026-11-27
 
 ### Added
+- `aethens audit` runs tasks in a pool (`--jobs N`, default min(CPU count, 4)) and writes a content-addressed result cache (`--cache-dir`, `--no-cache`) so unchanged tasks are skipped and an interrupted run resumes. A task still running when the process is interrupted is not cached. Report schema stays `aethens-report/v2`. Check semantics, severities, thresholds and Docker isolation flags are unchanged (D-066 to D-068).
 - Community and repository metadata for a public open-source project: Contributor Covenant 2.1, contributing / support / governance guides, issue and pull-request templates, CODEOWNERS, Dependabot, a draft-only Release Drafter workflow, and a GitHub Sponsors button.
 - `NOTICE` and `docs/LICENSING.md`, listing third-party notices and dependency licences. The sdist now ships both `LICENSE` and `NOTICE`.
 - Documentation landing page at `docs/README.md`, and a redesigned root README with an in-repo wordmark, a real C005 report SVG, mermaid architecture, and generated bench tables.
-
 
 ### Changed
 - C004 equivalence probe (D-087): results without value equality (for example `re.Match`) are compared by `repr`, and a gold that disagrees with itself on at least 1/10 of the probe's inputs makes the verdict inconclusive instead of equivalent. Fixes clearly wrong mutants ("return None") being hidden as equivalent when the gold returns match objects (found in a real-benchmark audit). **Changes C004's output; approved by the owner on 2026-12-18 (OD4).**
