@@ -405,3 +405,13 @@ branches (D-065 onwards).
   every finding's repro command is exactly what a user runs. Results go to `audits/public/<bench>/`
   (committed: our own reports about public data) and manual verification verdicts to
   `audits/public/<bench>/verification.json`.
+
+## Owner decisions (roadmap v6)
+
+Recorded as `OD<n> (date): answer`, as ROADMAP.yaml (v6) asks.
+
+- OD2 (2026-12-18): approved D-080, importers in scope. — Ani
+- OD3 (2026-12-18): approved vendoring swebench 5.0.2 (MIT) with NOTICE kept; never commit instance files; keep download scripts. — Ani
+- OD4 (2026-12-18): approved D-087, PR #22. — Ani
+- OD5 (2026-12-18): approved PR #16 (parallel --jobs and resumable cache), after bringing it up to date with main and reviewing the cache key and invalidation rules. — Ani
+

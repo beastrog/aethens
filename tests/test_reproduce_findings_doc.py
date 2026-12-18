@@ -39,11 +39,37 @@ def test_readme_and_docs_index_link_the_page() -> None:
 
 
 def test_roadmap_keeps_layouts_and_adapters_unimplemented() -> None:
+    """v5 kept LW-01 and LW-02 in a ``launch_week:`` section marked "not implemented".
+
+    Roadmap v6 replaced that section: its ``completed`` list says the LW-02 layouts design
+    is superseded by Q4, T1, T4 and T5 and LW-01 RL adapters moved to trigger D, and its
+    ``deferred_until_evidence`` list keeps the RL adapters deferred until trigger D. Check
+    those equivalent statements, and that no deferred RL adapter is implemented.
+    """
     text = (REPO / "ROADMAP.yaml").read_text(encoding="utf-8")
-    section = text.split("launch_week:", 1)[1]
-    assert "LW-01" in section and "LW-02" in section and "LW-03" in section
-    assert "docs/design-layouts-and-adapters.md" in section
-    assert section.count("not implemented") >= 2
+    completed = text.split("\ncompleted:\n", 1)[1].split("\ndeferred_until_evidence:\n", 1)[0]
+    deferred = text.split("\ndeferred_until_evidence:\n", 1)[1].split("\nrisks:\n", 1)[0]
+    assert "LW-01" in completed and "LW-02" in completed and "LW-03" in completed
+    assert "docs/design-layouts-and-adapters.md" in completed
+    layouts = [line for line in completed.splitlines() if "LW-02 layouts design" in line]
+    assert len(layouts) == 1 and "superseded by Q4, T1, T4 and T5" in layouts[0]
+    adapters = [line for line in completed.splitlines() if "LW-01 RL adapters" in line]
+    assert len(adapters) == 1 and "moved to trigger D" in adapters[0]
+    deferred_adapters = [line for line in deferred.splitlines() if "adapters for" in line]
+    assert len(deferred_adapters) == 1
+    for name in ("verifiers", "inspect_evals", "OpenEnv", "Gymnasium"):
+        assert name in deferred_adapters[0]
+    assert "(trigger D)" in deferred_adapters[0]
+    # Deferred RL adapters stay unimplemented: AGENTS.md rule 14 keeps them out of scope.
+    rules = (REPO / "AGENTS.md").read_text(encoding="utf-8")
+    rule14 = [line for line in rules.splitlines() if line.startswith("14. ")]
+    assert len(rule14) == 1
+    assert "Out of scope until a " in rule14[0] and "trigger unlocks it" in rule14[0]
+    for name in ("verifiers", "inspect_evals", "OpenEnv", "Gymnasium"):
+        assert name in rule14[0]
+    adapters_dir = REPO / "src" / "aethens" / "adapters"
+    implemented = {path.name for path in adapters_dir.glob("*.py")}
+    assert implemented <= {"__init__.py", "task_loader.py"}, implemented
 
 
 def test_layout_design_refuses_implementation_and_isolation_changes() -> None:
