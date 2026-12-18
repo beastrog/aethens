@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import bz2
+import gzip
 import io
+import json
+import lzma
 import tarfile
 from pathlib import Path
 from types import ModuleType
@@ -173,3 +177,100 @@ def test_extract_app_rejects_links_and_special_files(tmp_path: Path) -> None:
     assert not (dest / "link").exists()
     assert not (dest / "hard").exists()
     assert not (dest / "fifo").exists()
+
+
+def test_extract_app_rejects_compressed_tar(tmp_path: Path) -> None:
+    mod = _load()
+    plain = _tar_bytes(("app/hello.txt", b"hello", "file"))
+    compressed = (
+        gzip.compress(plain),
+        bz2.compress(plain),
+        lzma.compress(plain),  # xz
+        lzma.compress(plain, format=lzma.FORMAT_ALONE),  # legacy .lzma
+    )
+    for data in compressed:
+        dest = tmp_path / f"dest-{len(data)}"
+        with pytest.raises(mod.Skip, match="not a plain tar"):
+            mod._extract_app(data, dest)
+        assert not dest.exists()
+
+
+def test_extract_app_caps_total_extracted_size(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _load()
+    monkeypatch.setattr(mod, "MAX_EXTRACTED_BYTES", 10)
+    dest = tmp_path / "dest"
+    # Exactly at the cap is fine.
+    mod._extract_app(_tar_bytes(("app/a", b"12345", "file"), ("app/b", b"67890", "file")), dest)
+    assert (dest / "b").read_bytes() == b"67890"
+    over = tmp_path / "over"
+    with pytest.raises(mod.Skip, match="total extracted-size cap"):
+        mod._extract_app(
+            _tar_bytes(("app/a", b"12345", "file"), ("app/b", b"678901", "file")), over
+        )
+    assert not over.exists()  # rejected from the headers, before anything is written
+
+
+def test_extract_app_size_cap_ignores_members_outside_app(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _load()
+    monkeypatch.setattr(mod, "MAX_EXTRACTED_BYTES", 10)
+    dest = tmp_path / "dest"
+    mod._extract_app(
+        _tar_bytes(("other/big", b"x" * 100, "file"), ("app/a", b"1234567890", "file")), dest
+    )
+    assert (dest / "a").read_bytes() == b"1234567890"
+    assert not (dest / "big").exists()
+
+
+@pytest.mark.parametrize("first", ["app/hello.txt", "]", "]xxx", "BZhfoo"])
+def test_extract_app_accepts_plain_tar_starting_with_signature_bytes(
+    tmp_path: Path, first: str
+) -> None:
+    """A valid plain tar is never taken for a compressed stream, even when its first member
+    name starts with bytes that look like a compression signature (e.g. legacy lzma's
+    ``]\x00\x00``)."""
+    mod = _load()
+    entries = [(first, b"first", "file")]
+    if first != "app/hello.txt":
+        entries.append(("app/hello.txt", b"hello", "file"))
+    data = _tar_bytes(*entries)
+    if first == "]":
+        assert data.startswith(b"]\x00\x00")
+    dest = tmp_path / "dest"
+    mod._extract_app(data, dest)
+    assert (dest / "hello.txt").read_bytes() == (b"first" if first == "app/hello.txt" else b"hello")
+
+
+def test_convert_tree_records_malformed_plain_tar_as_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A malformed or corrupt plain tar is an `error`, as on main; only compressed or over-cap
+    archives are `skipped`."""
+    mod = _load()
+    plain = _tar_bytes(("app/hello.txt", b"hello", "file"))
+    bad = {
+        "garbage": b"not a tar" * 100,
+        "truncated": plain[:200],
+        "empty": b"",
+    }
+
+    tb2 = tmp_path / "tb2"
+    for name in bad:
+        (tb2 / name).mkdir(parents=True)
+        (tb2 / name / "task.toml").write_text("", encoding="utf-8")
+
+    def fake_convert(task_dir: Path, out: Path, docker: object) -> dict[str, object]:
+        mod._extract_app(bad[task_dir.name], out / task_dir.name / "starter")
+        return {}
+
+    monkeypatch.setattr(mod, "convert", fake_convert)
+    out = tmp_path / "out"
+    log = mod.convert_tree(tb2, out)
+    for name in bad:
+        assert log[name]["status"] == "error", log[name]
+        assert log[name]["reason"].startswith("ReadError:"), log[name]
+    written = json.loads((out / "conversion.json").read_text(encoding="utf-8"))
+    assert {e["status"] for e in written.values()} == {"error"}

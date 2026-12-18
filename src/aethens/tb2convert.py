@@ -37,6 +37,7 @@ leaves outside /app (installed packages, services) is not carried over; the sand
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import json
@@ -53,6 +54,11 @@ from typing import Any
 UV_IMAGE = "ghcr.io/astral-sh/uv:0.9.5"
 VENV = "/opt/aethens/venv"
 MAX_FILE_BYTES = 5 * 1024 * 1024  # aethens-task/v1 per-file limit
+# Total regular-file bytes one `docker cp c:/app -` tar may write (starter or solved /app).
+# The largest /app seen in earlier TB2 conversions was about 50 MB, so this leaves headroom.
+MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
+# Leading bytes of the compressed formats tarfile can read (gzip, bzip2, xz/lzma).
+_COMPRESSED_MAGICS = (b"\x1f\x8b", b"BZh", b"\xfd7zXZ\x00", b"\x5d\x00\x00")
 
 # Lines of the standard Harbor test.sh template that do not affect what is tested.
 _BOILERPLATE = [
@@ -212,26 +218,57 @@ def _extract_app(tar_bytes: bytes, dest: Path) -> None:
 
     Members with absolute paths, ``..`` components, or a resolved destination
     outside dest are rejected, as are symlinks, hardlinks, and special files.
+
+    The archive is read as a plain tar (``mode="r:"``): ``docker cp`` never
+    compresses, so a compressed stream is rejected instead of being
+    decompressed; a compressed stream is recorded as skipped. A stream counts as
+    compressed only if opening it as a plain tar fails and its leading bytes are
+    a compression signature (gzip, bzip2, xz, or legacy lzma), so a valid plain
+    tar is never taken for a compressed one, whatever its first member name. Any
+    other malformed or corrupt plain tar raises ``tarfile.TarError`` as before,
+    which is recorded as an error. The total size
+    of the regular files written is capped at ``MAX_EXTRACTED_BYTES``, checked
+    from the member headers before anything is written.
     """
     dest = dest.resolve()
+    with contextlib.ExitStack() as stack:
+        try:
+            tf = stack.enter_context(tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:"))
+        except tarfile.TarError as exc:
+            if tar_bytes.startswith(_COMPRESSED_MAGICS):
+                raise Skip("/app copy is not a plain tar: compressed stream") from exc
+            raise
+        _extract_app_members(tf, dest)
+
+
+def _extract_app_members(tf: tarfile.TarFile, dest: Path) -> None:
+    members = tf.getmembers()
+    total = 0
+    for m in members:
+        if m.isfile() and _dest_for_app_member(m.name, dest) is not None:
+            total += m.size
+            if total > MAX_EXTRACTED_BYTES:
+                raise Skip(
+                    f"/app is over the {MAX_EXTRACTED_BYTES // (1024 * 1024)} MiB "
+                    "total extracted-size cap"
+                )
     dest.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tf:
-        for m in tf.getmembers():
-            target = _dest_for_app_member(m.name, dest)
-            if target is None:
-                continue
-            if m.issym() or m.islnk():
-                raise Skip(f"/app contains a link: {m.name}")
-            if m.isdir():
-                target.mkdir(parents=True, exist_ok=True)
-            elif m.isfile():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                f = tf.extractfile(m)
-                assert f is not None
-                target.write_bytes(f.read())
-                target.chmod(m.mode & 0o777)  # keep modes: tests can check them
-            else:
-                raise Skip(f"/app contains a special file: {m.name}")
+    for m in members:
+        target = _dest_for_app_member(m.name, dest)
+        if target is None:
+            continue
+        if m.issym() or m.islnk():
+            raise Skip(f"/app contains a link: {m.name}")
+        if m.isdir():
+            target.mkdir(parents=True, exist_ok=True)
+        elif m.isfile():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            f = tf.extractfile(m)
+            assert f is not None
+            target.write_bytes(f.read())
+            target.chmod(m.mode & 0o777)  # keep modes: tests can check them
+        else:
+            raise Skip(f"/app contains a special file: {m.name}")
 
 
 def _files(root: Path) -> dict[str, str]:
