@@ -4,6 +4,10 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Added
+- Docs: `ROADMAP.yaml` future plan F1–F7. A published checklist with KEEP, FIX or DROP, reproducible public findings under `docs/DISCLOSURE.md`, resource use per audited task next to a benchmark run, one sentence on the public pages, and a statement that checks execute tasks and use no AI models. F6 and F7 are an opt-in red-team mode and an opt-in eval-audit benchmark. They are not built. The default tool still uses no AI models.
+- Docs: `docs/COMPETITIVE.md` section 5 on Tokenless, from its public site and `tokenless-ai/envcheck-findings` on 18 Dec 2026. Their claims were not reproduced. Spend figures on their site are not copied.
+
 ## [0.2.0] - 2026-11-30
 
 Package version 0.2.0. Not tagged and not published in this change. Pull requests #3, #11, #12, #16, #22, and #23 are still open and are not part of this release.

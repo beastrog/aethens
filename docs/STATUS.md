@@ -1,5 +1,41 @@
 # Status
 
+## Decisions needed
+
+- OD13 (blocks F6 and F7): approve an opt-in red-team mode and a separate benchmark of how well
+  models audit public evals, or leave both unbuilt? Recommendation: leave them unbuilt. The
+  default tool uses no AI models. Task data is sent to an AI service only when the person who
+  provides that data agrees in writing. A model suggestion is reported only after a run confirms
+  it and a human rules on it. Gymnasium, verifiers, inspect_evals and OpenEnv stay on trigger D.
+  Record the answer in `docs/DECISIONS.md` as `OD13 (date): answer` before either milestone starts.
+  `decide_by` in `ROADMAP.yaml` is "not scheduled".
+
+## Future plan (2026-12-18)
+
+- Added `ROADMAP.yaml` `future_plan` milestones F1–F7. They are not current work. `current_phase`
+  stays Q. `parallel_phases` stays Q and R. Agents do not start `future_plan`.
+- F1 is a published checklist and the KEEP, FIX or DROP verdict (blocked on OD7 and T3). F2 is
+  reproducible public findings under `docs/DISCLOSURE.md` (after L1): private notice first, then
+  a wait of 2 to 4 weeks. F3 is resource use per audited task next to a run of the benchmark
+  harness (after T6). F4 is one sentence on the README, the site home and the docs start page.
+  F5 is the execution-only statement on those pages. F6 and F7 are opt-in red teaming and an
+  eval-audit benchmark, not built, blocked on OD13.
+- Left out of this repository, for the private ops repository: a named case study of a
+  design-partner audit done before a benchmark launches.
+- `docs/COMPETITIVE.md` section 5 names Tokenless from public pages read on 18 Dec 2026.
+
+### Not verified (this change)
+
+- Tokenless's finding counts, verdicts and reproduction commands were not run.
+- One `REPRODUCE.md` in `tokenless-ai/envcheck-findings` was read. The command in it was not
+  executed. The rest of that repository was not reviewed finding by finding.
+- `tokenless-ai/eval3-grader` was confirmed to exist and was not run.
+- Spend figures on Tokenless pages were seen and not copied.
+- The 18 Nov 2026 survey of rlgate and the other tools was not redone.
+- Milestone Q6 still owns the reconciliation of older lines below that say 0.2.0 is unpublished.
+
+## Earlier session log
+
 Last updated: 2026-11-30. Package version 0.2.0 is in the tree on branch `release/v0.2.0`.
 Not tagged and not published. Ani tags `v0.2.0`, creates the GitHub Release, and that
 release workflow publishes to PyPI. Do not twine-upload the same files.

@@ -22,7 +22,7 @@ Aethens is an open-source (Apache-2.0) Python CLI that validates the verifiers o
 13. GitHub Actions: `pull_request` only, read-only permissions, no secrets, never `pull_request_target` with a checkout of PR code; pin third-party actions to commit SHAs.
 
 ### Scope
-14. Do not build anything outside the current milestone. Write new ideas to `docs/IDEAS.md`. Out of scope until a `ROADMAP.yaml` trigger unlocks it: LLM candidate generation, languages other than Python, verifiers, inspect_evals, OpenEnv or Gymnasium adapters, dashboards, hosted anything, `aethens-shield`. Importers are in scope once the owner approves D-080 (`ROADMAP.yaml` OD2).
+14. Do not build anything outside the current milestone. Write new ideas to `docs/IDEAS.md`. Out of scope until a `ROADMAP.yaml` trigger unlocks it: LLM candidate generation, languages other than Python, verifiers, inspect_evals, OpenEnv or Gymnasium adapters, dashboards, hosted anything, `aethens-shield`. The opt-in red-team mode and the eval-audit benchmark (`ROADMAP.yaml` future plan F6 and F7) stay out of scope until the owner records OD13 and moves them into a phase, and the default tool uses no AI models. Importers are in scope once the owner approves D-080 (`ROADMAP.yaml` OD2).
 15. Keep dependencies minimal and permissively licensed. Record every new dependency and why in `docs/DECISIONS.md`.
 16. Business material never goes in this repository: prices, revenue, sales, customer names, customer tasks or customer results. It lives in the owner's private ops repository. Customer task data never enters this repository's code, tests, fixtures, bench, issues or commit messages.
 

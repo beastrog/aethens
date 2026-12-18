@@ -38,3 +38,7 @@ Ideas that came up during the build. AGENTS.md rule 14: write them here, do not 
   deeper probe budget that also reuses inputs across survivors of the same task (D-065).
 - C004: precondition inference for the equivalence probe (skip derived inputs the gold's own guards
   or docstring examples suggest are outside the domain) to cut the remaining false positives.
+- Opt-in red teaming of environments and graders, and a benchmark of how well models audit public
+  evals, are future plan F6 and F7 in `ROADMAP.yaml` (OD13). Not built. The default tool uses no
+  AI models. Do not start them from this list. Gymnasium, verifiers, inspect_evals and OpenEnv
+  stay on trigger D.

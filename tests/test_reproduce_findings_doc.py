@@ -70,6 +70,59 @@ def test_roadmap_keeps_layouts_and_adapters_unimplemented() -> None:
     adapters_dir = REPO / "src" / "aethens" / "adapters"
     implemented = {path.name for path in adapters_dir.glob("*.py")}
     assert implemented <= {"__init__.py", "task_loader.py"}, implemented
+    # The opt-in red-team direction stays out of the current phases.
+    assert "future plan F6 and F7" in rule14[0]
+    assert "OD13" in rule14[0]
+    assert "uses no AI models" in rule14[0]
+
+
+def test_future_plan_is_recorded_and_not_current_work() -> None:
+    """Tokenless lessons that belong in this repo are future_plan milestones, not phase Q or R."""
+    text = (REPO / "ROADMAP.yaml").read_text(encoding="utf-8")
+    assert "current_phase: Q\n" in text
+    assert "parallel_phases: [Q, R]\n" in text
+    assert "\nfuture_plan:\n" in text
+    future = text.split("\nfuture_plan:\n", 1)[1].split("\ngates:\n", 1)[0]
+    assert "status: PLANNED" in future
+    for milestone_id in ("F1", "F2", "F3", "F4", "F5", "F6", "F7"):
+        assert f"\n    - id: {milestone_id}\n" in future
+    assert "KEEP, FIX or DROP" in future
+    assert "docs/DISCLOSURE.md" in future
+    assert "2 to 4 weeks" in future
+    sentence = (
+        "Aethens checks the tests and graders of code tasks by running them, "
+        "for people who build evals and RL environments."
+    )
+    assert sentence in future
+    assert "agrees in writing" in future
+    assert "opt-in" in future
+    assert "off by default" in future
+    assert "uses no AI models" in future
+    assert "OD13" in future
+    assert "trigger D" in future
+    for name in ("verifiers", "inspect_evals", "OpenEnv", "Gymnasium"):
+        assert name in future
+    assert "$" not in future
+    assert "Folric" not in text
+    assert "Scale AI" not in text
+    # Wording already on roadmap v6 stays for the open decision on that pull request.
+    for phrase in (
+        "the only way a buyer can audit real tasks",
+        "first paid pilot signed (ops repo)",
+        "three paying customers within one quarter",
+        "repeatable sales shown",
+    ):
+        assert phrase in text
+
+
+def test_competitive_note_names_tokenless_without_prices() -> None:
+    text = (REPO / "docs" / "COMPETITIVE.md").read_text(encoding="utf-8")
+    assert "https://usetokenless.com" in text
+    assert "tokenless-ai/envcheck-findings" in text
+    assert "Eval" in text
+    assert "not been reproduced" in text
+    assert "$" not in text
+    assert "Folric" not in text
 
 
 def test_layout_design_refuses_implementation_and_isolation_changes() -> None:

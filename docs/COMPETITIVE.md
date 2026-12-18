@@ -4,8 +4,11 @@ Researched 18 Nov 2026 from public sources only: GitHub repository pages and REA
 project blogs. Star counts are what GitHub showed on 18 Nov 2026 and change quickly. Where a claim
 comes from a project's own README, it is that project's claim and has not been reproduced here.
 "Not verified" means I could not confirm it. This file is analysis only: it changes no code, check
-semantics, schema or roadmap, and nothing in it is approved for building (see docs/IDEAS.md and
-AGENTS.md).
+semantics or schema, and nothing in it is approved for building (see docs/IDEAS.md and AGENTS.md).
+Section 5 was added on 18 Dec 2026 from Tokenless's public site and GitHub repositories. Those
+claims have not been reproduced here. Spend figures on their pages are not copied into this file.
+Section 5 is the source note for `ROADMAP.yaml` future plan F1 to F7. It does not approve building
+F6 or F7.
 
 ## Headline
 
@@ -231,6 +234,58 @@ Low effort, high marketing value, real risk of overclaiming, so it comes last.
 - **Spec-test consistency.** Harbor's `tasks check` and rlgate RG401–404 do it with LLMs. A
   deterministic version (every name or string asserted in tests appears in the spec) is cheap but
   noisy; it could be an info-level lint inside D3. Not a headline.
+
+## 5. Tokenless (added 18 Dec 2026)
+
+Read on 18 Dec 2026 from [usetokenless.com](https://usetokenless.com), the EnvCheck post, the
+1 Dec 2026 Cooperation Bench post, the Eval³ post and leaderboard, and the GitHub repositories
+[tokenless-ai/envcheck-findings](https://github.com/tokenless-ai/envcheck-findings) and
+[tokenless-ai/eval3-grader](https://github.com/tokenless-ai/eval3-grader). I did not run their
+tools or reproduce a finding, and I did not fill the coverage table in section 1 for Tokenless.
+In the 18 Nov survey above, rlgate is still the closest open-source probe CLI. Tokenless is a
+different kind of project: a published audit practice for RL environments and evals, built around
+model agents.
+
+**What their site says.** The homepage says they find flaws in RL environments and evals. The
+EnvCheck post (30 Sep 2026, <https://usetokenless.com/blog/envcheck/>) describes a system of
+agents. A red side proposes hypotheses. A blue side runs in a sandbox. They write that a red
+agent's claim is a hypothesis, not a finding, until controls and review. They report 110 reward
+hacks and grading bugs across Terminal-Bench 4.0, DeepSWE 1.1, and BFCL v4. That count is their
+claim. The same post compares the spend of an audit with the spend of running the benchmark.
+Those figures stay on their page.
+
+**Checklist and verdict.** Their 1 Dec 2026 post
+(<https://usetokenless.com/blog/cooperation-bench/>) describes an audit of 91 pre-release
+Cooperation Bench tasks for Scale AI. It publishes a seven-item checklist. Each task gets an
+overall verdict of pass, conditional pass, or fail. They say each task goes through static checks
+on its source, red/blue testing in the live environment, and a human ruling. In that post the red
+agent reads the task source and proposes hypotheses such as an unfair rubric criterion, a reward
+hack, a broken service, or grader noise, and cannot confirm them. A blue agent tests the
+hypotheses by running. A person makes the final ruling. This write-up is their public claim.
+`ROADMAP.yaml` does not schedule a named case study of that kind.
+
+**Public findings.** The envcheck-findings README says each finding has a narrative, the inputs
+to grade, the expected verdicts, and reproduction steps. I read that README and one
+`REPRODUCE.md`: a pinned upstream commit, an inputs table, and a command that runs the
+benchmark's grader. I did not execute the command, and I did not review every finding. Their
+README says the reproducer code is MIT and the findings data is CC BY 4.0. Nothing from that
+repository is vendored here. Aethens findings about other people's benchmarks still follow
+[DISCLOSURE.md](DISCLOSURE.md) before they are named.
+
+**Eval³.** The 20 Oct 2026 post
+(<https://usetokenless.com/blog/who-evaluates-the-evaluators/>) and the leaderboard
+(<https://usetokenless.com/eval3/>) describe Eval³ as a benchmark of how well models audit evals
+and RL environments, especially reward hacks. The repository `tokenless-ai/eval3-grader` exists.
+Its GitHub description calls it the grader for that benchmark. I did not run it. Scores and spend
+figures are on their pages and are not copied here.
+
+**What this changes in the plan.** Future plan F1 to F5 in `ROADMAP.yaml` are the execution-only
+counterparts: a published checklist with KEEP, FIX or DROP, reproducible public findings, resource
+use per audited task next to a benchmark run, one sentence on what Aethens does and who it is for,
+and a statement that the checks execute tasks, use no AI models, and send task data to an AI
+service only when the person who provides that data agrees in writing. F6 and F7 record an opt-in
+red-team mode and an opt-in eval-audit benchmark. Both are off by default, not built, and blocked
+on OD13. A model suggestion is not a finding until a run confirms it.
 
 ## Sources
 

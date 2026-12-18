@@ -1,6 +1,6 @@
 project: Aethens
 version: 6
-updated: "2026-12-17"
+updated: "2026-12-18"
 supersedes: >
   ROADMAP.yaml version 5 (28 Oct 2026). Where docs/AETHENS_PLAN.md (v5) disagrees with this file,
   this file wins. Business, pricing, customers and sales live in the private ops repository
@@ -17,7 +17,8 @@ current_phase: Q
 parallel_phases: [Q, R]
 global_status: >
   RELEASED 0.2.0. Phase Q waits on owner decisions OD2 to OD5. Phase R can start now (docs and
-  site only), except R3, which waits on OD1 and a contact email.
+  site only), except R3, which waits on OD1 and a contact email. Future plan F1 to F7 is listed
+  under future_plan and is not started.
 
 how_agents_use_this_file:
   - "Read AGENTS.md first. This file says what to build and in what order. AGENTS.md says how."
@@ -28,6 +29,7 @@ how_agents_use_this_file:
   - "One milestone per branch (feat/<id>-<slug>), tests first, make check green, PR, CI green, squash-merge (AGENTS.md protocol)."
   - "After each milestone, update its status here and in docs/STATUS.md. A fresh session must be able to resume from these two files alone."
   - "Findings about other people's benchmarks go only to audits/private/ (docs/DISCLOSURE.md). Never contact anyone."
+  - "future_plan is not a phase. Do not start those milestones and do not add future_plan to current_phase or parallel_phases. The owner moves an item into a phase before any work on it starts."
 
 owner_decisions:
   - id: OD1
@@ -125,6 +127,17 @@ owner_decisions:
     decide_by: "2027-01-10"
     blocks: [T7]
     recommendation: "Decide before v0.3.0 so the release notes can state the answers."
+    status: OPEN
+  - id: OD13
+    question: "Approve an opt-in, off-by-default red-team mode (F6) and a separate benchmark of how well models audit public evals (F7)?"
+    decide_by: "not scheduled"
+    blocks: [F6, F7]
+    recommendation: >
+      Leave both unbuilt. If you approve them later, they stay opt-in and off by default, every
+      model suggestion is confirmed by a run before it is reported, a human makes the final ruling,
+      and task data is sent to an AI service only when the person who provides that data agrees in
+      writing. The default tool uses no AI models. Gymnasium, verifiers, inspect_evals and OpenEnv
+      stay on trigger D.
     status: OPEN
 
 phases:
@@ -561,6 +574,125 @@ phases:
         when: "growth is limited by cash, not demand or time, with repeatable sales shown"
         engineering_unlocks: "a hiring plan, decided in the ops repo"
 
+future_plan:
+  name: Future plan
+  status: PLANNED
+  note: >
+    Not a phase, and not current work. Agents do not start these milestones. The owner moves one
+    into a phase before any work starts. A named case study of a design-partner audit, done before
+    a benchmark launches, is not a milestone in this file.
+  milestones:
+    - id: F1
+      title: "Published audit checklist and per-task verdict"
+      owner: both
+      needs_decision: [OD7]
+      depends_on: [T3]
+      description: >
+        Publish a versioned checklist of the criteria an audit applies, and a per-task verdict of
+        KEEP, FIX or DROP. The verdict uses the same rule as aethens-summary/v1. Info findings do
+        not change the verdict. The checklist is the human-readable form of that rule.
+      acceptance:
+        - "docs name each criterion, the check that supplies its evidence, and how that evidence maps to KEEP, FIX or DROP"
+        - "the mapping is the OD7 rule"
+        - "the checklist states that KEEP is not a proof that a verifier is sound"
+      status: PLANNED
+    - id: F2
+      title: "Reproducible public findings"
+      owner: agent
+      depends_on: [L1]
+      description: >
+        Each public Ledger finding is a package a third party can run: the inputs, or a content pin
+        and a public source, the reproduction steps, the tool version and the seed. Publication
+        follows docs/DISCLOSURE.md. A private notice comes first, then a wait of 2 to 4 weeks
+        before anything is named. Findings about other people's benchmarks stay in audits/private/
+        until that process is finished. The public shape to aim for is a findings record with
+        inputs and reproduction steps, as in tokenless-ai/envcheck-findings (read 18 Dec 2026,
+        not reproduced, and not vendored).
+      acceptance:
+        - "every public finding entry includes its inputs or a pin to public inputs, and the steps or command that reproduce the observed result"
+        - "the site build fails if an entry is not public or its waiting period has not passed (docs/DISCLOSURE.md)"
+        - "no third-party task files are committed; the entry points at a download or a pinned public commit"
+      status: PLANNED
+    - id: F3
+      title: "Measured resource use per audited task"
+      owner: agent
+      depends_on: [T6]
+      description: >
+        Measure the resources used to audit one task and the resources used to run that benchmark's
+        own harness on the same task, so the two can be compared. Record wall time, CPU time, peak
+        memory and disk, with the machine spec, Docker version and tool version.
+      acceptance:
+        - "a script produces the measurements, and docs quote that output rather than typed figures"
+        - "where the benchmark harness is public and its licence is recorded, the same script records a harness run on the same tasks"
+        - "the record names the machine, the Docker version and the tool version"
+      status: PLANNED
+    - id: F4
+      title: "One plain sentence on the public pages"
+      owner: agent
+      depends_on: [R1]
+      description: >
+        The README, the site home and the docs start page each carry one sentence that says what
+        Aethens does and who it is for.
+      acceptance:
+        - "the sentence is: Aethens checks the tests and graders of code tasks by running them, for people who build evals and RL environments."
+        - "that sentence appears on the README, the site home and the docs start page"
+      status: PLANNED
+    - id: F5
+      title: "State that checks execute tasks and use no AI models"
+      owner: agent
+      depends_on: [R1, R4]
+      description: >
+        The same public pages state what stays true of the default tool. The checks execute the
+        task. Aethens uses no AI models. Task data is not sent to an AI service unless the person
+        who provides that data agrees in writing. F6 is opt-in and off by default, so it leaves
+        this default in place.
+      acceptance:
+        - "the README, the site home and the docs start page each state that checks execute the task, that the tool uses no AI models, and that task data is sent to an AI service only when the person who provides that data agrees in writing"
+        - "the statement matches the default audit path: no model call, and no network for task code"
+      status: PLANNED
+    - id: F6
+      title: "Opt-in red teaming of environments and graders"
+      owner: both
+      needs_decision: [OD13]
+      description: >
+        Planned, and not built. An opt-in mode, off by default, may ask an AI model to read a
+        task's source and propose hypotheses such as a reward hack, an unfair rubric criterion, a
+        broken service or grader noise. The model cannot confirm a hypothesis. Each hypothesis is
+        tested by running it in the live environment through the existing runner. A human makes the
+        final ruling. A suggestion that was not confirmed by a run is not a finding, and an
+        unreviewed model label never produces a confirmed finding (AGENTS.md rule 3). Task data is
+        sent to an AI service only when the person who provides that data agrees in writing. The
+        default tool uses no AI models. Gymnasium, verifiers, inspect_evals and OpenEnv stay on
+        trigger D (AGENTS.md rule 14). The public description this follows is Tokenless EnvCheck
+        (https://usetokenless.com/blog/envcheck/ and https://usetokenless.com/blog/cooperation-bench/),
+        read 18 Dec 2026 and not reproduced.
+      acceptance:
+        - "the mode is opt-in and off by default, and a default audit makes no model call"
+        - "every reported finding from this mode cites a run that confirmed it, with the usual evidence fields"
+        - "a human ruling is recorded before a model-proposed result is confirmed"
+        - "OD13 is recorded in docs/DECISIONS.md and the owner has moved this milestone into a phase before any code starts"
+        - "no Gymnasium, verifiers, inspect_evals or OpenEnv adapter is added"
+      status: PLANNED
+    - id: F7
+      title: "Opt-in benchmark of how well models audit evals"
+      owner: both
+      needs_decision: [OD13]
+      description: >
+        Planned, and not built. A separate benchmark, outside aethens audit, measures how well a
+        model finds defects in public evals and RL environments. It is opt-in and off unless
+        invoked. It uses public tasks only, with licences recorded in bench/LICENSES.md before any
+        download. A scored defect is backed by a run. Private task data is not sent to an AI
+        service. The default tool uses no AI models. This does not unlock trigger D. The public
+        description this follows is Tokenless Eval³ (https://usetokenless.com/blog/who-evaluates-the-evaluators/
+        and https://usetokenless.com/eval3/), read 18 Dec 2026 and not reproduced. Their grader
+        repository tokenless-ai/eval3-grader was confirmed to exist and was not run.
+      acceptance:
+        - "the benchmark is a separate entry point and does not run as part of a default aethens audit"
+        - "every scored defect was confirmed by a run"
+        - "licences of public tasks are recorded before a task is downloaded into the bench"
+        - "OD13 is recorded in docs/DECISIONS.md and the owner has moved this milestone into a phase before any code starts"
+      status: PLANNED
+
 gates:
   - id: G2
     date: "2027-01-31"
@@ -592,6 +724,7 @@ deferred_until_evidence:
   - "LLM candidate generation, bring your own key, with a cost cap (trigger D)"
   - "languages other than Python (trigger D)"
   - "adapters for verifiers, inspect_evals, OpenEnv and Gymnasium (trigger D)"
+  - "opt-in red teaming of environments and graders, and a benchmark of how well models audit evals (future plan F6 and F7, decision OD13). The default tool uses no AI models. RL adapter work stays on trigger D."
   - "dashboards (trigger B, self-hosted, only on request)"
   - "aethens-shield runtime guardrails (only on customer pull)"
   - "hardware and electronics verification"
@@ -602,3 +735,4 @@ risks:
   - "SWE-bench and Harbor runs need a lot of disk and CPU. Sample first (OD9)."
   - "Running other people's code is a real attack surface. No customer run before P1."
   - "Scope drift. Nothing outside the current milestone (AGENTS.md rule 14). Ideas go to docs/IDEAS.md."
+  - "Tokenless publishes model-based audits of environments and graders (docs/COMPETITIVE.md, 18 Dec 2026). Future plan F6 and F7 record an opt-in direction only. The default audit uses no AI models until OD13 is approved and a later phase includes the work."
