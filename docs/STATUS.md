@@ -11,19 +11,18 @@ release workflow publishes to PyPI. Do not twine-upload the same files.
   (20/20), 0 false positives, C007 121/121. A `.pth` file in the work directory is not probed.
   Second-agent review on `ce81cda` approved; isolation, schema, and severities unchanged.
 - Merged: `aethens probes` and `aethens convert-tb2` (#45, `a2066e6`). They do not grade
-  SWE-bench or Terminal-Bench. Audit isolation is unchanged. What to post: the CLI can write
+  SWE-bench or Terminal-Bench. Audit isolation is unchanged. The CLI can write
   an unreviewed partial gold and one mutant from a task's own gold, and convert a local
   Terminal-Bench 2 checkout.
 - Merged: C001 do-nothing baseline coverage line (#46, `1b0e4a0`). Second-agent review of
-  `c7be173` approved. Findings, schema, severities, and isolation are unchanged. What to post:
-  a rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
+  `c7be173` approved. Findings, schema, severities, and isolation are unchanged.
+  A rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
 - Merged: design doc for LW-02 layouts and LW-01 RL adapters (#47, `7878678`). Not
-  implemented. Audit isolation is unchanged. What to post: the design for reading a local
+  implemented. Audit isolation is unchanged. The design for reading a local
   Terminal-Bench or SWE-bench task, and for RL adapters, is written. Neither is built.
 - This change: version 0.2.0 in pyproject and `__version__`, install and Action examples
-  point at `v0.2.0`, CHANGELOG section `[0.2.0]`, and
-  `business/launch/v0.2/RELEASE_NOTES.md` for Ani to paste. Draft posts in `POST.md`
-  now name 0.2.0, the filtered and unfiltered C004 numbers, and PRs #41–#48.
+  point at `v0.2.0`, and CHANGELOG section `[0.2.0]`. The filtered and unfiltered C004
+  numbers, and PRs #41–#48, are in that section.
 - The README bench caption already matches the generated block: 35 tasks, C007 121/121,
   from `bench/results.json` (tool 0.1.0). It is not Actions run 45969249199.
 - Not in 0.2.0, still open: #3, #11, #12, #16, #22, #23.
@@ -79,7 +78,7 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   --fail-on, --format, --output), bench runner with precision/recall/false positives and baseline gate,
   bench grown to 22 tasks (8 controls, 14 defective, six classes, at least 2 each).
   Bench (locally generated, seed 0, standard): precision 1.0, recall 0.8571 (12/14), 0 false positives.
-  See bench/results.json and docs/sessions/B6.md.
+  See bench/results.json.
 
 - B7: composite Action (action.yml) + action-selftest workflow, README (bench block generated from
   bench/results.json), SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, issue templates (bug,

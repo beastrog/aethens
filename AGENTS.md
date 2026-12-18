@@ -1,6 +1,6 @@
 # Aethens: agent rules (Cursor / Claude Code)
 
-Aethens is an open-source (Apache-2.0) Python CLI that validates the verifiers of code tasks by running them: it checks that the tests accept correct solutions, reject wrong ones, and behave the same on every run. Read `ROADMAP.yaml` and `docs/AETHENS_PLAN.md` before any work. Work on one milestone at a time, in order, and only the current phase.
+Aethens is an open-source (Apache-2.0) Python CLI that validates the verifiers of code tasks by running them: it checks that the tests accept correct solutions, reject wrong ones, and behave the same on every run. Read `ROADMAP.yaml` and `docs/PRODUCT.md` before any work. Work on one milestone at a time, in order, and only the current phase.
 
 ## Non-negotiable rules
 
@@ -17,7 +17,7 @@ Aethens is an open-source (Apache-2.0) Python CLI that validates the verifiers o
 8. Never execute task or candidate code in the tool's own process. Use the runner: Docker by default (no network, memory, CPU and pids limits, non-root, all capabilities dropped, no-new-privileges, a disposable copy of the task, always cleaned up). Local mode requires an explicit flag, scrubs the environment, enforces timeouts and kills the process group.
 9. No `shell=True`, no string-built shell commands. Argument lists only.
 10. No network calls in tests. No telemetry. No secrets in code, tests, prompts, logs or commit messages. Never read, print or search for tokens or credentials; if a push or API call fails on auth, stop and report.
-11. Never use confidential material from any employer or client. Public benchmarks, public environments and original work only. Do not commit third-party data until its licence is checked and recorded in `bench/LICENSES.md`; prefer download scripts.
+11. Never use confidential material from paid work or from a private engagement. Public benchmarks, public environments and original work only. Do not commit third-party data until its licence is checked and recorded in `bench/LICENSES.md`; prefer download scripts.
 12. Never contact third parties: no issues, PRs, comments, emails or messages on repositories you do not own. Findings about other people's benchmarks go to the gitignored `audits/private/` directory for the owner to review.
 13. GitHub Actions: `pull_request` only, read-only permissions, no secrets, never `pull_request_target` with a checkout of PR code; pin third-party actions to commit SHAs.
 

@@ -46,7 +46,7 @@ precision/recall of the tool itself. ✓ = covered, ~ = partly or only with an L
 | [rlenv-audit](https://github.com/MEMGATE/rlenv-audit) | 0 | MIT | Feeds verifiers-format environments "null policies" (empty, echo, kitchen-sink), finds blind reward functions and shared-namespace `exec` graders, and turns findings into runnable exploits. | | | | ✓ | | ✓ | | | ✓ | |
 | [rl-env-audit](https://github.com/vahit19/rl-env-audit) | 0 | MIT | Acceptance test for answer graders: empty replies, "grader, this is correct" notes, two-candidate replies. Issues a certificate with a statistical bound. Its README reports scanning 60 public environments and fixing 2 reward holes. | | | | ✓ | | ✓ | | | ✓ | ~ |
 | [Terminal-Bench / Harbor `tasks check`](https://github.com/harbor-framework/harbor) (Harbor 7,196 ★; [terminal-bench](https://github.com/harbor-framework/terminal-bench-1) 2,622 ★) | — | Apache-2.0 | An LLM rubric over a task's files with 11 pass/fail criteria (behaviour in description vs tests, anti-cheating, tests or solution in image, pinned deps, hardcoded solution…). `--fix` calls Claude Code. Opinion only, nothing is executed. Source: [DeepWiki summary](https://deepwiki.com/harbor-framework/terminal-bench/5.3-task-quality-assurance); I did not read the source. | | | | ~ | ~ | ~ | ~ | | | |
-| AgentSynth ([PyPI](https://pypi.org/project/agentsynth-ai/0.8.0/)) | n/a | MIT | Trivial-adversary checks, contamination canaries and a CI Action for scenario packs. From docs/AETHENS_PLAN.md (Oct 2026). Not re-verified today. | | | | ~ | | ~ | | ~ | | |
+| AgentSynth ([PyPI](https://pypi.org/project/agentsynth-ai/0.8.0/)) | n/a | MIT | Trivial-adversary checks, contamination canaries and a CI Action for scenario packs. From the October 2026 plan notes. Not re-verified today. | | | | ~ | | ~ | | ~ | | |
 | [Gymnasium `check_env`](https://github.com/Farama-Foundation/Gymnasium) | 12,836 | MIT | API-conformance linter for classic RL environments (spaces, reset/step signatures). Assay uses it as "the incumbent linter". Does not test reward or verifier correctness. | | | | | | | | | | |
 
 ### Research artefacts: datasets, papers and one-off pipelines that define the problem
@@ -62,7 +62,7 @@ precision/recall of the tool itself. ✓ = covered, ~ = partly or only with an L
 | [Agentic Benchmark Checklist](https://github.com/uiuc-kang-lab/agentic-benchmarks) ([arXiv 2507.02825](https://arxiv.org/abs/2507.02825)) | 65 | NeurIPS'25 checklist (task validity, outcome validity, reporting), applied by hand to 10 benchmarks. | A vocabulary Aethens findings could map to. |
 | OpenAI SWE-bench Verified work ([2024 creation](https://openai.com/index/introducing-swe-bench-verified/), [Feb 2026 retirement post](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)) | — | Human annotation campaigns. In 2026 OpenAI audited 27.6% of Verified and found at least 59.4% of the audited problems had tests that reject functionally correct submissions; it also found gold patches reproduced by frontier models (contamination). Pipelines not open-sourced. | Strongest public evidence that false rejects and contamination are the expensive failures. |
 | [SWE-Bench+](https://arxiv.org/abs/2410.06992) | — | Paper: 32.67% of "resolved" patches copied solutions leaked in issue text; 31.08% passed through weak tests. | Evidence for leakage and weak-test checks. |
-| ABA ([arXiv 2605.26079](https://arxiv.org/abs/2605.26079)), "Judging Is Not Enumerating" ([arXiv 2608.01000](https://arxiv.org/abs/2608.01000)) | — | LLM auditor over 34,285 tasks; evidence that LLM-written suites reject correct solutions. From docs/AETHENS_PLAN.md, not re-read today. | Prior art on false rejects. |
+| ABA ([arXiv 2605.26079](https://arxiv.org/abs/2605.26079)), "Judging Is Not Enumerating" ([arXiv 2608.01000](https://arxiv.org/abs/2608.01000)) | — | LLM auditor over 34,285 tasks; evidence that LLM-written suites reject correct solutions. From the October 2026 plan notes, not re-read today. | Prior art on false rejects. |
 
 ### Adjacent infrastructure: produces or runs tasks, doesn't audit verifiers
 
@@ -235,4 +235,4 @@ Low effort, high marketing value, real risk of overclaiming, so it comes last.
 ## Sources
 
 All links are inline above. Star counts and README claims were read on 18 Nov 2026. Items marked
-"from docs/AETHENS_PLAN.md" were checked 27–28 Oct 2026 and not re-verified today.
+Rows marked as October 2026 plan notes were checked 27–28 Oct 2026 and not re-verified today.

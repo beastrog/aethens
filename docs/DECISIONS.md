@@ -50,7 +50,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
 - D-011 (B2) The YAML loader rejects duplicate keys (a silently ignored duplicate could hide a field).
 - D-012 (B2) Bench and example tasks use stdlib `unittest` as their verifier, because the default image
   has no pytest and runs have no network.
-- D-013 (B3) Docker run flags (AGENTS.md rule 8, BUILD_PROMPTS B3): `--network none`, `--memory` =
+- D-013 (B3) Docker run flags (AGENTS.md rule 8): `--network none`, `--memory` =
   `--memory-swap` (no swap), `--cpus`, `--pids-limit`, `--read-only`, `--tmpfs /tmp:rw,nosuid,nodev,size=`,
   `--cap-drop ALL`, `--security-opt no-new-privileges`, non-root `--user`, `--pull never`, bind mount of a
   disposable copy at /work. Default limits chosen by the agent (owner may change): 1024 MiB memory,
@@ -83,7 +83,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   for about 1 seed in 16 (observed on flaky-setorder: seeds 0-7 caught 7 of 8, seed 4 missed). This is
   stated in every C002 finding's limits.
 - D-023 (B4) C002 severity: error when the gold both passes and fails across runs; warning when the
-  only difference is timeouts (as in BUILD_PROMPTS B4). Runs: smoke 3, standard 5, deep 10.
+  only difference is timeouts. Runs: smoke 3, standard 5, deep 10.
 - D-024 (B4) Finding ids are `<check>-<task>-<sha256(check|task|subject|title)[:8]>`: stable across runs
   so a repro run can be matched to the original finding.
 - D-025 (B4) Repro commands are `aethens audit <task path> --check <id> --seed <n> --budget <b>`, with
@@ -93,7 +93,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
 - D-026 (B4) The bench lives in `bench/tasks/` with `bench/manifest.yaml` (aethens-bench/v1) listing each
   task as `control` or `defective`, and for defective tasks each planted defect's class and the check
   expected to catch it. Bench tasks are excluded from ruff (they contain deliberate defects).
-- D-027 (B5) C003 severity and confidence follow BUILD_PROMPTS B5: error + confirmed for `human` and
+- D-027 (B5) C003 severity and confidence: error + confirmed for `human` and
   `oracle` labels, warning + needs-review for `llm-unreviewed`. A valid candidate that times out counts
   as rejected (the evidence shows `timed_out`).
 - D-028 (B5) C004 operators: compare-boundary (< <=, > >=), compare-negate, binop-swap (+ -, * /, // *,

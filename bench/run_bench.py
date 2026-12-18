@@ -2,7 +2,7 @@
 
 Usage: python bench/run_bench.py [--seed 0] [--budget standard] [--update-baseline]
 
-Definitions (docs/AETHENS_PLAN.md section 6):
+Definitions used by this script:
 - A planted defect is found when a finding from the defect's expected check, with at least the
   defect's min_severity (default warning), exists on that task.
 - precision = true findings / (true findings + false positives), counting only error and warning
