@@ -374,7 +374,7 @@ branches (D-065 onwards).
 - D-080 New package `aethens.importers` and CLI subcommand `aethens import` (MBPP+, HumanEval+,
   BigCodeBench, SWE-bench). AGENTS.md rule 14 lists "verifiers adapters" as out of scope for v0.1;
   the owner's request of 27 Nov 2026 to test on real public benchmarks overrides that for these
-  importers (flagged to the owner). No new runtime dependency. Importers never run code and never
+  importers (approved by the owner on 2026-12-18, OD2). No new runtime dependency. Importers never run code and never
   use the network; every written task is re-validated by the loader.
 - D-081 Verifier fidelity: upstream test code is kept verbatim in a separate file and executed by
   a small generated wrapper that reproduces how the upstream harness combines solution and tests
@@ -390,7 +390,8 @@ branches (D-065 onwards).
   by swebench 5.0.2's vendored parsers and rules). The Docker isolation settings are NOT changed;
   default limits (1 GiB, 1 CPU, 256 pids) apply. The SWE-bench org export is used because it
   carries `image`, `eval_script` and `log_parser`; it differs from princeton-nlp/SWE-bench_Verified
-  only in PASS_TO_PASS for 2 of 500 instances.
+  only in PASS_TO_PASS for 2 of 500 instances. Vendoring swebench 5.0.2 (MIT) was approved on
+  2026-12-18 (OD3): NOTICE kept; instance files are never committed; download scripts stay.
 - D-084 (needs owner decision) Terminal-Bench 2 / Harbor: 0 of 89 tasks can run in the current
   sandbox (network at test time, root paths). Options: (a) a "harbor" runner profile with
   dependencies baked at image-build time, writable container layer, root inside the container,
