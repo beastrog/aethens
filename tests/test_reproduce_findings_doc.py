@@ -105,14 +105,21 @@ def test_future_plan_is_recorded_and_not_current_work() -> None:
     assert "$" not in future
     assert "Folric" not in text
     assert "Scale AI" not in text
-    # Wording already on roadmap v6 stays for the open decision on that pull request.
+    # The wording commit on docs/roadmap-v6 stays. This branch does not put it back.
     for phrase in (
-        "the only way a buyer can audit real tasks",
-        "first paid pilot signed (ops repo)",
-        "three paying customers within one quarter",
-        "repeatable sales shown",
+        "the only way a user can audit real tasks",
+        "ops-repo threshold A is met (tracked in the ops repo)",
+        "ops-repo threshold B is met (tracked in the ops repo)",
+        "ops-repo threshold E is met (tracked in the ops repo)",
     ):
         assert phrase in text
+    for retired in (
+        "paid pilot",
+        "three paying customers",
+        "repeatable sales",
+        "buyer-ready",
+    ):
+        assert retired not in text
 
 
 def test_competitive_note_names_tokenless_without_prices() -> None:
