@@ -155,8 +155,9 @@ Branch `cursor/t4-swe-jsonl-map-21ae`, stacked on `feat/adapters` / PR #3 (unmer
 `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` remaps field names and writes
 aethens-task/v1 directories. Maps: `bench/real/maps/swebench-live.yaml`,
 `swe-rebench.yaml`, `swebench-verified.yaml`. Licences recorded in `bench/LICENSES.md` on
-2026-12-18 before any download. Instance files are not committed. `ROADMAP.yaml` was left
-unchanged.
+2026-12-18 before any download. Instance files are not committed. After `feat/adapters` moved to
+`b9b79b9` (roadmap v6), this branch was merged with that base. The T4 decision stays D-090.
+T4 stays unmerged until PR #3 lands.
 
 Not done here: Harbor runner profile (OD6 open), batch KEEP/FIX/DROP (OD7 open), SWE-specific
 probe changes (OD8 open). Audit of imported SWE-bench-Live or SWE-rebench tasks is not claimed:
