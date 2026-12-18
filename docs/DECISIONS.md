@@ -365,7 +365,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   schema stays aethens-report/v2. Isolation flags are unchanged. This adds a coverage
   entry on tasks whose starter fails; it does not change precision or recall.
 
-- D-087 (fix to D-065, check semantics: owner approval requested) The equivalence probe compared
+- D-087 (fix to D-065, check semantics: approved by the owner on 2026-12-18, OD4) The equivalence probe compared
   results with `==`, which is identity for objects without value equality (`re.Match`, plain class
   instances). A gold returning such objects then "disagreed with itself" on every input where it
   returned one; those inputs were silently skipped, the remaining "valid" inputs were a biased
