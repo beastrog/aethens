@@ -187,6 +187,7 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - Cache hit/miss behaviour when two `aethens` processes write the same key at once (last replace
   wins; the runs are deterministic for a seed, so the bytes should match).
 - Whether `os.replace` plus file `fsync` without a directory `fsync` survives a power loss.
+- release.yml and Trusted Publishing end to end (ci and action-selftest are verified on GitHub).
 - release.yml was not re-run here. The v0.2.0 GitHub Release and the PyPI 0.2.0 files above
   are the record that the 2026-11-30 publish happened. ci and action-selftest are verified on GitHub.
 - Security contact: SECURITY.md points to GitHub private vulnerability reporting, which the owner must enable.
