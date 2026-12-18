@@ -5,12 +5,22 @@ export into task directories that `aethens audit` can run. Importers never run t
 use the network. `bench/real/fetch_real.py` downloads the pinned exports (licences:
 [bench/LICENSES.md](../bench/LICENSES.md)).
 
+`aethens import swe-jsonl SOURCE.jsonl OUT_DIR --map MAP.yaml` reads a SWE-bench-shaped JSONL
+export whose field names differ. The map (`schema: aethens-swe-map/v1`) names the source path of
+each canonical field: `instance_id`, `image`, `repo`, `patch`, `test_patch`, `FAIL_TO_PASS`,
+`PASS_TO_PASS`, `test_command`, `log_parser`. Nested paths such as `install_config.test_cmd` are
+allowed. A missing or wrong field raises `FieldMapError` that names the field. Example maps:
+`bench/real/maps/swebench-live.yaml`, `bench/real/maps/swe-rebench.yaml`,
+`bench/real/maps/swebench-verified.yaml`. `--map` is required for `swe-jsonl` and rejected for
+every other format.
+
 | format | source | gold | verifier | image | status |
 |---|---|---|---|---|---|
 | `mbppplus` | evalplus/mbppplus | reference `code` | EvalPlus `test` code, verbatim, run in one namespace with the solution | `aethens-evalplus:py3.12` (build: `docker build -t aethens-evalplus:py3.12 bench/real/images/evalplus`) | audited, all 378 tasks |
 | `humanevalplus` | evalplus/humanevalplus | prompt + canonical solution | EvalPlus `check(candidate)`, verbatim | same | importer only |
 | `bigcodebench` | bigcode/bigcodebench v0.1.4 | complete prompt + canonical solution | the `TestCases` unittest code, verbatim, in a `__test__` module as BigCodeBench's harness does | official evaluation image, pinned by digest | importer done; audit next |
 | `swebench` | SWE-bench/SWE-bench_Verified (the export with `image`, `eval_script`, `log_parser`) | `solution.patch` = gold patch | the official eval script and swebench 5.0.2's own log parser and grading rules, inside the sandbox (see below) | the official per-instance image | importer done, verified on django__django-11099 (gold resolved, starter not); audit next |
+| `swe-jsonl` | any SWE-bench-shaped JSONL whose field names differ, plus `--map MAP.yaml` | `solution.patch` = mapped gold patch | mapped `eval_script`, or a generated script around the mapped test command, graded by the same SWE harness | mapped image field | loads SWE-bench-Live and SWE-rebench through map files; audit of those harnesses is not claimed |
 | Harbor / Terminal-Bench 2 | task directories | - | - | - | compatibility scan only: 0 of 89 tasks can run in the current sandbox (below) |
 | Prime Intellect `verifiers` environments | - | - | - | - | not built (below) |
 
@@ -34,6 +44,18 @@ Limits: a gold patch that changes compiled extensions or packaging metadata woul
 skipped reinstall (none observed yet); per-run limits are Aethens' defaults (1 GiB, 1 CPU,
 256 pids), stricter than SWE-bench's, so a memory-hungry suite can fail C001 for that reason and
 every such finding is checked against the official harness before it is counted.
+
+## Generic SWE-style field map (`swe-jsonl`)
+
+A team's own SWE-style export can load without new code: write a map from the export's field
+names to the canonical names above. When `test_command` is already a full eval script (it
+contains the SWE-bench test-output markers, or starts with `#!`), it is kept verbatim. When it
+is a command or a list of commands, the importer writes a short script that `cd`s to `/testbed`,
+runs optional mapped `rebuild_cmds`, and wraps the commands in those markers. That generated
+script is enough to load an aethens-task/v1 directory. It does not claim to reproduce
+SWE-bench-Live or SWE-rebench evaluation (Live `rebuild_cmds` may install packages; rebench
+images and parsers are their own). `log_parser_aliases` can rewrite a dataset name such as
+`pytest` to `parse_log_pytest`. The importer still never runs code and never uses the network.
 
 ## Terminal-Bench 2 / Harbor
 

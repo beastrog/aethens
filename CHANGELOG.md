@@ -4,6 +4,9 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Added
+- CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Stacked on the unmerged importers in #3.
+
 ## [0.2.0] - 2026-11-30
 
 Package version 0.2.0. Not tagged and not published in this change. Pull requests #3, #11, #12, #16, #22, and #23 are still open and are not part of this release.

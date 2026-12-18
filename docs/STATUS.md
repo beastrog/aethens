@@ -149,6 +149,25 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
+## T4 generic SWE-style importer (2026-12-18)
+
+Branch `cursor/t4-swe-jsonl-map-21ae`, stacked on `feat/adapters` / PR #3 (unmerged). Not merged.
+`aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` remaps field names and writes
+aethens-task/v1 directories. Maps: `bench/real/maps/swebench-live.yaml`,
+`swe-rebench.yaml`, `swebench-verified.yaml`. Licences recorded in `bench/LICENSES.md` on
+2026-12-18 before any download. Instance files are not committed. `ROADMAP.yaml` was left
+unchanged.
+
+Not done here: Harbor runner profile (OD6 open), batch KEEP/FIX/DROP (OD7 open), SWE-specific
+probe changes (OD8 open). Audit of imported SWE-bench-Live or SWE-rebench tasks is not claimed:
+a generated eval script runs the mapped test command only.
+
+Opt-in load, not part of `make check`: after the licence record, the pinned Lite split of
+SWE-bench-Live (300 rows) and the filtered split of SWE-rebench (6542 rows) were downloaded into
+gitignored `bench/real/data/` and imported with the map files. `aethens import swe-jsonl` wrote
+300 and 6542 task directories under `/tmp`, and `write_task` re-validated each one with the
+loader. No instance files were committed. Those tasks were not audited.
+
 ## Importer opt-in run (2026-12-18)
 
 Not part of `make check`. No network inside the unit tests. `bench/real/fetch_real.py` downloaded the pinned exports into gitignored `bench/real/data/`: MBPP+ 378 records, SWE-bench Verified 500, BigCodeBench v0.1.4 1140. `aethens import` wrote 378, 500, and 1140 task directories outside the repository, and the loader accepted one task from each set. No instance files were committed. HumanEval+ is an importer format and has no pinned export in `bench/real/fetch_real.py`, so this run did not import it.
