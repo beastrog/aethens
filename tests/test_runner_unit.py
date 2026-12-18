@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -142,6 +143,46 @@ def test_in_container_seconds() -> None:
     assert in_container_seconds(None) is None
 
 
+def test_popen_failure_is_not_reported_as_confirmed_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A container that was never created must not be counted as removal-confirmed.
+
+    LEDGER.started used to be incremented before Popen. Combined with _remove
+    treating "No such container" as success, an exception or signal before the
+    container existed still produced "cleanup ran: removal of all N confirmed".
+    """
+    from aethens.cli.main import cleanup_summary
+    from aethens.runner import docker as docker_mod
+    from aethens.runner.docker import LEDGER
+
+    LEDGER.reset()
+    (tmp_path / "runs").mkdir()
+    runner = DockerRunner(tmp_root=tmp_path / "runs")
+    monkeypatch.setattr(runner, "ensure_available", lambda: None)
+
+    def boom(*_a: object, **_k: object) -> object:
+        raise OSError("docker CLI could not be started")
+
+    monkeypatch.setattr(subprocess, "Popen", boom)
+
+    class _Missing:
+        returncode = 1
+        stdout = ""
+        stderr = "Error response from daemon: No such container: aethens-missing\n"
+
+    monkeypatch.setattr(docker_mod, "run_quiet", lambda *_a, **_k: _Missing())
+
+    try:
+        with pytest.raises(OSError, match="could not be started"):
+            runner.run(spec(tmp_path))
+        assert LEDGER.started == 0
+        assert not LEDGER.unconfirmed
+        assert cleanup_summary() == "no container had been started"
+    finally:
+        LEDGER.reset()
+
+
 def test_capped_in_container_seconds_ignores_inflated_daemon_delta() -> None:
     from aethens.runner.docker import capped_in_container_seconds, in_container_seconds
 
@@ -150,8 +191,88 @@ def test_capped_in_container_seconds_ignores_inflated_daemon_delta() -> None:
         "FinishedAt": "2026-11-27T07:13:45.000000000Z",  # 30 s on the daemon clock
     }
     assert in_container_seconds(state) == pytest.approx(30.0)
-    # Host only waited 0.5 s: a clock jump must not invent a timeout.
+    # The second argument is the observed running window, not total docker-run wall time.
+    # A clock jump must not invent a timeout when that window is short.
     assert capped_in_container_seconds(state, 0.5) == pytest.approx(0.5)
-    # A genuinely long run still reports the daemon delta (host elapsed is at least that).
+    # A genuinely long run still reports the daemon delta (the window is at least that).
     assert capped_in_container_seconds(state, 30.2) == pytest.approx(30.0)
     assert capped_in_container_seconds(None, 1.0) is None
+
+
+def test_observed_run_upper_freezes_at_stop() -> None:
+    from aethens.runner.docker import observed_run_upper_s
+
+    # Teardown after the stop observation must not widen the bound.
+    assert observed_run_upper_s(10.0, 10.4, 40.0) == pytest.approx(0.4)
+    assert observed_run_upper_s(0.0, None, 0.25) == pytest.approx(0.25)
+    assert observed_run_upper_s(5.0, 4.0, 9.0) == 0.0
+
+
+def test_container_phase_from_inspect_state() -> None:
+    from aethens.runner.docker import _container_phase
+
+    running = {
+        "Status": "running",
+        "StartedAt": "2026-11-27T07:13:15.000000000Z",
+        "FinishedAt": "0001-01-01T00:00:00Z",
+    }
+    created = {**running, "Status": "created", "StartedAt": "0001-01-01T00:00:00Z"}
+    assert _container_phase(running) == "running"
+    assert _container_phase({**running, "Status": "exited"}) == "stopped"
+    assert _container_phase(created) == "absent"
+    # A missing state is not a positive "not started": the caller distinguishes
+    # "no such container" from an inspect that failed.
+    assert _container_phase(None) == "unknown"
+
+
+def test_popen_failure_clears_pending_name_even_if_removal_is_unconfirmed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The name is pending before Popen; a failed Popen must clear it itself.
+
+    Here ``docker rm`` cannot confirm anything (daemon unreachable), so only the Popen
+    failure path can tell the ledger that no container was ever created.
+    """
+    from aethens.cli.main import cleanup_summary
+    from aethens.runner import docker as docker_mod
+    from aethens.runner.docker import LEDGER
+
+    LEDGER.reset()
+    (tmp_path / "runs").mkdir()
+    runner = DockerRunner(tmp_root=tmp_path / "runs")
+    monkeypatch.setattr(runner, "ensure_available", lambda: None)
+
+    def boom(*_a: object, **_k: object) -> object:
+        raise FileNotFoundError("docker")
+
+    monkeypatch.setattr(subprocess, "Popen", boom)
+
+    class _DaemonDown:
+        returncode = 1
+        stdout = ""
+        stderr = "Cannot connect to the Docker daemon\n"
+
+    monkeypatch.setattr(docker_mod, "run_quiet", lambda *_a, **_k: _DaemonDown())
+    monkeypatch.setattr("aethens.runner.docker.time.sleep", lambda _s: None)
+
+    try:
+        with pytest.raises(FileNotFoundError):
+            runner.run(spec(tmp_path))
+        assert LEDGER.snapshot() == (0, [])
+        assert cleanup_summary() == "no container had been started"
+    finally:
+        LEDGER.reset()
+
+
+def test_ledger_snapshot_is_a_copy() -> None:
+    from aethens.runner.docker import CleanupLedger
+
+    ledger = CleanupLedger()
+    ledger.pending("aethens-b")
+    ledger.pending("aethens-a")
+    ledger.mark_started()
+    started, left = ledger.snapshot()
+    assert (started, left) == (1, ["aethens-a", "aethens-b"])
+    left.clear()
+    ledger.confirm_absent("aethens-a")
+    assert ledger.snapshot() == (1, ["aethens-b"])

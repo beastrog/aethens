@@ -1,10 +1,44 @@
 # Status
 
-Last updated: 2026-11-27 (Asia/Calcutta), after the pre-launch fixes and the hardening review.
+Last updated: 2026-11-30. Package version 0.2.0 is in the tree on branch `release/v0.2.0`.
+Not tagged and not published. Ani tags `v0.2.0`, creates the GitHub Release, and that
+release workflow publishes to PyPI. Do not twine-upload the same files.
+
+## This session
+- Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
+  `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
+- Merged: C007 `pytest-conftest` (#44, `7740a3d`). Bench 35 tasks, core precision 1.0, recall 1.0
+  (20/20), 0 false positives, C007 121/121. A `.pth` file in the work directory is not probed.
+  Second-agent review on `ce81cda` approved; isolation, schema, and severities unchanged.
+- Merged: `aethens probes` and `aethens convert-tb2` (#45, `a2066e6`). They do not grade
+  SWE-bench or Terminal-Bench. Audit isolation is unchanged. What to post: the CLI can write
+  an unreviewed partial gold and one mutant from a task's own gold, and convert a local
+  Terminal-Bench 2 checkout.
+- Merged: C001 do-nothing baseline coverage line (#46, `1b0e4a0`). Second-agent review of
+  `c7be173` approved. Findings, schema, severities, and isolation are unchanged. What to post:
+  a rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
+- Merged: design doc for LW-02 layouts and LW-01 RL adapters (#47, `7878678`). Not
+  implemented. Audit isolation is unchanged. What to post: the design for reading a local
+  Terminal-Bench or SWE-bench task, and for RL adapters, is written. Neither is built.
+- This change: version 0.2.0 in pyproject and `__version__`, install and Action examples
+  point at `v0.2.0`, CHANGELOG section `[0.2.0]`, and
+  `business/launch/v0.2/RELEASE_NOTES.md` for Ani to paste. Draft posts in `POST.md`
+  now name 0.2.0, the filtered and unfiltered C004 numbers, and PRs #41–#48.
+- The README bench caption already matches the generated block: 35 tasks, C007 121/121,
+  from `bench/results.json` (tool 0.1.0). It is not Actions run 45969249199.
+- Not in 0.2.0, still open: #3, #11, #12, #16, #22, #23.
+- Ani, to publish: tag the merge commit as `v0.2.0`, then `gh release create` with
+  `RELEASE_NOTES.md`. That publish event runs `.github/workflows/release.yml` and uploads
+  to PyPI. Also create a fine-grained PAT for beastrog/aethens with Administration
+  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once.
+
+Public findings are in the README and on the site Findings page, after the maintainer filed
+SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not
+in this checkout.
 
 ## Mode
 
-GitHub remote connected on 27 Nov 2026: origin = github.com/beastrog/aethens (private). Work goes
+GitHub remote connected on 27 Nov 2026: origin = github.com/beastrog/aethens (public; it was private until 27 Nov 2026). Work goes
 through PRs (`gh pr create`, `gh pr checks --watch`, squash-merge). Hosted CI (`ci` on Python 3.11
 and 3.12, `action-selftest`) has run and is green on main; the first `bench-results` artifact (main
 at 8af4d39) is identical to the committed bench/results.json. Before that (B1-D5) everything was
@@ -85,20 +119,28 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 ## Pre-launch fixes (27 Nov 2026)
 - D-064: Docker runner timeouts count only in-container time (root cause of the intermittent C002
   false positive on ctrl-tags-sorted under load; 38/300 -> 0/300 in the stress repro). On main.
+  Follow-up: the post-exit cap used total host elapsed, so create/teardown longer than `timeout_s`
+  plus an inflated FinishedAt-StartedAt still timed out a fast verifier (the
+  `test_deterministic_under_seed` flake on run 45989844568). The cap is now the observed running
+  window. `timeout_s` and isolation flags are unchanged.
 - D-065 (PR #1): C004 equivalent-mutant filter. External precision 0.4615 -> 0.8158, recall
   0.8667 -> 0.80 (same run, filter off vs on).
 - PR #2: hardened example verifiers; README quickstart and action-selftest exit 0 again.
 - PR #5: CLI exit 2 on internal errors, unwritable --output, SIGTERM (with container cleanup).
+  Post-merge review follow-up: Ctrl-C also exits 2, and the interruption message states what
+  cleanup confirmed instead of always claiming containers were removed.
 - Hardening review written to docs/review-2026-11-27.md (run by the build agent, so not truly
   independent; an outside read is still advised).
 
 ## Next (owner actions)
-- Approve or revert the semantics changes D-064 (what timeout_s measures, 60 s grace) and D-065
-  (C004 hides likely-equivalent survivors; budgets and MIN_VALID=20 are agent-chosen).
+- D-064 (what timeout_s measures, 60 s grace) and D-065 (C004 equivalent-mutant filter) were
+  approved by the owner on 27 Nov 2026; no semantics approvals are pending.
 - Decide the open review items, above all O1 (no size limit on /work writes) and O2 (containers
   outlive a SIGKILLed Aethens); see docs/review-2026-11-27.md.
 - Confirm exit code 3 semantics (D-032) and the agent-chosen limits (D-008, D-013).
-- Terms check, README cold read, PyPI trusted publisher, release, flip public.
+- Terms check, README cold read. Enable private vulnerability reporting now if it is not on
+  (SECURITY.md relies on it). v0.1.0 is published: PyPI (`pipx`, `uv tool`, and `pip` install
+  `aethens`) and GitHub tag `v0.1.0` (Marketplace action `aethens-audit`).
 
 ## Open risks
 - Exit code 3 semantics are an agent decision (D-032); the owner should confirm.
@@ -108,7 +150,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
 ## Not verified
-- release.yml and Trusted Publishing end to end (ci and action-selftest are verified on GitHub).
+- release.yml beyond the v0.1.0 publish the owner already made (PyPI installs of that release work;
+  ci and action-selftest are verified on GitHub).
 - Security contact: SECURITY.md points to GitHub private vulnerability reporting, which the owner must enable.
 - Rootless Docker, Docker Desktop (macOS/Windows), Podman. Local mode's RLIMIT_AS is not enforced on macOS.
 - The build box's dockerd runs with `--iptables=false`; on hosts with iptables the bridge network exists

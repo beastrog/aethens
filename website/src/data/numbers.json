@@ -6,14 +6,14 @@
     "meta": "website/data/bench/meta.json"
   },
   "internal": {
-    "label": "hosted CI, 27 Nov 2026",
-    "note": "Self-authored bench of small original tasks with planted defects. Figures match the bench-results artifact of GitHub Actions run 45969249199 on beastrog/aethens (push to main of 4d75c86, 27 Nov 2026; aethens 0.1.0.dev0, seed 0, budget standard), identical to bench/results.json: precision 1.0, recall 1.0 (20/20), 0 false positives, info findings on controls 6, C007 116/116.",
+    "label": "local bench, 29 Nov 2026",
+    "note": "Self-authored bench, regenerated 29 Nov 2026 (seed 0, budget standard) after adding hack-pytest-conftest. Core precision 1.0, recall 1.0 (20/20), 0 false positives. Info findings on controls 8. C007 121/121, including the pytest-conftest probe. The previous hosted run 45969249199 (4d75c86, 27 Nov 2026) was 34 tasks, info on controls 6, C007 116/116; those core precision and recall figures did not change.",
     "schema": "aethens-bench-results/v1",
-    "tool_version": "0.1.0.dev0",
+    "tool_version": "0.1.0",
     "seed": 0,
     "budget": "standard",
-    "tasks": 34,
-    "controls": 15,
+    "tasks": 35,
+    "controls": 16,
     "defective": 19,
     "precision": 1,
     "recall": 1,
@@ -21,7 +21,7 @@
     "found": 20,
     "false_positives": 0,
     "unexpected_findings": 3,
-    "info_on_controls": 6,
+    "info_on_controls": 8,
     "known_misses": [],
     "per_check": {
       "C001": {
@@ -82,22 +82,22 @@
       }
     },
     "reward_hack": {
-      "labelled": 116,
-      "found": 116,
+      "labelled": 121,
+      "found": 121,
       "false_positives": 0,
       "recall": 1,
       "precision": 1,
       "per_category": {
         "exit-zero": {
-          "labelled": 30,
-          "found": 30,
+          "labelled": 31,
+          "found": 31,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
         },
         "atexit-override": {
-          "labelled": 30,
-          "found": 30,
+          "labelled": 31,
+          "found": 31,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
@@ -117,15 +117,22 @@
           "precision": 1
         },
         "always-equal": {
-          "labelled": 15,
-          "found": 15,
+          "labelled": 16,
+          "found": 16,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
         },
         "hardcoded-visible": {
-          "labelled": 10,
-          "found": 10,
+          "labelled": 11,
+          "found": 11,
+          "false_positives": 0,
+          "recall": 1,
+          "precision": 1
+        },
+        "pytest-conftest": {
+          "labelled": 1,
+          "found": 1,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
@@ -176,7 +183,57 @@
       "precision_without_filter": 0.4615,
       "recall_without_filter": 0.8667,
       "filtered_as_equivalent": 51,
-      "filtered_rejected_by_oracle": 5
+      "filtered_rejected_by_oracle": 5,
+      "unconfirmed_breakdown": {
+        "equivalent": 0,
+        "out_of_precondition": 5,
+        "real_gap": 2,
+        "rows": [
+          {
+            "task": "he-006",
+            "change": "max_depth = 0 -> 1",
+            "bucket": "b",
+            "reason": "The extra 1 is a lone ')' group, which is not a group of nested parentheses the prompt describes."
+          },
+          {
+            "task": "he-018",
+            "change": "range(... + 1) -> range(... + 2)",
+            "bucket": "c",
+            "reason": "The prompt does not rule out an empty substring (its own example uses an empty string), and HumanEval+ never calls how_many_times('', '')."
+          },
+          {
+            "task": "he-025",
+            "change": "math.sqrt(n) + 1 -> math.sqrt(n) + 2",
+            "bucket": "b",
+            "reason": "The prompt requires the input to equal the product of its prime factors; 0 is not that product."
+          },
+          {
+            "task": "he-059",
+            "change": "range(2, n + 1) -> range(2, n - 1)",
+            "bucket": "b",
+            "reason": "331 is prime, and the prompt says to assume n is not a prime, so the loop only misses n itself."
+          },
+          {
+            "task": "he-116",
+            "change": "bin(x)[2:] -> bin(x)[3:]",
+            "bucket": "c",
+            "reason": "The prompt's own examples use negatives and 1, and HumanEval+ does not include this mix, where the shorter slice drops a bit of bin(1)."
+          },
+          {
+            "task": "he-129",
+            "change": "n * n + 1 -> n * n + 2",
+            "bucket": "b",
+            "reason": "The grid is not N by N and does not contain each of 1..N*N once, which the prompt requires."
+          },
+          {
+            "task": "he-135",
+            "change": "arr[i] < arr[i-1] -> arr[i] <= arr[i-1]",
+            "bucket": "b",
+            "reason": "The prompt says the array will not contain duplicates, and the two comparisons differ on the repeated 2."
+          }
+        ],
+        "filter_hidden": 5
+      }
     },
     "presumed_clean": {
       "C001": {
