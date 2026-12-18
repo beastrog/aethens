@@ -6,7 +6,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [0.2.0] - 2026-11-30
 
-Package version 0.2.0. Not tagged and not published in this change. Pull requests #3, #11, #12, #16, #22, and #23 are still open and are not part of this release.
+Released on 2026-11-30. Git tag [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published 2026-11-30T09:44:52Z, commit `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0 files `aethens-0.2.0-py3-none-any.whl` and `aethens-0.2.0.tar.gz` were uploaded 2026-11-30T09:45:34Z and are not yanked. `pip install aethens` installs 0.2.0. Pull requests #3, #11, #12, #16, #22, and #23 are not part of this release.
 
 ### Added
 - Docs: `docs/design-layouts-and-adapters.md` is the design for reading a local Terminal-Bench 2 or SWE-bench task (LW-02) and for RL adapters (LW-01). Nothing in it is implemented. Audit isolation is unchanged. PR #3 stays unmerged.
@@ -28,8 +28,8 @@ Package version 0.2.0. Not tagged and not published in this change. Pull request
 - Docs: the findings notes now point at `aethens probes` and `aethens convert-tb2`. v0.1.0 did not contain those commands. Launch-week ids in `ROADMAP.yaml` match the v0.2 brief: LW-04 is the conftest probe, LW-03 is these CLI commands, LW-02 is benchmark layouts, LW-01 is RL adapters. LW-02 and LW-01 are a design doc only ([#47](https://github.com/beastrog/aethens/pull/47)); they are not implemented.
 - CI: the website build job runs on every pull request, so a docs-only change still builds the site. It still does not deploy.
 - CLI: a missing task, a `task.yaml` schema error, or Docker being unavailable still exits 2, and now prints an `aethens: hint:` line with the next step (`aethens init`, the task schema, or Docker / `--unsafe-local`). The exception text is unchanged. `aethens init` errors do not get that hint.
-- Launch copy: the site and package metadata say version 0.1.0 (not on PyPI yet). Bench provenance stays `0.1.0.dev0`, which is the `tool_version` recorded in `bench/results.json`. Public docs no longer list audit prices. The hosted-CI card is labelled "Not available".
-- v0.1.0 is on PyPI and the GitHub Marketplace. Public install text leads with `pipx install aethens` (`uv tool install` and `pip install` too); installing a clone is secondary. Action examples pin `beastrog/aethens@v0.1.0`.
+- Launch copy names version 0.2.0. Bench provenance stays `0.1.0.dev0`, which is the `tool_version` recorded in `bench/results.json`. Public docs no longer list audit prices. The hosted-CI card is labelled "Not available".
+- v0.1.0 and v0.2.0 are on PyPI, and the GitHub Action is on the Marketplace. Public install text leads with `pipx install aethens` (`uv tool install` and `pip install aethens` install 0.2.0 too); installing a clone is secondary. Action examples pin `beastrog/aethens@v0.2.0`.
 - Site background: one fixed ground (fine dot grid, edge vignette, a warm spot that drifts a short way with the pointer) sits behind every page, including docs. The hero-only canvas field is removed. Touch and `prefers-reduced-motion` keep the ground still.
 - The marketing site home page is short: hero, install command, a four-item strip, a findings teaser, and links. The problem, checks, example report, accuracy, comparison, and roadmap (audits and open source) each have their own page. Small interactions: reveal on scroll, a gold underline on nav links, a copy button on the install command, typed lines from a real report, and a card hover. `prefers-reduced-motion` leaves them still.
 

@@ -1,8 +1,11 @@
 # Status
 
-Last updated: 2026-11-30. Package version 0.2.0 is in the tree on branch `release/v0.2.0`.
-Not tagged and not published. Ani tags `v0.2.0`, creates the GitHub Release, and that
-release workflow publishes to PyPI. Do not twine-upload the same files.
+Last updated: 2026-12-18. Package version 0.2.0 is the current release.
+Tagged and published on 2026-11-30. GitHub Release
+[`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published_at
+2026-11-30T09:44:52Z, target `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0
+wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
+installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
@@ -27,10 +30,9 @@ release workflow publishes to PyPI. Do not twine-upload the same files.
 - The README bench caption already matches the generated block: 35 tasks, C007 121/121,
   from `bench/results.json` (tool 0.1.0). It is not Actions run 45969249199.
 - Not in 0.2.0, still open: #3, #11, #12, #16, #22, #23.
-- Ani, to publish: tag the merge commit as `v0.2.0`, then `gh release create` with
-  `RELEASE_NOTES.md`. That publish event runs `.github/workflows/release.yml` and uploads
-  to PyPI. Also create a fine-grained PAT for beastrog/aethens with Administration
-  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once.
+- v0.2.0 is tagged and on PyPI. The visitor badges stay unavailable until a fine-grained
+  PAT for beastrog/aethens with Administration Read-only is stored as the Actions secret
+  TRAFFIC_TOKEN and the Traffic workflow has run once.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed
 SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not
@@ -139,8 +141,9 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   outlive a SIGKILLed Aethens); see docs/review-2026-11-27.md.
 - Confirm exit code 3 semantics (D-032) and the agent-chosen limits (D-008, D-013).
 - Terms check, README cold read. Enable private vulnerability reporting now if it is not on
-  (SECURITY.md relies on it). v0.1.0 is published: PyPI (`pipx`, `uv tool`, and `pip` install
-  `aethens`) and GitHub tag `v0.1.0` (Marketplace action `aethens-audit`).
+  (SECURITY.md relies on it). v0.2.0 is the current published release: PyPI (`pipx`, `uv tool`,
+  and `pip install aethens` install 0.2.0) and GitHub tag `v0.2.0` (Marketplace action
+  `aethens-audit`). v0.1.0 remains on PyPI as the previous release.
 
 ## Open risks
 - Exit code 3 semantics are an agent decision (D-032); the owner should confirm.
@@ -150,8 +153,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
 ## Not verified
-- release.yml beyond the v0.1.0 publish the owner already made (PyPI installs of that release work;
-  ci and action-selftest are verified on GitHub).
+- release.yml was not re-run here. The v0.2.0 GitHub Release and the PyPI 0.2.0 files above
+  are the record that the 2026-11-30 publish happened. ci and action-selftest are verified on GitHub.
 - Security contact: SECURITY.md points to GitHub private vulnerability reporting, which the owner must enable.
 - Rootless Docker, Docker Desktop (macOS/Windows), Podman. Local mode's RLIMIT_AS is not enforced on macOS.
 - The build box's dockerd runs with `--iptables=false`; on hosts with iptables the bridge network exists
