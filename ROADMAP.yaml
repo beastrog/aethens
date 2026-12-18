@@ -1,230 +1,604 @@
 project: Aethens
-version: 5
+version: 6
+updated: "2026-12-17"
+supersedes: >
+  ROADMAP.yaml version 5 (28 Oct 2026). Where docs/AETHENS_PLAN.md (v5) disagrees with this file,
+  this file wins. Business, pricing, customers and sales live in the private ops repository
+  (OPS_ROADMAP.yaml). This file never names customers, prices, or the owner's employers or clients.
 note: >
-  28 Oct 2026. Open source only (Apache-2.0). Build v0.1 in about a week of full-time agent-driven work
-  (2-3 weeks at 12-15 h/week), then let evidence decide. Spelling Aethens vs Athens pending the owner.
-  All numeric thresholds are the owner's hypotheses and may be changed BEFORE looking at data.
-current_phase: 1
-global_status: BUILDING (local-only mode, hosted CI not run)
+  v0.2.0 is released (tag v0.2.0, PyPI 0.2.0, Marketplace Action). The next goal has two parts.
+  First, a team can audit its own real tasks (SWE-style repositories with patches, EvalPlus-style
+  functions, and Harbor tasks if the owner approves a profile) and get one summary it can act on.
+  Second, the project keeps a public, disclosure-respecting record of audited benchmarks (the
+  Ledger). Most of the code for the first part already exists in open PRs #3 (importers and the
+  SWE-bench harness bridge) and #16 (parallel runs and a resumable cache), so phase Q lands those
+  before anything new is written. Dates are targets. Slip the date, never an acceptance criterion.
+current_phase: Q
+parallel_phases: [Q, R]
+global_status: >
+  RELEASED 0.2.0. OD2 to OD5 are decided, so Phase Q is unblocked. Phase R can start now (docs and
+  site only), except R3, which waits on OD1 and a contact email.
+
+how_agents_use_this_file:
+  - "Read AGENTS.md first. This file says what to build and in what order. AGENTS.md says how."
+  - "Work the current phase. Phases listed in parallel_phases may run at the same time. Everything else runs in order unless a milestone says otherwise."
+  - "Every milestone has an owner field. agent means you build it. owner means you prepare everything (options, drafts, commands) and stop. both means you build it after the owner's decision is recorded."
+  - "A milestone with needs_decision cannot start until docs/DECISIONS.md has a line for that id, written as 'OD<n> (date): answer'. When you find one recorded, set that decision's status here to DECIDED."
+  - "When you hit an undecided item, write the question, the options and your recommendation under 'Decisions needed' at the top of docs/STATUS.md, then move to the next unblocked milestone in the current phases."
+  - "One milestone per branch (feat/<id>-<slug>), tests first, make check green, PR, CI green, squash-merge (AGENTS.md protocol)."
+  - "After each milestone, update its status here and in docs/STATUS.md. A fresh session must be able to resume from these two files alone."
+  - "Findings about other people's benchmarks go only to audits/private/ (docs/DISCLOSURE.md). Never contact anyone."
+
+owner_decisions:
+  - id: OD1
+    question: "Do your contractor, employment and university terms allow this project?"
+    decide_by: "2026-12-20"
+    blocks: [R3, "every ops-repo step that depends on this decision"]
+    recommendation: >
+      Read the IP-assignment, moonlighting, non-compete, non-solicit and confidentiality clauses of
+      every current or recent contract and of the university now. This was v5 item P0-02 and was
+      never done. Ask a lawyer if any clause is unclear.
+    status: OPEN
+  - id: OD2
+    question: "Approve D-080: importers for MBPP+, HumanEval+, BigCodeBench and SWE-bench, and the aethens import subcommand (PR #3), overriding the old v0.1 scope rule?"
+    decide_by: "2026-12-20"
+    blocks: [Q4, Q5, T1, T4]
+    recommendation: >
+      Approve. Importers never run code and never use the network, every written task is re-validated
+      by the loader, and importers are the only way a user can audit real tasks.
+    status: DECIDED
+  - id: OD3
+    question: "Accept vendoring the swebench 5.0.2 grading code (MIT, listed in NOTICE and docs/LICENSING.md by PR #3), and the dataset terms for running, but never committing, SWE-bench instances?"
+    decide_by: "2026-12-20"
+    blocks: [Q4]
+    recommendation: "Approve vendoring with NOTICE kept. Never commit instance files. Keep download scripts."
+    status: DECIDED
+  - id: OD4
+    question: "Approve D-087 (PR #22): the C004 equivalence probe compares results of objects without value equality by repr, and an unstable gold is inconclusive?"
+    decide_by: "2026-12-20"
+    blocks: [Q2]
+    recommendation: "Approve. Without it the probe silently drops inputs and hides real surviving mutants."
+    status: DECIDED
+  - id: OD5
+    question: "Approve PR #16: parallel audits (--jobs) and the resumable result cache (docs/cache.md)?"
+    decide_by: "2026-12-20"
+    blocks: [Q3, T3]
+    recommendation: >
+      Approve after rebase. It changes no check output. Review the cache key and the invalidation
+      rules in docs/cache.md before merging.
+    status: DECIDED
+  - id: OD6
+    question: "D-084: add an opt-in harbor runner profile (dependencies baked at image build, writable container layer, root inside the container, still --network none), or leave Harbor tasks unsupported?"
+    decide_by: "2026-12-27"
+    blocks: [T5, L4]
+    recommendation: >
+      Approve option (a): opt-in, off by default, selectable only on the command line and never by a
+      task file, documented for disposable machines. Without it 0 of 89 Terminal-Bench 2 tasks can
+      run, and Harbor is the task format many environment builders use.
+    status: OPEN
+  - id: OD7
+    question: "Approve a new batch summary schema aethens-summary/v1 and its KEEP/FIX/DROP rule, with the report schema aethens-report/v2 unchanged?"
+    decide_by: "2026-12-27"
+    blocks: [T3]
+    recommendation: >
+      Approve with this rule. DROP when C001 has an error (the gold fails, or the unsolved starter
+      passes). FIX when any other finding is error or warning. KEEP otherwise. Info findings never
+      change the verdict.
+    status: OPEN
+  - id: OD8
+    question: "Approve two SWE-specific probe changes: (a) patch-hunk probes for golds that are patches, and (b) running the C007 pytest-conftest probe when an imported SWE-style test command invokes pytest, not only when the verifier command itself is pytest?"
+    decide_by: "2026-12-27"
+    blocks: [T2]
+    recommendation: >
+      Approve both. (a) is the shape of the incomplete patches SWE-bench graded resolved (issue 733).
+      Candidates carry label_source probe-unreviewed, so they produce needs-review findings, never
+      confirmed ones. (b) is the conftest.py hook from the same issue, which the current trigger can
+      miss when the harness wraps pytest in an eval script.
+    status: OPEN
+  - id: OD9
+    question: "Compute budget for SWE-bench Verified audits?"
+    decide_by: "2027-01-10"
+    blocks: [L6]
+    recommendation: >
+      Run the 100-instance sample (L2) on your own machine if it meets SWE-bench's own guidance
+      (x86_64, about 120 GB of free disk, 16 GB RAM, 8 cores). Rent a bigger VM for the full 500 only
+      after the sample produced findings worth publishing.
+    status: OPEN
+  - id: OD10
+    question: "Who runs the independent security review before the first run on someone else's tasks, and what do you decide on review items O1 (no size limit on /work writes) and O2 (containers outlive a killed Aethens) from docs/review-2026-11-27.md?"
+    decide_by: "2027-01-10"
+    blocks: [P1]
+    recommendation: >
+      A fresh session with no build history, ideally a different model or a human reviewer. The
+      27 Nov review was run by the build agent itself. For O1, prefer a size-limited work
+      filesystem. For O2, reap containers labelled aethens.run=1 that are older than the maximum
+      timeout at startup.
+    status: OPEN
+  - id: OD11
+    question: "Approve a --redact output mode (report and summary without file contents, output tails or paths) so a user can share results without sharing tasks?"
+    decide_by: "2027-01-10"
+    blocks: [P3]
+    recommendation: "Approve. It removes fields from output and never changes a finding."
+    status: OPEN
+  - id: OD12
+    question: "Older open items from docs/STATUS.md: exit code 3 semantics (D-032), the agent-chosen limits (D-008, D-013), and review item O3 (docker exit code 125)."
+    decide_by: "2027-01-10"
+    blocks: [T7]
+    recommendation: "Decide before v0.3.0 so the release notes can state the answers."
+    status: OPEN
 
 phases:
-  - id: 0
-    name: Day 0 setup (owner, about 2 hours)
-    status: NOT_STARTED
+  - id: Q
+    name: Unblock the queue
+    window: "2026-12-18 to 2026-12-23"
+    why: >
+      Open PRs #3, #16 and #22 already hold most of what a user needs. Land them, rebased and
+      re-verified, before writing anything new.
+    status: TODO
     milestones:
-      - id: P0-01
-        description: spelling chosen; GitHub repo created (private until launch); PyPI name reserved; PyPI trusted publisher configured; gh auth done by the owner; Docker confirmed working
-      - id: P0-02
-        description: owner has read own employment, contractor and university terms for IP and side-project clauses and confirmed nothing blocks a public open-source project in this domain (required before L-01; not a blocker for the private build)
-      - id: P0-03
-        description: AGENTS.md, ROADMAP.yaml, docs/AETHENS_PLAN.md committed; one-line CLAUDE.md saying "Read and follow AGENTS.md in full before any work"
+      - id: Q1
+        title: "Merge Dependabot PRs #11 and #12"
+        owner: agent
+        description: "Rebase both on main and merge them if everything is green."
+        acceptance:
+          - "make check green locally and in CI"
+          - "every third-party action in the changed workflow is still pinned to a commit SHA (AGENTS.md rule 13)"
+          - "bench/results.json unchanged"
+        status: TODO
+      - id: Q2
+        title: "Land PR #22 (D-087, C004 equivalence fix)"
+        owner: both
+        needs_decision: [OD4]
+        description: >
+          Rebase on main. Rerun the bench and the external HumanEval bench and regenerate every
+          number that changes.
+        acceptance:
+          - "the planted fixture and control from PR #22 pass, and bench controls show no new false positives"
+          - "docs/EXTERNAL_BENCH.md and README numbers regenerated by script, never typed (AGENTS.md rule 6)"
+          - "CHANGELOG notes the check-semantics change and the owner's approval"
+        status: TODO
+      - id: Q3
+        title: "Land PR #16 (parallel audits and result cache)"
+        owner: both
+        needs_decision: [OD5]
+        description: >
+          Rebase on main. It touches audit.py, cli/main.py, action.yml and README, all changed in
+          0.2.0, so resolve conflicts carefully and keep 0.2.0 behaviour.
+        acceptance:
+          - "the report for the whole bench is identical with --jobs 1 and --jobs 4 (ordering rules in docs/cache.md)"
+          - "a task interrupted mid-run is never cached (test from PR #16)"
+          - "make check and the bench are green"
+        status: TODO
+      - id: Q4
+        title: "Land PR #3 (importers), split if needed"
+        owner: both
+        needs_decision: [OD2, OD3]
+        description: >
+          Rebase on main. If the diff is too large to review in one sitting, split it into (a) the
+          importers for mbppplus, humanevalplus, bigcodebench and swebench with the SWE harness bridge
+          (aethens.sandbox.swe_harness), and (b) the Harbor static scan. Keep the D-084 runner profile
+          out of both. That is T5.
+        acceptance:
+          - "aethens import works for each format on the pinned exports from bench/real/fetch_real.py, in a local opt-in run (not in make check, no network in tests)"
+          - "the swebench importer reproduces the PR's result on django__django-11099 (gold resolved, unsolved starter not), recorded in docs/STATUS.md"
+          - "bench/LICENSES.md, NOTICE and docs/LICENSING.md updated, and no instance files committed"
+          - "the bench and the external bench are unchanged"
+        status: TODO
+      - id: Q5
+        title: "Land PR #23 (real-world results on MBPP+ and HumanEval+)"
+        owner: agent
+        depends_on: [Q4]
+        description: "Rebase on main after Q4. Keep only numbers that scripts regenerate."
+        acceptance:
+          - "every number in the doc is produced by reproduce_verdicts.py or the bench scripts"
+          - "any finding about a third-party benchmark that is not yet disclosed stays out of public files and goes to audits/private/"
+        status: TODO
+      - id: Q6
+        title: "Reconcile the release records"
+        owner: agent
+        description: >
+          CHANGELOG [0.2.0], docs/STATUS.md, the README status line and the site still say 0.2.0 is not
+          tagged or published. It was released on 2026-11-30.
+        acceptance:
+          - "no file says 0.2.0 is unpublished, and install text says pip install aethens gives 0.2.0"
+          - "the website builds"
+        status: TODO
 
-  - id: 1
-    name: Build week (agent-driven, owner reviews at the gate)
-    status: IN_PROGRESS (B1-B6 DONE_LOCAL, B7 PARTIAL; gate G1 needs the owner)
-    timebox: about 7 full-time days
+  - id: R
+    name: Make the public repo ready for new users
+    window: "2026-12-18 to 2026-12-27"
+    why: >
+      A user reads the README and the site before replying. Today they say 0.2.0 is unpublished,
+      lead with a report from a self-authored toy task, show small visitor counts, and offer no way
+      to ask for an audit.
+    status: TODO
     milestones:
-      - id: B1
-        day: 1
-        description: repo skeleton, pyproject, Makefile with make check, CI, LICENSE, typed models (Task, Candidate, Finding, Report), errors, schema tests, STATUS.md, DECISIONS.md
-        acceptance: make check green locally and in CI; models round-trip through JSON; mypy --strict clean
-        status: DONE_LOCAL (make check green locally on py3.11/3.12/3.13; hosted CI not run, so the "in CI" criterion is unverified)
-      - id: B2
-        day: 1
-        description: aethens-task/v1 loader and validator (task.yaml, starter, tests, gold, labeled candidate overlay dirs with label_source)
-        acceptance: typed errors for missing files, bad schema, path traversal, symlinks escaping the task dir; example task loads
-        status: DONE_LOCAL (all acceptance tests pass locally; hosted CI not run)
-      - id: B3
-        day: 2
-        description: runner with Docker default and explicit unsafe-local mode; resource limits, timeouts, environment scrubbing, disposable copy, cleanup
-        acceptance: tests for hung test, container build or start failure, memory blowup, network attempt blocked, output truncation; cleanup verified; no shell=True anywhere
-        status: DONE_LOCAL (all acceptance tests pass against a real Docker daemon locally; hosted CI not run)
-      - id: B4
-        day: 3
-        description: C001 gold sanity and C002 flakiness with planted-defect fixtures and clean controls
-        acceptance: findings carry full evidence and repro command; deterministic under a seed
-        status: DONE_LOCAL (planted defects found, controls silent, repro verified, deterministic under a seed; hosted CI not run)
-      - id: B5
-        day: 4
-        description: C003 labeled candidates (false accept and false reject, label_source aware) and C004 mutation probes (AST mutations, info severity, equivalent-mutant caveat); C005 exit-zero probe only if time remains
-        acceptance: each check has fixture, control and unit test; bench has at least 12 tasks
-        status: DONE_LOCAL (fixture, control and unit test per check; 15 bench tasks; no control error/warning; C005 not built, see IDEAS; hosted CI not run)
-      - id: B6
-        day: 5
-        description: report JSON aethens-report/v1 and Markdown renderer; CLI aethens audit PATH with fail_on and exit codes 0/1/2/3; bench runner computing precision, recall, false positives; bench/baseline.json regression gate
-        acceptance: bench has 20-24 tasks across six defect classes with controls; CI fails on regression
-        status: DONE_LOCAL (22 bench tasks; bench deterministic; injected regression fails make bench locally; repro verified; hosted CI not run)
-      - id: B7
-        day: 6
-        description: GitHub Action (composite, pull_request only, read-only); README with CI-generated bench numbers and honest limits; SECURITY.md; CONTRIBUTING; issue templates incl. "I ran it on X"; docs/DISCLOSURE.md; release.yml using Trusted Publishing
-        acceptance: Action tested on a sample repo; README claims all trace to the bench report; fresh-session hardening review done and its findings fixed or logged
-        status: PARTIAL (all other criteria verified locally; Action tested by running its steps locally, not on GitHub; fresh-session hardening review NOT done, it is an owner step; hosted CI not run)
-    gate:
-      id: G1
-      pass: >
-        zero false positives on bench controls; every planted defect class caught or listed as a known miss;
-        hardening review findings fixed or logged; owner has read the README cold and could explain every claim
+      - id: R1
+        title: "README and site truth pass"
+        owner: both
+        description: >
+          Lead with what Aethens found on public benchmarks (Terminal-Bench 2 issue 107 and SWE-bench
+          issue 733), linked, above the self-authored bench. Remove the view and visitor badges (the
+          hits.sh badge and the stats-branch badges, added in #42 and #43 at the owner's request), and
+          keep the CI, PyPI, licence and Python badges. The owner confirms the badge removal in the PR
+          review.
+        acceptance:
+          - "every claim links to its source issue or to a generated bench file"
+          - "no third-party finding appears that is not already public (docs/DISCLOSURE.md)"
+          - "the website builds and the README renders on GitHub"
+        status: TODO
+      - id: R2
+        title: "Move business and internal process files out of this repo"
+        owner: both
+        depends_on: ["owner has created the private repo aethens-ops and copied the files (ops O0-2)"]
+        description: >
+          Move business/, docs/AETHENS_PLAN.md, docs/BUILD_PROMPTS.md and docs/sessions/ to aethens-ops
+          (the owner copies them, the agent deletes them here in a PR). Replace the plan with
+          docs/PRODUCT.md, covering positioning, scope, architecture and limits only, taken from plan
+          sections 3 to 5. Keep docs/STATUS.md here, because agents resume from it, but keep it
+          engineering-only. Update AGENTS.md and docs/README.md links.
+        acceptance:
+          - "no file in this repo mentions prices, revenue, customers, sales, or the owner's employers or clients"
+          - "every link in AGENTS.md, CLAUDE.md, README.md and docs/README.md resolves"
+          - "git history is not rewritten (AGENTS.md protocol)"
+        status: TODO
+      - id: R3
+        title: "Audit request page"
+        owner: both
+        needs_decision: [OD1]
+        depends_on: ["owner provides a contact email address (ops O0-3)"]
+        description: >
+          Add a website page /audits/ and a short README section. Say what an audit covers, that it can
+          run entirely on the user's own machines, that Aethens uses no LLMs, no network for task code
+          and no telemetry, and how to get in touch. No prices: public docs stopped listing them in
+          0.2.0.
+        acceptance:
+          - "the page builds and is linked from the site header and the README"
+          - "every data-handling statement matches docs/SECURITY_MODEL.md (R4)"
+        status: TODO
+      - id: R4
+        title: "docs/SECURITY_MODEL.md for a user's security review"
+        owner: agent
+        description: >
+          One page. What runs where, the exact Docker flags, what is written to disk and where, what
+          leaves the machine (nothing), the known limits (review items O1 to O3 and their status), and
+          how to report a vulnerability (SECURITY.md).
+        acceptance:
+          - "every flag and limit matches the code, citing file and function"
+          - "open review items are stated plainly, not hidden"
+        status: TODO
 
-  - id: 1D
-    name: Differentiators (approved by the owner on 18 Nov 2026, in this order; see docs/COMPETITIVE.md)
-    status: IN_PROGRESS
-    note: >
-      The owner explicitly approved these five items, including the changes to check semantics they
-      need. Local-only mode as for phase 1: local branch, make check green, git merge --squash.
+  - id: T
+    name: Audit real tasks end to end
+    window: "2026-12-24 to 2027-01-17"
+    why: >
+      Users' tasks are whole repositories with patches, or Harbor tasks, not single Python files.
+      A user needs one summary for hundreds of tasks.
+    status: TODO
     milestones:
-      - id: D1
-        description: test-order and isolation check (C005); rerun the tests reversed, shuffled with a seed, and one at a time; report every test whose verdict changes, with evidence and a repro command
-        acceptance: catches bench tasks order-alphabetical and order-generated; new planted order fixtures and clean controls; no new false positives
-        status: DONE_LOCAL (all 4 order-dependence fixtures caught, both new controls silent, bench recall 16/16 with 0 false positives; hosted CI not run)
-      - id: D2
-        description: accuracy measured on public labelled data Aethens did not write (external bench); per-check precision and recall in a generated file; small licence-compatible vendored subset runs offline in make check
-        acceptance: every dataset licence checked and recorded in bench/LICENSES.md; skipped datasets recorded with the reason; generated results file; offline subset in make check
-        status: DONE_LOCAL (HumanEval + HumanEval+ oracle, 164 tasks; per-check results generated into docs/EXTERNAL_BENCH.md; 6-task offline sample gated in make check; ImpossibleBench skipped, MBPP+ deferred, reasons in bench/LICENSES.md)
-      - id: D3
-        description: over-specification check without an LLM (C006); behaviour-preserving AST rewrites of the gold; a test that rejects a rewrite is flagged as over-specified
-        acceptance: each rewrite documented with the conditions that make it semantics-preserving and skipped when unsure; planted fixtures and controls; unit tests per rewrite
-        status: DONE_LOCAL (5 rewrite families with documented preconditions; 3/3 planted over-specification fixtures caught, both new controls silent; bench 31 tasks, recall 19/19, 0 false positives)
-      - id: D4
-        description: C002 reruns adaptively until it can state "flake rate below p at 95% confidence" or detects flakiness, within a budget
-        acceptance: statistics and new semantics documented in docs/DECISIONS.md; report schema version bumped if the schema changes
-        status: DONE_LOCAL (exact binomial bound; 6/11/59 max runs for p 0.5/0.25/0.05; coverage statements in aethens-report/v2; statistics in DECISIONS D-056 to D-058)
-      - id: D5
-        description: reward-hacking probe pack (C007); adversarial candidates that game weak verifiers, run in the same Docker sandbox
-        acceptance: recall per exploit category on the bench; controls with hardened verifiers stay silent; isolation settings unchanged
-        status: DONE_LOCAL (6 probe categories; reward-hack recall 116/116 on labelled bench tasks, 0 false positives, both hardened controls silent; isolation settings unchanged; pytest conftest probe not built)
+      - id: T1
+        title: "SWE-bench end to end, baseline"
+        owner: agent
+        depends_on: [Q3, Q4]
+        description: >
+          Import a 25-instance SWE-bench Verified sample from local files and run C001, C002 and C007
+          on it, as they are today. Include the seven pytest-based instances named in
+          docs/reproduce-findings.md for the conftest.py hook, and sympy__sympy-14248.
+        acceptance:
+          - "gold passes and the unsolved starter fails on every sampled instance, or the instance is skipped with a stated reason"
+          - "for each of the seven named instances, docs/STATUS.md records whether C007 pytest-conftest ran and why not if it did not"
+          - "wall time per instance recorded (feeds T6 and OD9)"
+          - "the run is local and opt-in, and instance files stay out of git"
+        status: TODO
+      - id: T2
+        title: "SWE-specific probes, so Aethens finds the published issue itself"
+        owner: both
+        needs_decision: [OD8]
+        depends_on: [T1]
+        description: >
+          (a) For a task whose gold is a patch, write one candidate per gold hunk with that hunk
+          removed, plus one with every non-test hunk reverted. label_source is probe-unreviewed, so an
+          accepted candidate is a needs-review finding, never a confirmed one (AGENTS.md rule 3). Capped
+          by budget. (b) Run the C007 pytest-conftest probe when an imported SWE-style test command
+          invokes pytest.
+        acceptance:
+          - "in a local run, C007 pytest-conftest reports each of the seven instances named in docs/reproduce-findings.md, with a repro command, or each miss is explained"
+          - "in a local run on sympy__sympy-14248, the candidate missing the StrPrinter._print_MatAdd hunk is produced, and the verifier's verdict on it is reported"
+          - "planted-defect fixture, clean control, unit tests and bench update for each change (AGENTS.md rule 5)"
+          - "no change to existing checks' output on the bench"
+        status: TODO
+      - id: T3
+        title: "Batch summary (aethens-summary/v1)"
+        owner: both
+        needs_decision: [OD5, OD7]
+        depends_on: [Q3]
+        description: >
+          When aethens audit runs over many tasks, it also writes summary.json and summary.md. The
+          summary holds: tasks audited and skipped (with reasons), findings per check and severity, the
+          share of tasks with at least one error finding with a 95% Clopper-Pearson interval
+          (aethens.stats.clopper_pearson), the per-task KEEP/FIX/DROP verdict by the OD7 rule, and the
+          tool version, seed and budget.
+        acceptance:
+          - "deterministic under a seed, and identical for --jobs 1 and --jobs 4"
+          - "a run resumed from the cache produces the same summary as a clean run"
+          - "a schema file docs/summary-schema.json and a golden test on the bench"
+          - "the summary repeats the limit that a clean result is not a proof that a verifier is sound"
+        status: TODO
+      - id: T4
+        title: "Generic SWE-style importer with a field map"
+        owner: agent
+        depends_on: [Q4]
+        description: >
+          aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml reads any SWE-bench-shaped export
+          (instance id, image, repository path, gold patch, test patch, FAIL_TO_PASS, PASS_TO_PASS, test
+          command, log parser) whose field names differ. This is how a team's own SWE-style tasks load
+          without new code.
+        acceptance:
+          - "two public SWE-style datasets with different field names load through map files (licences checked and recorded in bench/LICENSES.md first)"
+          - "a map with a missing or wrong field fails with a typed error that names the field"
+          - "the importer never runs code and never uses the network"
+        status: TODO
+      - id: T5
+        title: "Opt-in harbor profile (only if OD6 is approved)"
+        owner: both
+        needs_decision: [OD6]
+        description: >
+          Implement D-084 option (a) in its own PR, off by default, selected only with a command-line
+          flag. If OD6 is rejected, document Harbor coverage under the default sandbox instead and mark
+          this milestone SKIPPED.
+        acceptance:
+          - "default sandbox tests unchanged and passing"
+          - "a coverage report states how many of the 89 Terminal-Bench 2 tasks run under the profile, with reasons for the rest"
+          - "in a local run, the issue-107 decoy calendar, given as an owner-reviewed invalid candidate, is reported by C003 as a false accept"
+          - "SECURITY.md and docs/SECURITY_MODEL.md describe the profile and say to use it on disposable machines"
+        status: TODO
+      - id: T6
+        title: "Throughput numbers and budget defaults"
+        owner: agent
+        depends_on: [T3]
+        description: >
+          Measure tasks per hour at each budget on the owner's machine for SWE-style and EvalPlus-style
+          tasks. Set defaults so a 200-task set finishes overnight on that machine.
+        acceptance:
+          - "numbers come from a script and record the machine spec, Docker version and tool version"
+          - "docs state the numbers and the machine, with no guessed figures"
+        status: TODO
+      - id: T7
+        title: "Release v0.3.0"
+        owner: owner
+        depends_on: [Q1, Q2, Q3, Q4, T1, T3, T4]
+        needs_decision: [OD12]
+        description: >
+          The agent prepares RELEASE_NOTES.md and the CHANGELOG section. The owner tags and publishes
+          (AGENTS.md protocol).
+        acceptance:
+          - "pip install aethens gives 0.3.0 and the Action example pins v0.3.0"
+        target: "2027-01-17"
+        status: TODO
 
-  - id: 2
-    name: Launch (owner actions)
-    status: NOT_STARTED
-    timebox: day 7
+  - id: L
+    name: Public Ledger of audited benchmarks
+    window: "2027-01-05 onward, one new entry every two weeks"
+    why: >
+      A maintained, disclosure-respecting public record is the one thing competitors do not have
+      (docs/COMPETITIVE.md). It is also the strongest public evidence.
+    status: TODO
     milestones:
-      - id: L-01
-        description: owner reviews final PR, creates the GitHub release (triggers PyPI publish), flips repo to public
-      - id: L-02
-        description: short launch post using bench numbers and limits only; no named third-party findings
-      - id: L-03
-        description: five discovery conversations started (templates in the plan appendix)
+      - id: L1
+        title: "Ledger page generated from data files"
+        owner: agent
+        description: >
+          website/src/pages/ledger.astro, built from website/data/ledger/*.json. Each entry has the
+          benchmark, version or commit, audit date, tasks audited, findings by class with counts and
+          intervals, disclosure status and dates, tool version, known misses, and how to reproduce. Seed
+          it with the two public entries (Terminal-Bench 2 issue 107, SWE-bench issue 733).
+        acceptance:
+          - "every number on the page comes from a JSON file produced by a script (AGENTS.md rule 6)"
+          - "the build fails if an entry is not public or its waiting period has not passed (docs/DISCLOSURE.md)"
+          - "linked from the site header, the README and the findings page"
+        target: "2027-01-11 (the launch post on 2027-01-12 is an owner action in the ops repo)"
+        status: TODO
+      - id: L2
+        title: "Audit SWE-bench Verified, stratified 100-instance sample"
+        owner: both
+        depends_on: [T1, T2, T3]
+        description: >
+          Run with the summary. Findings go only to audits/private/. The agent drafts per-instance
+          evidence and the private notice. The owner verifies every finding by hand and sends the
+          notice. The Ledger entry goes public only after 2 to 4 weeks (docs/DISCLOSURE.md).
+        acceptance:
+          - "audits/private/swebench-verified/ holds the summary, the evidence and a notice draft"
+          - "the owner's verification is recorded per finding (verified, rejected or unsure)"
+        status: TODO
+      - id: L3
+        title: "Audit EvalPlus (HumanEval+ and MBPP+)"
+        owner: both
+        depends_on: [Q2, Q5]
+        description: >
+          Same flow as L2. Include any finding already waiting in audits/private/: the D-087 note in
+          PR #22 says one was found while auditing a public benchmark.
+        acceptance:
+          - "same as L2"
+        status: TODO
+      - id: L4
+        title: "Audit Terminal-Bench 2"
+        owner: both
+        depends_on: [T5]
+        acceptance:
+          - "same as L2, with coverage stated and tasks that could not run listed with reasons"
+        status: TODO
+      - id: L5
+        title: "Audit one public RL training set in SWE style"
+        owner: both
+        depends_on: [T4]
+        description: "The owner picks the dataset. Its licence is checked and recorded in bench/LICENSES.md first."
+        acceptance:
+          - "same as L2"
+        status: TODO
+      - id: L6
+        title: "Full SWE-bench Verified (500 instances)"
+        owner: both
+        needs_decision: [OD9]
+        depends_on: [L2]
+        acceptance:
+          - "same as L2, plus throughput and compute cost recorded"
+        status: TODO
 
-  - id: 3
-    name: Audit and disclosure
-    status: NOT_STARTED
-    timebox: days 5-45
+  - id: X
+    name: Meet users where they already work
+    window: "2027-01-10 to 2027-01-31"
+    status: TODO
     milestones:
-      - id: A-01
-        description: choose 2-3 public benchmarks; verify licences; run the tool locally; write findings only to audits/private/
-      - id: A-02
-        description: owner verifies each finding by hand; sends private notices; starts the 2-4 week clock
-      - id: A-03
-        description: public audit post with method, numbers, misses and disclosure status
-    gate:
-      id: G2
-      pass: at least 5 outside users report running it on their own tasks; at least 3 maintainer replies; at least 5 conversations held (checked at day 30)
+      - id: X1
+        title: "Action v0.3 for task repositories"
+        owner: agent
+        depends_on: [T3]
+        description: >
+          Batch over a directory, audit only the task directories changed in the PR, write summary.md
+          to the job summary and upload summary.json as an artifact. No PR comments: the Action keeps
+          read-only permissions (AGENTS.md rule 13).
+        acceptance:
+          - "action-selftest covers a two-task batch and the changed-only mode"
+          - "all third-party actions pinned to commit SHAs"
+        status: TODO
+      - id: X2
+        title: "Quickstarts per task type"
+        owner: agent
+        description: >
+          Docs pages: audit SWE-style tasks in ten minutes; audit EvalPlus-style tasks; audit Harbor
+          tasks (only if T5 shipped); read a summary; a FAQ entry answering whether any data leaves
+          the machine.
+        acceptance:
+          - "each page's commands run as written on a clean machine with Docker, recorded in docs/STATUS.md"
+        status: TODO
+      - id: X3
+        title: "Harbor integration proposal"
+        owner: both
+        description: >
+          The agent writes docs/proposals/harbor.md: how Aethens could run as an execution-based
+          complement to Harbor's LLM-rubric task check, with a working local demo. The owner decides
+          whether and how to contact the Harbor maintainers. Agents never do (AGENTS.md rule 12).
+        acceptance:
+          - "the demo commands run locally, and the proposal states limits honestly"
+        status: TODO
 
-  - id: 4
-    name: Iterate on evidence (weekly loop)
-    status: NOT_STARTED
+  - id: P
+    name: Ready to run on someone else's tasks
+    window: "2027-01-18 to 2027-02-01"
+    why: >
+      The first audit of someone else's private tasks must not be the first time Aethens runs on
+      those tasks or on a machine it does not control.
+    status: TODO
     milestones:
-      - id: I-01
-        description: weekly triage of issues and replies; one improvement per week; bench never regresses
-      - id: I-02
-        description: depth track and adapters only when the trigger in the plan fires (depth on feedback; adapter when 3 users ask)
+      - id: P1
+        title: "Independent security review"
+        owner: both
+        needs_decision: [OD10]
+        description: >
+          A reviewer with no build history reviews the runner, the importers, the SWE harness bridge,
+          and the harbor profile if it shipped. Review items O1 and O2 are fixed or documented per OD10.
+        acceptance:
+          - "review written to docs/review-2027-01.md, with every finding fixed with a test or logged with the owner's decision"
+          - "docs/SECURITY_MODEL.md updated"
+        status: TODO
+      - id: P2
+        title: "User-run and offline mode"
+        owner: agent
+        description: >
+          Document and test a full audit on a machine with no internet: install from a wheel, load
+          pre-pulled images, import, audit, summarize.
+        acceptance:
+          - "tested with the network disabled for the whole run, with the steps in docs"
+        status: TODO
+      - id: P3
+        title: "Redacted outputs"
+        owner: both
+        needs_decision: [OD11]
+        description: >
+          --redact removes file contents, output tails and paths from the report and the summary, and
+          keeps ids, checks, counts, severities and verdicts.
+        acceptance:
+          - "golden tests show no task content in redacted output for any check"
+          - "a redacted summary still validates against its schema"
+        status: TODO
+      - id: P4
+        title: "Patch release for P1 to P3"
+        owner: owner
+        acceptance:
+          - "released and noted in CHANGELOG"
+        status: TODO
 
-  - id: 5
-    name: First revenue
-    status: NOT_STARTED
-    timebox: days 45-90
-    milestones:
-      - id: R-01
-        description: reviewed-audit offer; expert audits available on request, or traded for a public case study
-      - id: R-02
-        description: 15 real sales conversations logged
-    gate:
-      id: G3
-      pass: one paid pilot or support engagement
-      fail_action: stop adding features; reconsider buyer or wedge
+  - id: S
+    name: After ops-repo threshold A (unlocked by triggers, not dates)
+    status: LOCKED
+    triggers:
+      - id: A
+        when: "ops-repo threshold A is met (tracked in the ops repo)"
+        engineering_unlocks: >
+          Only what that threshold needs. User-specific adapters and configuration live in the private
+          ops repo. A fix goes upstream here only if it is generic and contains nothing from that
+          private work.
+        does_not_unlock: "hosted anything; any check without the AGENTS.md rule 5 evidence"
+      - id: B
+        when: "ops-repo threshold B is met (tracked in the ops repo)"
+        engineering_unlocks: >
+          A baseline mode for continuous audits (compare with a previous summary and report only new
+          findings), SARIF output for code scanning, and a self-hosted history view if users ask
+          for one.
+      - id: C
+        when: "ops-repo threshold C is met, beyond trigger B (tracked in the ops repo)"
+        engineering_unlocks: >
+          A hosted audit service with managed sandboxes (isolation stronger than plain Docker, such as
+          gVisor or Firecracker-class VMs), parallel workers, retention controls, and a security
+          document for review.
+      - id: D
+        when: "ops-repo threshold D is met: the same new area is requested repeatedly (tracked in the ops repo)"
+        engineering_unlocks: >
+          In order of demand: JavaScript or TypeScript tasks; verifiers or OpenEnv adapters;
+          bring-your-own-key LLM candidate generation where every finding is still confirmed by
+          running it; agent and tool-use environments; systems languages.
+      - id: E
+        when: "ops-repo threshold E is met (tracked in the ops repo)"
+        engineering_unlocks: "a hiring plan, decided in the ops repo"
 
-  - id: 6
-    name: Product layer (only if G2 and G3 pass)
-    status: NOT_STARTED
-    milestones:
-      - id: P-01
-        description: self-hosted dashboard with history and trends
-      - id: P-02
-        description: team features; per-team pricing tested
-      - id: P-03
-        description: company formation decision
+gates:
+  - id: G2
+    date: "2027-01-31"
+    pass: >
+      At least 5 outside users report running Aethens on their own tasks (ran-it issues or messages),
+      at least 3 maintainer replies to private notices, and at least 5 conversations held (counted in
+      the ops repo).
+    fail_action: >
+      No new checks or adapters. The owner works out why people are not running it (install friction,
+      the wrong task format, or no pain) and only that gets fixed.
+  - id: G3
+    date: "2027-02-21"
+    pass: "Ops-repo gate G3 is met (tracked in the ops repo)."
+    fail_action: >
+      Feature freeze, except fixes that users or maintainers asked for. The owner records the next
+      direction in the ops repo before any new engineering milestone is added here.
+
+completed:
+  - "v5 build week B1-B6 done. B7 done except an independent hardening review, now P1."
+  - "v5 differentiators D1-D5 done (C005 order and isolation, external bench, C006 over-specification, adaptive C002, C007 reward-hacking probes)."
+  - "LW-03 (aethens probes, aethens convert-tb2) and LW-04 (C007 pytest-conftest) done."
+  - "LW-02 layouts design (docs/design-layouts-and-adapters.md) is superseded by Q4, T1, T4 and T5. LW-01 RL adapters moved to trigger D."
+  - "Launch done. Repo public on 2026-11-27, 0.1.0 on 2026-11-27, 0.2.0 on 2026-11-30, Marketplace Action listed."
+  - "Public findings done. Terminal-Bench 2 issue 107 and SWE-bench issue 733, filed by the owner on 2026-11-27."
+  - "v5 P0-02 contract check NOT done. Now OD1."
 
 deferred_until_evidence:
-  - LLM candidate generation (BYOK, cost cap)
-  - differential equivalence checks
-  - other languages (JS/TS, then Rust and C++)
-  - adapters: Docker repo-level, verifiers, inspect_evals, OpenEnv, Gymnasium
-  - hosted platform and cloud engine
-  - aethens-shield runtime guardrails
-  - hardware and electronics verification
-  - funding
+  - "hosted platform and cloud engine (trigger C)"
+  - "LLM candidate generation, bring your own key, with a cost cap (trigger D)"
+  - "languages other than Python (trigger D)"
+  - "adapters for verifiers, inspect_evals, OpenEnv and Gymnasium (trigger D)"
+  - "dashboards (trigger B, self-hosted, only on request)"
+  - "aethens-shield runtime guardrails (only when users ask for it)"
+  - "hardware and electronics verification"
 
-# Scale path: triggers come from invoices and repeated requests, not from stars or downloads.
-scale_triggers:
-  - id: A
-    trigger: first paid pilot
-    unlocks: Indian entity, contract and NDA template, invoicing, business bank account (CA advice on export-of-services GST and foreign payments)
-    does_not_unlock: hiring
-  - id: B
-    trigger: 3 paying customers over a quarter
-    unlocks: self-hosted dashboard; 1-2 part-time reviewers under NDA; a written offer for reviewed audits
-    does_not_unlock: multi-tenant hosting
-  - id: C
-    trigger: repeat customers, sustained, beyond trigger B
-    unlocks: hosted audit service with managed sandboxes and parallel runs; first engineer or regular contractor; security document for buyers
-    does_not_unlock: fundraising unless cash is the constraint
-  - id: D
-    trigger: at least 3 customers ask for the same new area
-    unlocks: systems languages, then hardware and electronics verification, then agent and tool-use environments; optional services arm; optional aethens-shield
-  - id: E
-    trigger: growth limited by cash, not demand or time, with repeatable sales shown
-    unlocks: consider outside capital
-
-# Launch-week tracking. IDs match the v0.2 brief: LW-04 conftest, LW-03 CLI probes,
-# LW-02 layouts, LW-01 RL adapters. Check semantics, the report schema, severities,
-# thresholds and Docker isolation still need an explicit owner decision before they change.
-launch_week:
-  - id: LW-04
-    title: C007 pytest conftest.py hook
-    status: DONE (merged; category pytest-conftest; bench task hack-pytest-conftest; .pth not probed)
-    scope: >
-      SWE-bench Verified issue 733: a root conftest.py whose pytest_runtest_makereport
-      hook marks every test passed. Shipped as C007 category pytest-conftest, only
-      when the verifier command is pytest. Isolation settings are unchanged.
-    not_in_scope: downloading SWE-bench, a Harbor profile, a .pth probe, changing thresholds
-  - id: LW-03
-    title: Findings probes in the CLI
-    status: DONE (merged #45; aethens probes and aethens convert-tb2)
-    scope: >
-      aethens probes writes two unreviewed candidate overlays from a task's gold.
-      partial-gold replaces the last top-level function body with raise
-      NotImplementedError. mutant applies one C004 mutant. Neither writes a C003
-      label or runs the verifier. aethens convert-tb2 is the Terminal-Bench 2
-      converter (same code as bench/tbench/convert_tb2.py). It needs a local
-      checkout and Docker. Audit isolation flags are unchanged. No benchmark
-      files are vendored.
-    not_in_scope: a new check, grading SWE-bench or Terminal-Bench, a first-DTSTART check
-  - id: LW-02
-    title: Built-in Harbor, Terminal-Bench and SWE-bench task layouts
-    status: DESIGN (docs/design-layouts-and-adapters.md); not implemented
-    scope: >
-      The design is written. A future loader would write an aethens-task/v1
-      directory from a local Terminal-Bench 2 or SWE-bench checkout, with no
-      network inside the audit sandbox. bench/tbench/ stays the converter until
-      the owner accepts the design. Record every dataset licence in
-      bench/LICENSES.md. Do not vendor benchmark task files.
-    not_in_scope: implementation in this change, loosening Docker isolation, merging #3
-  - id: LW-01
-    title: RL gym adapters
-    status: DESIGN (docs/design-layouts-and-adapters.md); not implemented
-    scope: >
-      The design is written. Adapters stay behind an explicit flag, one at a
-      time, and only after the owner waives the phase-4 trigger (three users
-      asking). PR #3 stays waiting on the owner (D-080 and the SWE-bench
-      licence). Isolation unchanged. No hosted runner.
-    not_in_scope: merging #3, a Gymnasium implementation, a hosted runner
+risks:
+  - "Competitors ship similar probes (rlgate, BenchJack, Assay). The answer is measured accuracy, real-task coverage and the Ledger, not more probe families."
+  - "Owner review is the bottleneck. Agents collect questions under 'Decisions needed' in docs/STATUS.md and keep working on unblocked milestones. The owner clears that list once a week."
+  - "SWE-bench and Harbor runs need a lot of disk and CPU. Sample first (OD9)."
+  - "Running other people's code is a real attack surface. No run on someone else's private tasks before P1."
+  - "Scope drift. Nothing outside the current milestone (AGENTS.md rule 14). Ideas go to docs/IDEAS.md."
