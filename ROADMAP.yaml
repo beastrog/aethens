@@ -16,7 +16,7 @@ note: >
 current_phase: Q
 parallel_phases: [Q, R]
 global_status: >
-  RELEASED 0.2.0. Phase Q waits on owner decisions OD2 to OD5. Phase R can start now (docs and
+  RELEASED 0.2.0. OD2 to OD5 are decided, so Phase Q is unblocked. Phase R can start now (docs and
   site only), except R3, which waits on OD1 and a contact email.
 
 how_agents_use_this_file:
@@ -31,9 +31,9 @@ how_agents_use_this_file:
 
 owner_decisions:
   - id: OD1
-    question: "Do your contractor, employment and university terms allow this project, and selling audits in this domain?"
+    question: "Do your contractor, employment and university terms allow this project?"
     decide_by: "2026-12-20"
-    blocks: [R3, "every customer-facing step in the ops repo"]
+    blocks: [R3, "every ops-repo step that depends on this decision"]
     recommendation: >
       Read the IP-assignment, moonlighting, non-compete, non-solicit and confidentiality clauses of
       every current or recent contract and of the university now. This was v5 item P0-02 and was
@@ -45,7 +45,7 @@ owner_decisions:
     blocks: [Q4, Q5, T1, T4]
     recommendation: >
       Approve. Importers never run code and never use the network, every written task is re-validated
-      by the loader, and importers are the only way a buyer can audit real tasks.
+      by the loader, and importers are the only way a user can audit real tasks.
     status: DECIDED
   - id: OD3
     question: "Accept vendoring the swebench 5.0.2 grading code (MIT, listed in NOTICE and docs/LICENSING.md by PR #3), and the dataset terms for running, but never committing, SWE-bench instances?"
@@ -105,7 +105,7 @@ owner_decisions:
       after the sample produced findings worth publishing.
     status: OPEN
   - id: OD10
-    question: "Who runs the independent security review before the first customer run, and what do you decide on review items O1 (no size limit on /work writes) and O2 (containers outlive a killed Aethens) from docs/review-2026-11-27.md?"
+    question: "Who runs the independent security review before the first run on someone else's tasks, and what do you decide on review items O1 (no size limit on /work writes) and O2 (containers outlive a killed Aethens) from docs/review-2026-11-27.md?"
     decide_by: "2027-01-10"
     blocks: [P1]
     recommendation: >
@@ -115,7 +115,7 @@ owner_decisions:
       timeout at startup.
     status: OPEN
   - id: OD11
-    question: "Approve a --redact output mode (report and summary without file contents, output tails or paths) so a customer can share results without sharing tasks?"
+    question: "Approve a --redact output mode (report and summary without file contents, output tails or paths) so a user can share results without sharing tasks?"
     decide_by: "2027-01-10"
     blocks: [P3]
     recommendation: "Approve. It removes fields from output and never changes a finding."
@@ -132,9 +132,9 @@ phases:
     name: Unblock the queue
     window: "2026-12-18 to 2026-12-23"
     why: >
-      Open PRs #3, #16 and #22 already hold most of what a buyer needs. Land them, rebased and
+      Open PRs #3, #16 and #22 already hold most of what a user needs. Land them, rebased and
       re-verified, before writing anything new.
-    status: WAITING_ON_OWNER
+    status: TODO
     milestones:
       - id: Q1
         title: "Merge Dependabot PRs #11 and #12"
@@ -205,10 +205,10 @@ phases:
         status: TODO
 
   - id: R
-    name: Make the public repo buyer-ready
+    name: Make the public repo ready for new users
     window: "2026-12-18 to 2026-12-27"
     why: >
-      A buyer reads the README and the site before replying. Today they say 0.2.0 is unpublished,
+      A user reads the README and the site before replying. Today they say 0.2.0 is unpublished,
       lead with a report from a self-authored toy task, show small visitor counts, and offer no way
       to ask for an audit.
     status: TODO
@@ -249,7 +249,7 @@ phases:
         depends_on: ["owner provides a contact email address (ops O0-3)"]
         description: >
           Add a website page /audits/ and a short README section. Say what an audit covers, that it can
-          run entirely on the customer's machines, that Aethens uses no LLMs, no network for task code
+          run entirely on the user's own machines, that Aethens uses no LLMs, no network for task code
           and no telemetry, and how to get in touch. No prices: public docs stopped listing them in
           0.2.0.
         acceptance:
@@ -257,7 +257,7 @@ phases:
           - "every data-handling statement matches docs/SECURITY_MODEL.md (R4)"
         status: TODO
       - id: R4
-        title: "docs/SECURITY_MODEL.md for buyers' security reviews"
+        title: "docs/SECURITY_MODEL.md for a user's security review"
         owner: agent
         description: >
           One page. What runs where, the exact Docker flags, what is written to disk and where, what
@@ -272,8 +272,8 @@ phases:
     name: Audit real tasks end to end
     window: "2026-12-24 to 2027-01-17"
     why: >
-      Buyers' tasks are whole repositories with patches, or Harbor tasks, not single Python files.
-      A buyer needs one summary for hundreds of tasks.
+      Users' tasks are whole repositories with patches, or Harbor tasks, not single Python files.
+      A user needs one summary for hundreds of tasks.
     status: TODO
     milestones:
       - id: T1
@@ -381,7 +381,7 @@ phases:
     window: "2027-01-05 onward, one new entry every two weeks"
     why: >
       A maintained, disclosure-respecting public record is the one thing competitors do not have
-      (docs/COMPETITIVE.md). It is also the strongest proof for buyers.
+      (docs/COMPETITIVE.md). It is also the strongest public evidence.
     status: TODO
     milestones:
       - id: L1
@@ -483,11 +483,11 @@ phases:
         status: TODO
 
   - id: P
-    name: Ready to run on a customer's tasks
+    name: Ready to run on someone else's tasks
     window: "2027-01-18 to 2027-02-01"
     why: >
-      The first paid audit must not be the first time Aethens runs on someone else's private tasks
-      or on a machine it does not control.
+      The first audit of someone else's private tasks must not be the first time Aethens runs on
+      those tasks or on a machine it does not control.
     status: TODO
     milestones:
       - id: P1
@@ -502,7 +502,7 @@ phases:
           - "docs/SECURITY_MODEL.md updated"
         status: TODO
       - id: P2
-        title: "Customer-run and offline mode"
+        title: "User-run and offline mode"
         owner: agent
         description: >
           Document and test a full audit on a machine with no internet: install from a wheel, load
@@ -529,36 +529,36 @@ phases:
         status: TODO
 
   - id: S
-    name: After the first paid pilot (unlocked by triggers, not dates)
+    name: After ops-repo threshold A (unlocked by triggers, not dates)
     status: LOCKED
     triggers:
       - id: A
-        when: "first paid pilot signed (ops repo)"
+        when: "ops-repo threshold A is met (tracked in the ops repo)"
         engineering_unlocks: >
-          Only what the pilot needs. Customer-specific adapters and configuration live in the private
-          ops repo. A fix goes upstream here only if it is generic and contains nothing from the
-          customer.
+          Only what that threshold needs. User-specific adapters and configuration live in the private
+          ops repo. A fix goes upstream here only if it is generic and contains nothing from that
+          private work.
         does_not_unlock: "hosted anything; any check without the AGENTS.md rule 5 evidence"
       - id: B
-        when: "three paying customers within one quarter"
+        when: "ops-repo threshold B is met (tracked in the ops repo)"
         engineering_unlocks: >
           A baseline mode for continuous audits (compare with a previous summary and report only new
-          findings), SARIF output for code scanning, and a self-hosted history view if customers ask
+          findings), SARIF output for code scanning, and a self-hosted history view if users ask
           for one.
       - id: C
-        when: "repeat customers beyond trigger B"
+        when: "ops-repo threshold C is met, beyond trigger B (tracked in the ops repo)"
         engineering_unlocks: >
           A hosted audit service with managed sandboxes (isolation stronger than plain Docker, such as
           gVisor or Firecracker-class VMs), parallel workers, retention controls, and a security
-          document for procurement.
+          document for review.
       - id: D
-        when: "at least three customers ask for the same new area"
+        when: "ops-repo threshold D is met: the same new area is requested repeatedly (tracked in the ops repo)"
         engineering_unlocks: >
           In order of demand: JavaScript or TypeScript tasks; verifiers or OpenEnv adapters;
           bring-your-own-key LLM candidate generation where every finding is still confirmed by
           running it; agent and tool-use environments; systems languages.
       - id: E
-        when: "growth is limited by cash, not demand or time, with repeatable sales shown"
+        when: "ops-repo threshold E is met (tracked in the ops repo)"
         engineering_unlocks: "a hiring plan, decided in the ops repo"
 
 gates:
@@ -573,10 +573,10 @@ gates:
       the wrong task format, or no pain) and only that gets fixed.
   - id: G3
     date: "2027-02-21"
-    pass: "One paid pilot signed (tracked in the ops repo)."
+    pass: "Ops-repo gate G3 is met (tracked in the ops repo)."
     fail_action: >
-      Feature freeze, except fixes that customers or maintainers asked for. The owner picks a new
-      buyer or wedge in the ops repo before any new engineering milestone is added here.
+      Feature freeze, except fixes that users or maintainers asked for. The owner records the next
+      direction in the ops repo before any new engineering milestone is added here.
 
 completed:
   - "v5 build week B1-B6 done. B7 done except an independent hardening review, now P1."
@@ -593,12 +593,12 @@ deferred_until_evidence:
   - "languages other than Python (trigger D)"
   - "adapters for verifiers, inspect_evals, OpenEnv and Gymnasium (trigger D)"
   - "dashboards (trigger B, self-hosted, only on request)"
-  - "aethens-shield runtime guardrails (only on customer pull)"
+  - "aethens-shield runtime guardrails (only when users ask for it)"
   - "hardware and electronics verification"
 
 risks:
   - "Competitors ship similar probes (rlgate, BenchJack, Assay). The answer is measured accuracy, real-task coverage and the Ledger, not more probe families."
   - "Owner review is the bottleneck. Agents collect questions under 'Decisions needed' in docs/STATUS.md and keep working on unblocked milestones. The owner clears that list once a week."
   - "SWE-bench and Harbor runs need a lot of disk and CPU. Sample first (OD9)."
-  - "Running other people's code is a real attack surface. No customer run before P1."
+  - "Running other people's code is a real attack surface. No run on someone else's private tasks before P1."
   - "Scope drift. Nothing outside the current milestone (AGENTS.md rule 14). Ideas go to docs/IDEAS.md."
