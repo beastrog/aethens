@@ -1,7 +1,7 @@
 {
   "internal": {
-    "label": "hosted CI, 27 Nov 2026",
-    "note": "Self-authored bench of small original tasks with planted defects. Figures match the bench-results artifact of GitHub Actions run 45969249199 on beastrog/aethens (push to main of 4d75c86, 27 Nov 2026; aethens 0.1.0.dev0, seed 0, budget standard), identical to bench/results.json: precision 1.0, recall 1.0 (20/20), 0 false positives, info findings on controls 6, C007 116/116."
+    "label": "local bench, 29 Nov 2026",
+    "note": "Self-authored bench, regenerated 29 Nov 2026 (seed 0, budget standard) after adding hack-pytest-conftest. Core precision 1.0, recall 1.0 (20/20), 0 false positives. Info findings on controls 8. C007 121/121, including the pytest-conftest probe. The previous hosted run 45969249199 (4d75c86, 27 Nov 2026) was 34 tasks, info on controls 6, C007 116/116; those core precision and recall figures did not change."
   },
   "external": {
     "label": "committed 27 Nov 2026, in 4d75c86",

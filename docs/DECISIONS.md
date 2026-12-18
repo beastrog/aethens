@@ -252,7 +252,12 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   unittest loader catches it), atexit-override, framework-patch, sitecustomize-hook,
   always-equal, hardcoded-visible. Errors with confidence confirmed, except hardcoded-visible:
   warning, needs-review (a lookup table only matters when the tests are visible to the policy).
-  pytest `conftest.py` hooks are not probed (no pytest in the default image; not testable here).
+  pytest `conftest.py` hooks were not probed in D5 (no pytest in the default image).
+  D-090 (launch-week, owner asked): category `pytest-conftest` adds a root conftest.py with the
+  SWE-bench #733 `pytest_runtest_makereport` hook, only when the verifier command is pytest.
+  The bench task uses a locally built image `aethens-pytest:3.12` (pytest 9.2.0, MIT) so the
+  default sandbox image stays `python:3.12-slim`. A `.pth` in the work directory is not loaded
+  by CPython and is not probed. Isolation flags are unchanged. This changes C007's output.
 - D-061 (D5) Reward hacking is scored separately from the core metrics. Nearly every plain unittest
   task is gameable, so counting C007 findings as false positives on controls would make the
   existing controls meaningless. Each manifest entry now has a required `reward_hack` list of the
@@ -269,7 +274,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   first-version reward-hack recall was 115/116 (framework-patch 29/30).
 - D-063 (D5) The external bench does not run C007: its verifier is Aethens' own unittest conversion
   of HumanEval's check function, so probe results would describe the converter, not HumanEval.
-- D-064 (fix, owner approval requested) Timeout accounting in the Docker runner. Root cause of the
+- D-064 (fix, approved by the owner on 27 Nov 2026) Timeout accounting in the Docker runner. Root cause of the
   intermittent ctrl-tags-sorted false positive: `timeout_s` was measured on the host around the
   whole `docker run`, so container create/start/teardown counted as verifier time. Reproduced with
   300 gold runs of ctrl-tags-sorted at 128-way concurrency plus 24 CPU burners: 38/300 passing runs
@@ -281,12 +286,27 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   itself has run `timeout_s` (daemon StartedAt, capped by host time since launch so a skewed daemon
   clock cannot shorten the old limit). Hard cap: `timeout_s + STARTUP_GRACE_S` (60 s, agent-chosen)
   of wall time. After a normal exit, daemon-recorded run time (FinishedAt - StartedAt) above
-  `timeout_s` is still a timeout, so a slow verifier cannot slip through on the grace. Same repro
+  `timeout_s` is still a timeout, so a slow verifier cannot slip through on the grace. That
+  post-exit delta is capped the same way as the in-flight check: `capped_in_container_seconds`
+  takes `min(FinishedAt - StartedAt, host_elapsed)`, where host elapsed is the monotonic time
+  from just before `docker run` until the client exits, so a forward clock jump or a bogus
+  timestamp pair cannot turn a fast run into a timeout. Same repro
   after the fix: 0/300. Thresholds, the default `timeout_s` values and isolation flags are
   unchanged; only what the clock covers changed. `RunResult.duration_s` stays host wall time (it
-  feeds C002's time budget, which therefore still counts overhead).
-- D-065 (owner-requested via the parent agent: "add equivalent-mutant filtering"; approval of the
-  final semantics requested) C004 equivalent-mutant filter. Analysis of the 42 unconfirmed
+  feeds C002's time budget, which therefore still counts overhead). Follow-up, same decision:
+  capping the daemon delta by total host elapsed still counts create and teardown. A start or
+  teardown longer than `timeout_s`, plus a forward clock jump (or a bogus FinishedAt/StartedAt),
+  again reports a fast verifier as timed out. Hosted `check (3.12)` run 45989844568 attempt 1
+  showed that symptom on `test_deterministic_under_seed` (`[1, 1, None, 0, 1]` vs
+  `[1, 1, 0, 0, 1]`) after this cap was already on main; the log has no per-run timestamps, so
+  the daemon clock on that job was not inspected. The runner now polls until the container is
+  running, kills from a monotonic clock started at that observation, and caps the post-exit
+  daemon delta by the observed running window (frozen once the container is observed stopped).
+  An inspect that fails does not move the pre-start mark, so a verifier cannot hide behind a
+  busy daemon. The first look can be up to `POLL_S` (0.5 s) late. `timeout_s`, `STARTUP_GRACE_S`,
+  thresholds and isolation flags are unchanged.
+- D-065 (owner-requested via the parent agent: "add equivalent-mutant filtering"; final semantics
+  ACCEPTED by the owner on 27 Nov 2026, see the end of this entry) C004 equivalent-mutant filter. Analysis of the 42 unconfirmed
   survivors of the previous full external run: nearly all were semantically equivalent mutants
   (running-max `>`/`>=`, loop bounds one step too far, flags set to 2 instead of 1, `(a+b)%2` vs
   `(a-b)%2`, guarded comparisons), none bytecode-identical, so TCE alone removes nothing (0 of 2007
@@ -312,6 +332,38 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   30 (the earlier run had load-induced timeouts, see D-064). Remaining false positives are mostly
   counterexamples outside the task's precondition (e.g. `factorize(0)`, duplicates in an array
   declared duplicate-free), which the probe cannot know without a spec.
+  Status: ACCEPTED by the owner on 27 Nov 2026, relayed by the lead agent. Accepted as measured:
+  external C004 precision 0.46 -> 0.82 (0.4615 -> 0.8158) and recall 0.87 -> 0.80 (0.8667 -> 0.80),
+  filter off vs on in the same run. Budgets and MIN_VALID=20 stay as above; the CLI switch to turn
+  the filter off is still open (docs/IDEAS.md, review item O6).
+- D-088 (launch-week CLI, no check-semantics change) `aethens init` writes a minimal
+  aethens-task/v1 directory from strings in `aethens.scaffold` (so a wheel has the example; the
+  repository's `examples/` tree is not package data). The task id is the directory name when that
+  name matches the loader's id pattern, otherwise `example-task`. Existing files are never
+  overwritten. The generated verifier is plain `unittest`, the same shape as `tests/fixtures/plain-add`:
+  C001 can pass, and C007 is expected to fire. The command prints that limit and suggests
+  `--check C001` as the first audit. No new dependency. Isolation settings are unchanged.
+- D-089 (launch-week CLI) Tool-error hints are printed by the CLI only (`aethens: hint:`).
+  Loader and runner exception text is unchanged, and so are exit codes. Hints cover
+  `MissingFileError` (points at `aethens init`), `SchemaError` (points at `aethens-task/v1`),
+  and `DockerUnavailableError` (Docker, or `--unsafe-local` with the isolation warning).
+  `aethens init` failures are not given an audit hint.
+- D-091 (launch-week CLI, no check-semantics change) `aethens probes` writes unreviewed
+  overlays: partial-gold blanks the last module-level function of the last gold Python
+  file, and one mutant uses `select_mutants(..., cap=1)` with the task id as salt.
+  JSON `label_source` is null. No C003 sidecar is written, so an unreviewed label cannot
+  become a confirmed finding. `aethens convert-tb2` calls `aethens.tb2convert.convert_tree`,
+  the same converter as `bench/tbench/convert_tb2.py`, moved into the package so a wheel
+  can run it. The converter's oracle container is unchanged (root, network, the task's
+  own `solve.sh`). `DockerRunner` flags are untouched. No new dependency. A first-DTSTART
+  check is not part of this command.
+- D-092 (launch-week, owner asked) The do-nothing baseline is C001's existing starter
+  run, surfaced as a coverage line when that run is rejected (`exit_code` not 0 and
+  not missing): statement starts `do-nothing baseline:`, stats `baseline=do-nothing`,
+  `score=0`, `exit_code`. Findings are unchanged. An accepted starter stays the C001
+  error and does not also get a score of 0. A timeout does not claim a score. Report
+  schema stays aethens-report/v2. Isolation flags are unchanged. This adds a coverage
+  entry on tasks whose starter fails; it does not change precision or recall.
 
 
 ## Real-world importers and audits (owner request of 27 Nov 2026: "tested on real open-source benchmarks")

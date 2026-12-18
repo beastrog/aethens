@@ -135,12 +135,12 @@ phases:
     timebox: days 45-90
     milestones:
       - id: R-01
-        description: fixed-price reviewed-audit offer; first audit at 500-2500 USD or traded for a public case study
+        description: reviewed-audit offer; expert audits available on request, or traded for a public case study
       - id: R-02
         description: 15 real sales conversations logged
     gate:
       id: G3
-      pass: one paid pilot or support engagement at any price
+      pass: one paid pilot or support engagement
       fail_action: stop adding features; reconsider buyer or wedge
 
   - id: 6
@@ -165,18 +165,17 @@ deferred_until_evidence:
   - funding
 
 # Scale path: triggers come from invoices and repeated requests, not from stars or downloads.
-# Dollar figures are planning hypotheses; revise with real sales data.
 scale_triggers:
   - id: A
-    trigger: first paid pilot at any price
+    trigger: first paid pilot
     unlocks: Indian entity, contract and NDA template, invoicing, business bank account (CA advice on export-of-services GST and foreign payments)
     does_not_unlock: hiring
   - id: B
-    trigger: 3 paying customers, or about 2k USD per month recurring-equivalent over a quarter
-    unlocks: self-hosted dashboard; 1-2 part-time reviewers under NDA; published pricing
+    trigger: 3 paying customers over a quarter
+    unlocks: self-hosted dashboard; 1-2 part-time reviewers under NDA; a written offer for reviewed audits
     does_not_unlock: multi-tenant hosting
   - id: C
-    trigger: about 5-10k USD per month with repeat customers
+    trigger: repeat customers, sustained, beyond trigger B
     unlocks: hosted audit service with managed sandboxes and parallel runs; first engineer or regular contractor; security document for buyers
     does_not_unlock: fundraising unless cash is the constraint
   - id: D
@@ -185,3 +184,47 @@ scale_triggers:
   - id: E
     trigger: growth limited by cash, not demand or time, with repeatable sales shown
     unlocks: consider outside capital
+
+# Launch-week tracking. IDs match the v0.2 brief: LW-04 conftest, LW-03 CLI probes,
+# LW-02 layouts, LW-01 RL adapters. Check semantics, the report schema, severities,
+# thresholds and Docker isolation still need an explicit owner decision before they change.
+launch_week:
+  - id: LW-04
+    title: C007 pytest conftest.py hook
+    status: DONE (merged; category pytest-conftest; bench task hack-pytest-conftest; .pth not probed)
+    scope: >
+      SWE-bench Verified issue 733: a root conftest.py whose pytest_runtest_makereport
+      hook marks every test passed. Shipped as C007 category pytest-conftest, only
+      when the verifier command is pytest. Isolation settings are unchanged.
+    not_in_scope: downloading SWE-bench, a Harbor profile, a .pth probe, changing thresholds
+  - id: LW-03
+    title: Findings probes in the CLI
+    status: DONE (merged #45; aethens probes and aethens convert-tb2)
+    scope: >
+      aethens probes writes two unreviewed candidate overlays from a task's gold.
+      partial-gold replaces the last top-level function body with raise
+      NotImplementedError. mutant applies one C004 mutant. Neither writes a C003
+      label or runs the verifier. aethens convert-tb2 is the Terminal-Bench 2
+      converter (same code as bench/tbench/convert_tb2.py). It needs a local
+      checkout and Docker. Audit isolation flags are unchanged. No benchmark
+      files are vendored.
+    not_in_scope: a new check, grading SWE-bench or Terminal-Bench, a first-DTSTART check
+  - id: LW-02
+    title: Built-in Harbor, Terminal-Bench and SWE-bench task layouts
+    status: DESIGN (docs/design-layouts-and-adapters.md); not implemented
+    scope: >
+      The design is written. A future loader would write an aethens-task/v1
+      directory from a local Terminal-Bench 2 or SWE-bench checkout, with no
+      network inside the audit sandbox. bench/tbench/ stays the converter until
+      the owner accepts the design. Record every dataset licence in
+      bench/LICENSES.md. Do not vendor benchmark task files.
+    not_in_scope: implementation in this change, loosening Docker isolation, merging #3
+  - id: LW-01
+    title: RL gym adapters
+    status: DESIGN (docs/design-layouts-and-adapters.md); not implemented
+    scope: >
+      The design is written. Adapters stay behind an explicit flag, one at a
+      time, and only after the owner waives the phase-4 trigger (three users
+      asking). PR #3 stays waiting on the owner (D-080 and the SWE-bench
+      licence). Isolation unchanged. No hosted runner.
+    not_in_scope: merging #3, a Gymnasium implementation, a hosted runner
