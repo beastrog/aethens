@@ -30,6 +30,14 @@ aethens audit path/to/task --format markdown`;
     <p class="mt-8 max-w-2xl text-lg sm:text-xl text-paper/90 leading-relaxed">
       It runs a task’s verifier in Docker and reports tests that accept a wrong solution, reject a right one, or change their answer between runs.
     </p>
+    <p class="mt-4 max-w-2xl text-paper/90 leading-relaxed">
+      On public benchmarks, a broken Terminal-Bench 2 solution scored full reward
+      (<a class="prose-link" href="https://github.com/harbor-framework/terminal-bench-2/issues/107">issue 107</a>),
+      and SWE-bench Verified graded wrong patches resolved
+      (<a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/issues/733">issue 733</a>).
+      The typed report below is from this repository’s own bench
+      (<a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/bench/results.json">bench/results.json</a>).
+    </p>
 
     <div class="mt-12 grid gap-4 lg:grid-cols-2">
       <div>
