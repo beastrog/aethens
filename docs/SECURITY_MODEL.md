@@ -101,6 +101,14 @@ killed. The task default is 60 seconds and the maximum is 3600
   65536) via `TailPump` and `tail_text` in `src/aethens/runner/base.py`.
 - The report is printed to stdout, or written to the path passed as
   `--output`. The library does not upload it.
+- A default `aethens audit` also writes a result cache. `default_cache_dir`
+  in `src/aethens/cache.py` uses `$XDG_CACHE_HOME/aethens`, or
+  `~/.cache/aethens` when that variable is unset or empty. `--cache-dir`
+  chooses another directory. `ResultCache` creates a directory it owns at
+  mode `0700` and writes each finished task as a JSON entry at mode `0600`
+  (`os.replace` of an fsynced temp file). `--no-cache` reads and writes
+  nothing there. The layout is described in [cache.md](cache.md). The cache
+  stays on the machine.
 - The loader reads the task tree in place. `_scan_tree` rejects a symlink
   that escapes the task directory, a dangling symlink, a non-regular file,
   and a file larger than `MAX_FILE_BYTES` (5 MiB).

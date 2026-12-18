@@ -36,5 +36,8 @@ def test_security_model_cites_the_runner_and_states_open_items() -> None:
     for item in ("O1", "O2", "O3"):
         assert item in text
     assert "not fixed" in text
+    assert "XDG_CACHE_HOME" in text
+    assert "0700" in text
+    assert "0600" in text
     for banned in ("price", "revenue", "customer", "sales", "employer"):
         assert banned not in text.lower()
