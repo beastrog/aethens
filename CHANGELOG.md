@@ -4,6 +4,9 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Added
+- `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
+
 ## [0.2.0] - 2026-11-30
 
 Package version 0.2.0. Not tagged and not published in this change. Pull requests #3, #11, #12, #16, #22, and #23 are still open and are not part of this release.

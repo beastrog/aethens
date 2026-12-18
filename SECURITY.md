@@ -1,5 +1,7 @@
 # Security
 
+The audit sandbox is described, flag by flag, in [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md).
+
 ## Threat model
 
 Aethens runs code it should not trust: task tests, gold solutions, candidate solutions and mutants,
