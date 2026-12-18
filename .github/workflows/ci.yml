@@ -33,7 +33,9 @@ jobs:
         run: uv sync --locked
       - name: Pull the default task image (network allowed here, never inside tests)
         if: matrix.python-version == '3.12'
-        run: docker pull python:3.12-slim
+        run: |
+          docker pull python:3.12-slim
+          docker build -t aethens-pytest:3.12 -f bench/images/pytest.Dockerfile bench/images
       - name: make check
         if: matrix.python-version == '3.12'
         env:
