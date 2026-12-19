@@ -1,0 +1,2 @@
+label_source: human
+note: returns -1 for zero; the statement requires 0
