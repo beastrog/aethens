@@ -14,11 +14,13 @@ installs 0.2.0. Do not twine-upload the same files.
   owner's decision. Agents do not send that contact (AGENTS.md rule 12). Options are
   listed at the end of the proposal. Recommendation: do not send this public file to
   Harbor until the owner chooses a contact path.
+- T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
 - X3: wrote `docs/proposals/harbor.md` and the original demo under
   `docs/proposals/harbor-demo/`. No Harbor importer, runner profile, check, or
   isolation change. Harbor `harbor check` was not executed.
+- T5: opt-in `--profile harbor` (D-084 option (a), OD6). Off by default, CLI-only, `--network none` kept, documented for disposable machines. Default sandbox tests unchanged. C003 reports the issue-107 decoy calendar on the local fixture `tests/fixtures/issue-107-decoy` when audited with `--profile harbor`. Terminal-Bench 2 coverage is a static/dry-run report (`docs/tb2-harbor-coverage.md`): 86 of 89 tasks can run after dependencies are baked; 3 cannot, with reasons. Live Docker coverage of the 89 tasks was not run: the task images were not pulled. Exact local commands are in that report.
 - L1 ledger page: `website/src/pages/ledger.astro` is generated from `website/data/ledger/*.json`. Those files are produced by `website/scripts/ledger.py` from `website/data/ledger-src/` after cited strings are checked against README, `docs/reproduce-findings.md`, and `docs/DISCLOSURE.md`. Seed entries are Terminal-Bench 2 issue 107 and SWE-bench issue 733. Tasks-audited counts and intervals are recorded as not stated, because the public write-up does not give them. `npm run build` and pytest fail if an entry is not public or the 14-day disclosure wait has not passed, unless the finding is already publicly disclosed. Linked from the site header, README, and findings page. `make check` and `npm run build` passed locally on this branch. Not merged.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
@@ -243,7 +245,6 @@ proposal and demo can merge without that contact.
 ## Not verified
 - Harbor `harbor check` / Terminal-Bench `/review` on the X3 synthetic task (needs
   Harbor, a judge agent, and model credentials; not run).
-- L1: GitHub Pages has not deployed `/ledger/` from this branch. The original Terminal-Bench 2 and SWE-bench harness commands were not re-run here; the ledger copies the commands already recorded in `docs/reproduce-findings.md`. Private notice dates for those two issues are not in the public docs, so the seed entries rely on `already_publicly_disclosed`.
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
   Both are in the cache key either way. A `docker load` image with an empty `RepoDigests` is
@@ -262,4 +263,6 @@ proposal and demo can merge without that contact.
 - Running the test suite needs access to the Docker socket; on this box that is the `docker` group
   (`sg docker -c "make check"`).
 - Loader behaviour on case-insensitive filesystems (macOS, Windows); tested on Linux only.
+- Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
+  report is a static/dry-run classification. The task images were not pulled in this session.
 - L1: GitHub Pages has not deployed `/ledger/` from this branch. The original Terminal-Bench 2 and SWE-bench harness commands were not re-run here; the ledger copies the commands already recorded in `docs/reproduce-findings.md`. Private notice dates for those two issues are not in the public docs, so the seed entries rely on `already_publicly_disclosed`.

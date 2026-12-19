@@ -40,6 +40,8 @@ _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 _IMAGE_RE = re.compile(r"^[a-z0-9][A-Za-z0-9._/:@-]{0,254}$")
 _REQUIRED = ("schema", "id", "language", "statement", "starter", "tests", "verifier", "gold")
 _OPTIONAL = ("image", "timeout_s")
+# The harbor runner profile is selected only with ``aethens audit --profile harbor``.
+_CLI_ONLY_KEYS = ("profile", "runner", "runner_profile", "harbor")
 _LABEL_SUFFIX = ".label.yaml"
 _LABEL_KEYS_REQUIRED = ("label_source",)
 _LABEL_KEYS_OPTIONAL = ("note",)
@@ -210,6 +212,12 @@ def load_task(path: str | os.PathLike[str]) -> Task:
     data = _read_yaml(yaml_path, "task.yaml")
     if not isinstance(data, dict):
         raise SchemaError("task.yaml: expected a mapping at the top level")
+    cli_only = [k for k in _CLI_ONLY_KEYS if k in data]
+    if cli_only:
+        raise SchemaError(
+            "task.yaml: runner profile is selected only on the command line "
+            f"(aethens audit --profile harbor); refused keys {cli_only}"
+        )
     unknown = set(data) - set(_REQUIRED) - set(_OPTIONAL)
     if unknown:
         raise SchemaError(f"task.yaml: unknown keys {sorted(map(str, unknown))}")
