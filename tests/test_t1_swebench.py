@@ -65,20 +65,28 @@ def _load_t1() -> Any:
 t1 = _load_t1()
 
 
-def test_pinned_sample_has_public_ids_including_required_instances() -> None:
+def test_pinned_sample_has_25_ids_including_required_instances() -> None:
     ids = t1.load_sample(SAMPLE)
     data = yaml.safe_load(SAMPLE.read_text(encoding="utf-8"))
     assert data["schema"] == "aethens-t1-sample/v1"
-    assert data["withheld_instances"] == 2
-    assert len(ids) == 23
-    assert len(set(ids)) == 23
+    assert len(ids) == 25
+    assert len(set(ids)) == 25
     for iid in CONFTEST_SEVEN:
         assert iid in ids
         assert iid in data["required_conftest"]
     assert SYMPY in ids
     assert data["required_sympy"] == SYMPY
     text = SAMPLE.read_text(encoding="utf-8")
-    for forbidden in ("eval_script", "problem_statement", "FAIL_TO_PASS", "solution.patch"):
+    for forbidden in (
+        "eval_script",
+        "problem_statement",
+        "FAIL_TO_PASS",
+        "solution.patch",
+        "gold-fail",
+        "gold_passed",
+        "gold passed",
+        "withheld_instances",
+    ):
         assert forbidden not in text
 
 

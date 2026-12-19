@@ -1,5 +1,6 @@
 # T1 pinned sample of SWE-bench Verified. Instance ids only: no patches, tests, or statements.
 # Download the export with bench/real/fetch_real.py. Never commit instance files (OD3).
+# Per-instance audit outcomes are not recorded in this file.
 schema: aethens-t1-sample/v1
 dataset: SWE-bench/SWE-bench_Verified
 revision: "78f471bf655a3137b2e8a75af1501690ec009ec3"
@@ -18,9 +19,6 @@ required_conftest:
   - scikit-learn__scikit-learn-13142
   - astropy__astropy-7606
 required_sympy: sympy__sympy-14248
-# Two sampled ids are withheld pending docs/DISCLOSURE.md. The 2026-12-19 run
-# audited 25 instances; this public list has the 23 whose gold baseline passed.
-withheld_instances: 2
 instances:
   - pytest-dev__pytest-10051
   - sphinx-doc__sphinx-9711
@@ -36,7 +34,9 @@ instances:
   - psf__requests-1142
   - pylint-dev__pylint-4551
   - astropy__astropy-14309
+  - django__django-10097
   - matplotlib__matplotlib-13989
+  - psf__requests-1724
   - pydata__xarray-4075
   - pylint-dev__pylint-4970
   - pytest-dev__pytest-10081

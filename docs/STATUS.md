@@ -19,10 +19,10 @@ installs 0.2.0. Do not twine-upload the same files.
 ## This session
 - T1 local run (2026-12-19): 25-instance SWE-bench Verified sample imported and audited
   with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
-  wall times: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
-  stayed in gitignored paths. Gold passed and the unsolved starter failed on 23
-  instances. 2 of 25 sampled instances had gold-fail; instance IDs withheld
-  pending docs/DISCLOSURE.md. C007
+  aggregate counts: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
+  stayed in gitignored paths. Unsolved starter failed on all 25. 2 of 25 sampled
+  instances had gold-fail; per-instance outcomes withheld pending
+  docs/DISCLOSURE.md. C007
   `pytest-conftest` did not run on any sampled instance, including the seven named in
   docs/reproduce-findings.md: the imported verifier is `bash tests/swe_verify.sh`, and
   C007 builds no probes when gold is `solution.patch` and the starter has no Python
