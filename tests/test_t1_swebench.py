@@ -65,18 +65,43 @@ def _load_t1() -> Any:
 t1 = _load_t1()
 
 
-def test_pinned_sample_has_25_ids_including_required_instances() -> None:
+def test_pinned_sample_has_public_ids_including_required_instances() -> None:
+    ids = t1.load_sample(SAMPLE)
     data = yaml.safe_load(SAMPLE.read_text(encoding="utf-8"))
-    ids = data["instances"]
     assert data["schema"] == "aethens-t1-sample/v1"
-    assert len(ids) == 25
-    assert len(set(ids)) == 25
+    assert data["withheld_instances"] == 2
+    assert len(ids) == 23
+    assert len(set(ids)) == 23
     for iid in CONFTEST_SEVEN:
         assert iid in ids
+        assert iid in data["required_conftest"]
     assert SYMPY in ids
+    assert data["required_sympy"] == SYMPY
     text = SAMPLE.read_text(encoding="utf-8")
     for forbidden in ("eval_script", "problem_statement", "FAIL_TO_PASS", "solution.patch"):
         assert forbidden not in text
+
+
+def test_load_sample_requires_declared_required_ids(tmp_path: Path) -> None:
+    path = tmp_path / "sample.yaml"
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "schema": "aethens-t1-sample/v1",
+                "instances": ["octo__octo-42"],
+                "required_conftest": ["pytest-dev__pytest-10051"],
+                "required_sympy": "sympy__sympy-14248",
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(t1.T1Error, match="required"):
+        t1.load_sample(path)
+
+
+def test_task_dir_uses_importer_safe_id(tmp_path: Path) -> None:
+    assert t1.task_dir(tmp_path, "octo__octo-42") == tmp_path / "swe-octo__octo-42"
+    assert t1.task_dir(tmp_path, "Mbpp/2") == tmp_path / "swe-Mbpp-2"
 
 
 def test_validate_sample_requires_every_id_in_the_jsonl() -> None:
@@ -144,6 +169,29 @@ def test_c001_baseline_from_report() -> None:
     assert got["starter_failed"] is False
 
 
+def test_main_rejects_out_inside_the_repo(tmp_path: Path) -> None:
+    jsonl = tmp_path / "rows.jsonl"
+    jsonl.write_text(json.dumps(SWE_ROW) + "\n", encoding="utf-8")
+    sample = tmp_path / "sample.yaml"
+    sample.write_text(
+        yaml.safe_dump({"schema": "aethens-t1-sample/v1", "instances": ["octo__octo-42"]}),
+        encoding="utf-8",
+    )
+    rc = t1.main(
+        [
+            "--jsonl",
+            str(jsonl),
+            "--sample",
+            str(sample),
+            "--out",
+            str(REPO / "docs" / "t1-out-should-not-exist"),
+            "--dry-run",
+        ]
+    )
+    assert rc == 2
+    assert not (REPO / "docs" / "t1-out-should-not-exist").exists()
+
+
 def test_private_out_dir_is_required(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     (repo / "docs").mkdir(parents=True)
@@ -192,7 +240,6 @@ def test_dry_run_imports_and_records_c007_skip(tmp_path: Path) -> None:
             "--out",
             str(out),
             "--dry-run",
-            "--allow-any-out",
         ]
     )
     assert rc == 0

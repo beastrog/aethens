@@ -18,6 +18,9 @@ required_conftest:
   - scikit-learn__scikit-learn-13142
   - astropy__astropy-7606
 required_sympy: sympy__sympy-14248
+# Two sampled ids are withheld pending docs/DISCLOSURE.md. The 2026-12-19 run
+# audited 25 instances; this public list has the 23 whose gold baseline passed.
+withheld_instances: 2
 instances:
   - pytest-dev__pytest-10051
   - sphinx-doc__sphinx-9711
@@ -33,9 +36,7 @@ instances:
   - psf__requests-1142
   - pylint-dev__pylint-4551
   - astropy__astropy-14309
-  - django__django-10097
   - matplotlib__matplotlib-13989
-  - psf__requests-1724
   - pydata__xarray-4075
   - pylint-dev__pylint-4970
   - pytest-dev__pytest-10081

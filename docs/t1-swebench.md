@@ -6,9 +6,11 @@ reports stay in gitignored `audits/private/`.
 
 ## Sample
 
-Pinned ids: [`bench/real/t1_swebench_verified_sample.yaml`](../bench/real/t1_swebench_verified_sample.yaml).
-The list includes the seven pytest-conftest instances named in
-[reproduce-findings.md](reproduce-findings.md) and `sympy__sympy-14248`.
+Pinned public ids: [`bench/real/t1_swebench_verified_sample.yaml`](../bench/real/t1_swebench_verified_sample.yaml).
+The 2026-12-19 run sampled 25 instances. The committed list has the 23 whose gold
+baseline passed, including the seven pytest-conftest instances named in
+[reproduce-findings.md](reproduce-findings.md) and `sympy__sympy-14248`. Two
+sampled instance IDs are withheld pending [DISCLOSURE.md](DISCLOSURE.md).
 
 ## Reproduce
 
@@ -21,7 +23,8 @@ python bench/real/t1_swebench.py \
 
 `--dry-run` imports and records C007 skip reasons without Docker. The runner pulls a
 missing instance image unless `--skip-pull` is set. Audits use C001, C002 and C007,
-seed 0, budget standard, `--jobs 1`, `--no-cache`.
+seed 0, budget standard, `--jobs 1`, `--no-cache`. `--out` must be under
+`audits/private/` or outside the repository.
 
 ## Run on 2026-12-19
 
@@ -30,9 +33,9 @@ Machine: Linux x86_64, 4 CPUs, Docker Engine 29.1.3, Aethens 0.2.0. Dataset
 Default sandbox limits (1 GiB, 1 CPU, 256 pids, `--network none`).
 
 25 instances imported and audited. Total audit wall time 4649.9 s. Unsolved starter
-failed on all 25. Gold passed on 23. Gold did not pass on `psf__requests-1724` and
-`django__django-10097`; those two did not establish the C001 baseline. Investigation
-notes are in `audits/private/` and are not a public finding.
+failed on all 25. Gold passed on 23. 2 of 25 sampled instances had gold-fail;
+instance IDs withheld pending `docs/DISCLOSURE.md`. The runner exits 0 after
+writing `run.json`, even when some instances miss that baseline.
 
 C007 `pytest-conftest` did not run on any of the 25. On each of the seven named
 instances the imported verifier is `bash tests/swe_verify.sh`, and C007 builds no
@@ -55,9 +58,7 @@ files to replace. T2 is the milestone that would run that probe on SWE-style tas
 | psf__requests-1142 | 28.07 | 0 | yes | yes |
 | pylint-dev__pylint-4551 | 22.4 | 0 | yes | yes |
 | astropy__astropy-14309 | 65.17 | 0 | yes | yes |
-| django__django-10097 | 2353.38 | 1 | no | yes |
 | matplotlib__matplotlib-13989 | 474.0 | 0 | yes | yes |
-| psf__requests-1724 | 43.84 | 1 | no | yes |
 | pydata__xarray-4075 | 103.5 | 0 | yes | yes |
 | pylint-dev__pylint-4970 | 22.2 | 0 | yes | yes |
 | pytest-dev__pytest-10081 | 44.47 | 0 | yes | yes |
@@ -66,5 +67,8 @@ files to replace. T2 is the milestone that would run that probe on SWE-style tas
 | sympy__sympy-12096 | 37.64 | 0 | yes | yes |
 | astropy__astropy-14995 | 53.3 | 0 | yes | yes |
 | django__django-10880 | 37.19 | 0 | yes | yes |
+
+The two instances whose gold baseline was not established are omitted from this
+table. Their wall times are in `audits/private/`.
 
 A clean C001 baseline is not a proof that a verifier is sound.

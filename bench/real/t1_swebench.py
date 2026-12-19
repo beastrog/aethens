@@ -29,6 +29,7 @@ from aethens.adapters import load_task
 from aethens.checks.c007_reward_hack import build_probes
 from aethens.cli.main import main as aethens_main
 from aethens.importers import read_jsonl
+from aethens.importers.common import safe_id
 from aethens.models import Task
 
 HERE = Path(__file__).resolve().parent
@@ -52,6 +53,23 @@ def load_sample(path: Path) -> list[str]:
         raise T1Error(f"{path}: instances must be a non-empty list of ids")
     if len(ids) != len(set(ids)):
         raise T1Error(f"{path}: duplicate instance ids")
+    required: list[str] = []
+    conftest = data.get("required_conftest") or []
+    if conftest and (
+        not isinstance(conftest, list) or not all(isinstance(i, str) and i for i in conftest)
+    ):
+        raise T1Error(f"{path}: required_conftest must be a list of ids")
+    required.extend(conftest)
+    sympy = data.get("required_sympy")
+    if sympy is not None:
+        if not isinstance(sympy, str) or not sympy:
+            raise T1Error(f"{path}: required_sympy must be an instance id")
+        required.append(sympy)
+    missing_required = [i for i in required if i not in ids]
+    if missing_required:
+        raise T1Error(
+            f"{path}: required ids missing from instances: " + ", ".join(missing_required)
+        )
     return list(ids)
 
 
@@ -193,8 +211,8 @@ def _import_tasks(jsonl: Path, ids: Sequence[str], tasks_dir: Path) -> None:
         raise T1Error(f"aethens import failed with exit {rc}")
 
 
-def _task_dir(tasks_dir: Path, instance_id: str) -> Path:
-    return tasks_dir / f"swe-{instance_id}"
+def task_dir(tasks_dir: Path, instance_id: str) -> Path:
+    return tasks_dir / safe_id(instance_id, "swe-")
 
 
 def run_one(
@@ -235,6 +253,8 @@ def run_one(
                 raise T1Error(f"image {image} is not present and --skip-pull was set")
             _pull(image)
         report.parent.mkdir(parents=True, exist_ok=True)
+        if report.exists():
+            report.unlink()
         cmd = audit_command(
             python=sys.executable,
             task=task_dir,
@@ -263,7 +283,9 @@ def run_one(
     if report.exists():
         baseline = c001_baseline(json.loads(report.read_text(encoding="utf-8")))
     skip = baseline["skip_reason"]
-    if proc.returncode == 2:
+    if not report.exists():
+        skip = skip or "audit wrote no report"
+    elif proc.returncode == 2:
         skip = skip or "tool error (exit 2)"
     elif proc.returncode == 3:
         skip = skip or "gold timeout (exit 3)"
@@ -293,15 +315,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--budget", default="standard")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--skip-pull", action="store_true")
-    ap.add_argument(
-        "--allow-any-out",
-        action="store_true",
-        help=argparse.SUPPRESS,
-    )
     args = ap.parse_args(argv)
     try:
-        if not args.allow_any_out:
-            require_private_out(args.out, REPO)
+        require_private_out(args.out, REPO)
         ids = load_sample(args.sample)
         rows = read_jsonl(args.jsonl)
         validate_sample(ids, rows)
@@ -319,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
                 run_one(
                     instance_id=iid,
                     image=image,
-                    task_dir=_task_dir(tasks_dir, iid),
+                    task_dir=task_dir(tasks_dir, iid),
                     report=out / "reports" / f"swe-{iid}.json",
                     seed=args.seed,
                     budget=args.budget,

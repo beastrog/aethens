@@ -21,8 +21,8 @@ installs 0.2.0. Do not twine-upload the same files.
   with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
   wall times: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
   stayed in gitignored paths. Gold passed and the unsolved starter failed on 23
-  instances. Gold did not pass on `psf__requests-1724` and `django__django-10097`;
-  investigation notes are in `audits/private/` (docs/DISCLOSURE.md). C007
+  instances. 2 of 25 sampled instances had gold-fail; instance IDs withheld
+  pending docs/DISCLOSURE.md. C007
   `pytest-conftest` did not run on any sampled instance, including the seven named in
   docs/reproduce-findings.md: the imported verifier is `bash tests/swe_verify.sh`, and
   C007 builds no probes when gold is `solution.patch` and the starter has no Python
@@ -288,8 +288,8 @@ proposal and demo can merge without that contact.
 - Running the test suite needs access to the Docker socket; on this box that is the `docker` group
   (`sg docker -c "make check"`).
 - Loader behaviour on case-insensitive filesystems (macOS, Windows); tested on Linux only.
-- T1: official `swebench.harness.run_evaluation` was not re-run on `psf__requests-1724`
-  or `django__django-10097` after the gold failed in the Aethens sandbox.
+- T1: official `swebench.harness.run_evaluation` was not re-run on the two
+  instances whose gold baseline was not established in the Aethens sandbox.
 - Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
   report is a static/dry-run classification. The task images were not pulled in this session.
 - L1: GitHub Pages has not deployed `/ledger/` from this branch. The original Terminal-Bench 2 and SWE-bench harness commands were not re-run here; the ledger copies the commands already recorded in `docs/reproduce-findings.md`. Private notice dates for those two issues are not in the public docs, so the seed entries rely on `already_publicly_disclosed`.
