@@ -127,14 +127,18 @@
     "2026-12-17": {
       "count": 5,
       "uniques": 2
+    },
+    "2026-12-18": {
+      "count": 4,
+      "uniques": 1
     }
   },
   "all_time": {
-    "count": 362,
-    "uniques": 154
+    "count": 366,
+    "uniques": 155
   },
   "window_14d": {
-    "count": 74,
-    "uniques": 17
+    "count": 73,
+    "uniques": 13
   }
 }
