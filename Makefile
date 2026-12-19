@@ -16,5 +16,6 @@ test:
 	$(RUN) pytest
 
 bench:
+	docker build -t aethens-pytest:3.12 -f bench/images/pytest.Dockerfile bench/images
 	$(RUN) python bench/run_bench.py
 	$(RUN) python bench/external/run_external.py --sample

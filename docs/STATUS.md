@@ -1,10 +1,44 @@
 # Status
 
-Last updated: 2026-11-27 (Asia/Calcutta), after the pre-launch fixes and the hardening review.
+Last updated: 2026-11-30. Package version 0.2.0 is in the tree on branch `release/v0.2.0`.
+Not tagged and not published. Ani tags `v0.2.0`, creates the GitHub Release, and that
+release workflow publishes to PyPI. Do not twine-upload the same files.
+
+## This session
+- Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
+  `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
+- Merged: C007 `pytest-conftest` (#44, `7740a3d`). Bench 35 tasks, core precision 1.0, recall 1.0
+  (20/20), 0 false positives, C007 121/121. A `.pth` file in the work directory is not probed.
+  Second-agent review on `ce81cda` approved; isolation, schema, and severities unchanged.
+- Merged: `aethens probes` and `aethens convert-tb2` (#45, `a2066e6`). They do not grade
+  SWE-bench or Terminal-Bench. Audit isolation is unchanged. What to post: the CLI can write
+  an unreviewed partial gold and one mutant from a task's own gold, and convert a local
+  Terminal-Bench 2 checkout.
+- Merged: C001 do-nothing baseline coverage line (#46, `1b0e4a0`). Second-agent review of
+  `c7be173` approved. Findings, schema, severities, and isolation are unchanged. What to post:
+  a rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
+- Merged: design doc for LW-02 layouts and LW-01 RL adapters (#47, `7878678`). Not
+  implemented. Audit isolation is unchanged. What to post: the design for reading a local
+  Terminal-Bench or SWE-bench task, and for RL adapters, is written. Neither is built.
+- This change: version 0.2.0 in pyproject and `__version__`, install and Action examples
+  point at `v0.2.0`, CHANGELOG section `[0.2.0]`, and
+  `business/launch/v0.2/RELEASE_NOTES.md` for Ani to paste. Draft posts in `POST.md`
+  now name 0.2.0, the filtered and unfiltered C004 numbers, and PRs #41–#48.
+- The README bench caption already matches the generated block: 35 tasks, C007 121/121,
+  from `bench/results.json` (tool 0.1.0). It is not Actions run 45969249199.
+- Not in 0.2.0, still open: #3, #11, #12, #16, #22, #23.
+- Ani, to publish: tag the merge commit as `v0.2.0`, then `gh release create` with
+  `RELEASE_NOTES.md`. That publish event runs `.github/workflows/release.yml` and uploads
+  to PyPI. Also create a fine-grained PAT for beastrog/aethens with Administration
+  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once.
+
+Public findings are in the README and on the site Findings page, after the maintainer filed
+SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not
+in this checkout.
 
 ## Mode
 
-GitHub remote connected on 27 Nov 2026: origin = github.com/beastrog/aethens (private). Work goes
+GitHub remote connected on 27 Nov 2026: origin = github.com/beastrog/aethens (public; it was private until 27 Nov 2026). Work goes
 through PRs (`gh pr create`, `gh pr checks --watch`, squash-merge). Hosted CI (`ci` on Python 3.11
 and 3.12, `action-selftest`) has run and is green on main; the first `bench-results` artifact (main
 at 8af4d39) is identical to the committed bench/results.json. Before that (B1-D5) everything was
@@ -85,34 +119,90 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 ## Pre-launch fixes (27 Nov 2026)
 - D-064: Docker runner timeouts count only in-container time (root cause of the intermittent C002
   false positive on ctrl-tags-sorted under load; 38/300 -> 0/300 in the stress repro). On main.
+  Follow-up: the post-exit cap used total host elapsed, so create/teardown longer than `timeout_s`
+  plus an inflated FinishedAt-StartedAt still timed out a fast verifier (the
+  `test_deterministic_under_seed` flake on run 45989844568). The cap is now the observed running
+  window. `timeout_s` and isolation flags are unchanged.
 - D-065 (PR #1): C004 equivalent-mutant filter. External precision 0.4615 -> 0.8158, recall
   0.8667 -> 0.80 (same run, filter off vs on).
 - PR #2: hardened example verifiers; README quickstart and action-selftest exit 0 again.
 - PR #5: CLI exit 2 on internal errors, unwritable --output, SIGTERM (with container cleanup).
+  Post-merge review follow-up: Ctrl-C also exits 2, and the interruption message states what
+  cleanup confirmed instead of always claiming containers were removed.
 - Hardening review written to docs/review-2026-11-27.md (run by the build agent, so not truly
   independent; an outside read is still advised).
 
+## Parallelism, cache, resume (owner-requested 2026-11-27; not a ROADMAP milestone)
+- D-066 to D-068. `aethens audit --jobs` (default min(CPU count, 4); library default remains 1 so
+  the bench pool is unchanged). Content-addressed per-task cache (`--cache-dir`, `--no-cache`).
+  The key includes task bytes, check config, package sources, host Python, PyYAML, and the image
+  fingerprint. A task that had already finished is reused; a task still running at Ctrl-C or
+  SIGTERM is not stored. Report schema stays aethens-report/v2. Docker flags, severities and
+  thresholds were not changed. Design: docs/cache.md.
+- Timings on this machine (4 CPUs, Docker Engine 28.5.2), 34 bench tasks, budget smoke, all
+  checks. `jobs=1` is the old sequential loop.
+  - `--unsafe-local --jobs 1 --no-cache`: wall 80.0 s; `--jobs 4`: wall 21.1 s; cache hit: 0.17 s
+  - Docker `--jobs 1 --no-cache`: wall 319.2 s; `--jobs 4`: wall 89.6 s; cache hit: 0.17 s
+  Finding ids, severities and exit codes matched. C002 coverage differed only in `run_seconds`.
+
 ## Next (owner actions)
-- Approve or revert the semantics changes D-064 (what timeout_s measures, 60 s grace) and D-065
-  (C004 hides likely-equivalent survivors; budgets and MIN_VALID=20 are agent-chosen).
+- D-064 (what timeout_s measures, 60 s grace) and D-065 (C004 equivalent-mutant filter) were
+  approved by the owner on 27 Nov 2026; no semantics approvals are pending.
 - Decide the open review items, above all O1 (no size limit on /work writes) and O2 (containers
   outlive a SIGKILLed Aethens); see docs/review-2026-11-27.md.
+- Decide whether the CLI default of `--jobs` (min(CPU count, 4), previously 1) should stay.
+  Under load, C002's host-wall-time budget can stop sooner. That default was not changed in the
+  review follow-up; it is flagged for the owner.
 - Confirm exit code 3 semantics (D-032) and the agent-chosen limits (D-008, D-013).
-- Terms check, README cold read, PyPI trusted publisher, release, flip public.
+- Terms check, README cold read. Enable private vulnerability reporting now if it is not on
+  (SECURITY.md relies on it). v0.1.0 is published: PyPI (`pipx`, `uv tool`, and `pip` install
+  `aethens`) and GitHub tag `v0.1.0` (Marketplace action `aethens-audit`).
 
 ## Open risks
+- The result cache does not record hits inside the report (schema v2). A short `duration_s` on a
+  resumed run is the wall time of this command, not of the original verifier runs. The CLI stderr
+  line is the only place that says how many tasks were skipped.
+- `__version__` is still `0.1.0.dev0`. The cache also hashes installed `.py` files so a source
+  edit misses. A wheel built without those sources, or a check whose behaviour depends on
+  something outside the package tree, would not invalidate. `--no-cache` is the escape hatch.
+- `--jobs` above 4 is unlimited on purpose. It can bring back the load-induced timeout problem
+  D-064 fixed the measurement of; the grace and the isolation flags were not retuned.
+- Ctrl-C and SIGTERM cancel tasks that have not started. Tasks already in the pool finish their
+  remaining checks (so containers are still removed) and are not cached. That wait is the rest of
+  the task, not only the verifier run in progress. SIGKILL can still leak a container.
 - Exit code 3 semantics are an agent decision (D-032); the owner should confirm.
 - The external HumanEval bench is local only (not run in CI).
 - /work writes are not size-limited (review O1); a SIGKILLed Aethens leaves running containers (O2).
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
+## Importer opt-in run (2026-12-18)
+
+Not part of `make check`. No network inside the unit tests. `bench/real/fetch_real.py` downloaded the pinned exports into gitignored `bench/real/data/`: MBPP+ 378 records, SWE-bench Verified 500, BigCodeBench v0.1.4 1140. `aethens import` wrote 378, 500, and 1140 task directories outside the repository, and the loader accepted one task from each set. No instance files were committed. HumanEval+ is an importer format and has no pinned export in `bench/real/fetch_real.py`, so this run did not import it.
+
+`swe-django__django-11099` on image `swebench/sweb.eval.x86_64.django_1776_django-11099:latest`, default sandbox limits (1 GiB, 1 CPU, 256 pids), `timeout_s` 1800, DockerRunner:
+
+- starter: exit 1, `resolved=false`, 2 FAIL_TO_PASS failed (`test_ascii_validator` and `test_unicode_validator` in `auth_tests.test_validators.UsernameValidatorsTests`), 1 FAIL_TO_PASS passed, 19 PASS_TO_PASS passed, 22 tests parsed, 3.1 s
+- gold: exit 0, `resolved=true`, 3 FAIL_TO_PASS passed, 19 PASS_TO_PASS passed, 22 tests parsed, 2.8 s
+
+The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
+
 ## Not verified
+- Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
+  differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
+  Both are in the cache key either way. A `docker load` image with an empty `RepoDigests` is
+  keyed by `Id` only.
+- Cache hit/miss behaviour when two `aethens` processes write the same key at once (last replace
+  wins; the runs are deterministic for a seed, so the bytes should match).
+- Whether `os.replace` plus file `fsync` without a directory `fsync` survives a power loss.
 - release.yml and Trusted Publishing end to end (ci and action-selftest are verified on GitHub).
+- release.yml beyond the v0.1.0 publish the owner already made (PyPI installs of that release work;
+  ci and action-selftest are verified on GitHub).
 - Security contact: SECURITY.md points to GitHub private vulnerability reporting, which the owner must enable.
 - Rootless Docker, Docker Desktop (macOS/Windows), Podman. Local mode's RLIMIT_AS is not enforced on macOS.
 - The build box's dockerd runs with `--iptables=false`; on hosts with iptables the bridge network exists
-  but runs still use `--network none`.
+  but runs still use `--network none`. This session's daemon was started the same way (Docker 28.5.2
+  static binaries) because the image had no dockerd.
 - Running the test suite needs access to the Docker socket; on this box that is the `docker` group
   (`sg docker -c "make check"`).
 - Loader behaviour on case-insensitive filesystems (macOS, Windows); tested on Linux only.
