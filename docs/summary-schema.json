@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/beastrog/aethens/docs/summary-schema.json",
   "title": "Aethens batch summary (aethens-summary/v1)",
-  "description": "Output of `aethens audit` over many tasks, or with `--summary-out`. The per-task report stays aethens-report/v2. A clean KEEP is not a proof that a verifier is sound.",
+  "description": "Output of `aethens audit --summary-out DIR`. The per-task report stays aethens-report/v2. A clean KEEP is not a proof that a verifier is sound.",
   "type": "object",
   "additionalProperties": false,
   "required": [

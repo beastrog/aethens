@@ -210,7 +210,7 @@ def test_audit_help_lists_summary_out() -> None:
     assert "--summary-out" in r.stdout
 
 
-def test_single_task_does_not_write_summary_unless_asked(tmp_path: Path) -> None:
+def test_summary_is_not_written_unless_summary_out_is_set(tmp_path: Path) -> None:
     r = _aethens(
         "audit",
         str(REPO / "examples" / "add-two"),
@@ -224,6 +224,7 @@ def test_single_task_does_not_write_summary_unless_asked(tmp_path: Path) -> None
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout)["schema"] == "aethens-report/v2"
     assert not (tmp_path / "summary.json").exists()
+    assert not (tmp_path / "summary.md").exists()
     assert not (REPO / "summary.json").exists()
 
 
@@ -250,7 +251,7 @@ def test_summary_out_writes_json_and_markdown(tmp_path: Path) -> None:
     assert data["tasks_audited"][0]["verdict"] == "KEEP"
 
 
-def test_multiple_tasks_write_summary_in_cwd(tmp_path: Path) -> None:
+def test_multiple_tasks_do_not_write_summary_into_cwd(tmp_path: Path) -> None:
     r = _aethens(
         "audit",
         str(REPO / "examples"),
@@ -262,12 +263,57 @@ def test_multiple_tasks_write_summary_in_cwd(tmp_path: Path) -> None:
         cwd=tmp_path,
     )
     assert r.returncode == 0, r.stderr
-    data = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
-    jsonschema.validate(data, SCHEMA)
-    assert [row["task_id"] for row in data["tasks_audited"]] == ["add-two", "word-format"]
-    assert (tmp_path / "summary.md").is_file()
+    assert not (tmp_path / "summary.json").exists()
+    assert not (tmp_path / "summary.md").exists()
     report = json.loads(r.stdout)
     assert report["schema"] == "aethens-report/v2"
+    assert report["task_ids"] == ["add-two", "word-format"]
+
+
+def test_multiple_tasks_write_summary_when_summary_out_is_set(tmp_path: Path) -> None:
+    out = tmp_path / "batch"
+    r = _aethens(
+        "audit",
+        str(REPO / "examples"),
+        "--unsafe-local",
+        "--check",
+        "C001",
+        "--budget",
+        "smoke",
+        "--summary-out",
+        str(out),
+        cwd=tmp_path,
+    )
+    assert r.returncode == 0, r.stderr
+    data = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    jsonschema.validate(data, SCHEMA)
+    assert [row["task_id"] for row in data["tasks_audited"]] == ["add-two", "word-format"]
+    assert (out / "summary.md").is_file()
+    assert not (tmp_path / "summary.json").exists()
+    report = json.loads(r.stdout)
+    assert report["schema"] == "aethens-report/v2"
+
+
+def test_readonly_cwd_without_summary_out_is_not_a_tool_error(tmp_path: Path) -> None:
+    cwd = tmp_path / "ro"
+    cwd.mkdir()
+    cwd.chmod(0o555)
+    try:
+        r = _aethens(
+            "audit",
+            str(REPO / "examples"),
+            "--unsafe-local",
+            "--check",
+            "C001",
+            "--budget",
+            "smoke",
+            cwd=cwd,
+        )
+    finally:
+        cwd.chmod(0o755)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout)["schema"] == "aethens-report/v2"
+    assert not (cwd / "summary.json").exists()
 
 
 def test_summary_is_deterministic_under_seed_and_jobs(tmp_path: Path) -> None:

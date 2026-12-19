@@ -9,8 +9,8 @@ installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
 - T3 batch summary on branch `feat/t3-batch-summary` (not merged). OD7 and OD12 recorded
-  2026-12-19. `aethens audit` writes `summary.json` and `summary.md` (`aethens-summary/v1`)
-  for a directory of tasks or with `--summary-out`. KEEP/FIX/DROP follows OD7. Report schema
+  2026-12-19. `aethens audit --summary-out DIR` writes `summary.json` and `summary.md`
+  (`aethens-summary/v1`). KEEP/FIX/DROP follows OD7. Report schema
   stays `aethens-report/v2`. Golden: `bench/summary-golden.json` (bench, seed 0, budget smoke).
 - L1 ledger page: `website/src/pages/ledger.astro` is generated from `website/data/ledger/*.json`. Those files are produced by `website/scripts/ledger.py` from `website/data/ledger-src/` after cited strings are checked against README, `docs/reproduce-findings.md`, and `docs/DISCLOSURE.md`. Seed entries are Terminal-Bench 2 issue 107 and SWE-bench issue 733. Tasks-audited counts and intervals are recorded as not stated, because the public write-up does not give them. `npm run build` and pytest fail if an entry is not public or the 14-day disclosure wait has not passed, unless the finding is already publicly disclosed. Linked from the site header, README, and findings page. `make check` and `npm run build` passed locally on this branch. Merged to main in #64.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
@@ -188,7 +188,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 ## T3 batch summary (2026-12-19)
 
 Branch `feat/t3-batch-summary`, not merged. OD7 approved `aethens-summary/v1` and the KEEP/FIX/DROP
-rule. A multi-task `aethens audit`, or `--summary-out DIR`, writes `summary.json` and `summary.md`.
+rule. `aethens audit --summary-out DIR` writes `summary.json` and `summary.md`. Omitting the flag
+writes no summary files, including for a directory of tasks.
 The summary lists audited tasks with verdicts, skipped tasks with reasons (empty when every loaded
 task ran; a load error still aborts), findings per check and severity, the share of tasks with at
 least one error and a 95% Clopper-Pearson interval, tool version, seed, budget, and the limit that

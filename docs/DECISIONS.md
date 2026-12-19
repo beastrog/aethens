@@ -472,9 +472,10 @@ branches (D-065 onwards).
   report schema are unchanged. Numbered D-093 because D-090 already names the pytest-conftest
   decision.
 - D-094 (T3) Batch summary schema `aethens-summary/v1` (`docs/summary-schema.json`). The per-task
-  report stays `aethens-report/v2`. `aethens audit` writes `summary.json` and `summary.md` when it
-  loads more than one task, or when `--summary-out DIR` is set. DIR is created if needed. A single
-  task writes a summary only when `--summary-out` is given. The summary lists tasks audited (with
+  report stays `aethens-report/v2`. `aethens audit --summary-out DIR` writes `summary.json` and
+  `summary.md`. DIR is created if needed. Summary files are written only when `--summary-out` is
+  given, including for a directory of tasks, so a GitHub Action or a read-only working directory
+  is not asked to write them. The summary lists tasks audited (with
   KEEP/FIX/DROP) and tasks skipped (with reasons). Load failures still abort the run (fail loudly);
   the skipped list is empty unless a caller supplies skips. Findings are counted per check and
   severity. The share of audited tasks with at least one error finding carries a 95%

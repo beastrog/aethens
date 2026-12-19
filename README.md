@@ -99,7 +99,7 @@ GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audi
     seed: "0"
 ```
 
-Tasks use the `aethens-task/v1` directory format: [docs/task-format.md](docs/task-format.md). Reports follow `aethens-report/v2`: [docs/report-schema.json](docs/report-schema.json). A directory of tasks, or `--summary-out DIR`, also writes `summary.json` and `summary.md` (`aethens-summary/v1`: [docs/summary-schema.json](docs/summary-schema.json)). KEEP means these checks found no error or warning at this budget and seed. A clean result is not a proof that a verifier is sound.
+Tasks use the `aethens-task/v1` directory format: [docs/task-format.md](docs/task-format.md). Reports follow `aethens-report/v2`: [docs/report-schema.json](docs/report-schema.json). `--summary-out DIR` also writes `summary.json` and `summary.md` (`aethens-summary/v1`: [docs/summary-schema.json](docs/summary-schema.json)). KEEP means these checks found no error or warning at this budget and seed. A clean result is not a proof that a verifier is sound.
 
 ## How it fits together
 

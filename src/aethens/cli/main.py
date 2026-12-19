@@ -178,8 +178,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help=(
             "directory for summary.json and summary.md (aethens-summary/v1). "
-            "Created if needed. A directory of tasks writes these files in the "
-            "working directory when this flag is omitted"
+            "Created if needed. Omitted: no summary files are written"
         ),
     )
     imp = sub.add_parser(
@@ -526,26 +525,19 @@ def _main(argv: list[str] | None) -> int:
             return EXIT_TOOL_ERROR
     else:
         print(text)
-    summary_dir = _summary_dir(args.summary_out, n_tasks=len(tasks))
-    if summary_dir is not None:
+    if args.summary_out is not None:
         try:
-            _write_summary(summary_dir, report)
+            _write_summary(args.summary_out, report)
         except OSError as exc:
-            print(f"aethens: error: cannot write summary in {summary_dir}: {exc}", file=sys.stderr)
+            print(
+                f"aethens: error: cannot write summary in {args.summary_out}: {exc}",
+                file=sys.stderr,
+            )
             return EXIT_TOOL_ERROR
         except AethensError as exc:
             _print_tool_error(exc)
             return EXIT_TOOL_ERROR
     return exit_code_for(report, Severity(args.fail_on))
-
-
-def _summary_dir(summary_out: Path | None, *, n_tasks: int) -> Path | None:
-    """Where to write summary.json and summary.md. None means this run writes no summary."""
-    if summary_out is not None:
-        return summary_out
-    if n_tasks > 1:
-        return Path.cwd()
-    return None
 
 
 def _write_summary(directory: Path, report: Report) -> None:
