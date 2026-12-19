@@ -22,10 +22,11 @@ The home page (`src/pages/index.astro`) leads with the public-benchmark notes, t
 
 1. How it works — the problem (OpenAI SWE-bench Verified retirement, SWE-Bench+, EvalPlus), checks C001–C007, and a real C005 report
 2. Findings — Terminal-Bench 2 (full reward, 3/3, [issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107)) and SWE-bench Verified ([issue 733](https://github.com/SWE-bench/SWE-bench/issues/733))
-3. Accuracy — internal bench, C007, external HumanEval / HumanEval+ (C004 precision 0.8158 with the equivalent-mutant filter, 0.4615 without; both from `bench/external/results.json`), then the comparison with rlgate, BenchJack, and Assay (18 Nov 2026)
-4. Docs — getting started, CLI, checks, GitHub Action, report format, FAQ
-5. Roadmap — what 0.2.0 is not, expert audits, hosted CI marked "Not available", open-source status
-6. Footer — GitHub, Discussions, and the founder LinkedIn
+3. Ledger — generated from `website/data/ledger/*.json`; the build fails if an entry is not public or its disclosure waiting period has not passed
+4. Accuracy — internal bench, C007, external HumanEval / HumanEval+ (C004 precision 0.8158 with the equivalent-mutant filter, 0.4615 without; both from `bench/external/results.json`), then the comparison with rlgate, BenchJack, and Assay (18 Nov 2026)
+5. Docs — getting started, CLI, checks, GitHub Action, report format, FAQ
+6. Roadmap — what 0.2.0 is not, expert audits, hosted CI marked "Not available", open-source status
+7. Footer — GitHub, Discussions, and the founder LinkedIn
 
 ## Numbers, and how to refresh them
 
@@ -39,6 +40,12 @@ Labels and provenance notes live in `website/data/bench/meta.json`.
 `npm run numbers` (also run automatically by `npm run build` and `npm run dev`) writes
 `website/src/data/numbers.json` from those files. Do not edit `src/data/numbers.json` by hand.
 When a new bench run lands, update the date and note in `meta.json` and rebuild.
+
+The ledger page reads `website/data/ledger/*.json`. Those files are produced by
+`python3 website/scripts/ledger.py generate` from `website/data/ledger-src/`. Do not edit the
+generated JSON by hand. `npm run ledger` (also run by `npm run build`) regenerates into a
+temporary directory, checks the committed files match, and fails if an entry is not public or
+its disclosure waiting period has not passed.
 
 ## Run locally
 

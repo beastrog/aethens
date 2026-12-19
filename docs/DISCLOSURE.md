@@ -16,10 +16,13 @@ handles those findings as follows.
    status. It credits maintainers who responded and does not shame those who did not.
 
 The write-up for the notices the maintainer has already sent is the Findings section of the README
-and <https://beastrog.github.io/aethens/findings/>. It covers a Terminal-Bench 2 full-reward result
+and <https://beastrog.github.io/aethens/findings/>. The generated public record is
+<https://beastrog.github.io/aethens/ledger/>. It covers a Terminal-Bench 2 full-reward result
 and [SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733). The harness
 commands for those two notices are in [reproduce-findings.md](reproduce-findings.md). Later findings
-still follow steps 1–4 before they are named.
+still follow steps 1–4 before they are named. The ledger build fails if an entry is not marked
+public, or if the waiting period above has not passed unless the finding is already publicly
+disclosed.
 
 Bench numbers elsewhere on the site and in the README are the project's own measurements. A
 third-party finding is named only in that write-up, after the notice above.
