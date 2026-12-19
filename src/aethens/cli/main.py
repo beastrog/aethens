@@ -37,6 +37,7 @@ from aethens.checks import (
 )
 from aethens.errors import (
     AethensError,
+    AuditConfigError,
     DockerUnavailableError,
     FieldMapError,
     MissingFileError,
@@ -86,6 +87,11 @@ GOLD_TIMING_CHECKS = ("C001", "C002")
 UNSAFE_WARNING = (
     "WARNING: --unsafe-local runs task and candidate code on this machine without container "
     "isolation. It can read your files and use your network. Only use it on code you trust."
+)
+HARBOR_WARNING = (
+    "WARNING: --profile harbor runs task code as root in a container with a writable root "
+    "filesystem. Network is still disabled (--network none). Dependencies must already be "
+    "baked into the image. Use this profile only on a disposable machine."
 )
 
 # Shown by `aethens` and `aethens audit --help`. Kept in one place so the two texts cannot drift.
@@ -212,6 +218,17 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "run task code on this machine with no container isolation. "
             "It can read your files and use your network. Only for code you trust"
+        ),
+    )
+    audit.add_argument(
+        "--profile",
+        choices=["default", "harbor"],
+        default="default",
+        help=(
+            "runner profile (default: %(default)s). harbor is opt-in: root inside the "
+            "container, writable container layer, dependencies baked into the image, "
+            "still --network none. Select it only with this flag, never from a task file. "
+            "Use harbor only on a disposable machine"
         ),
     )
     init = sub.add_parser(
@@ -465,20 +482,25 @@ def _main(argv: list[str] | None) -> int:
         runner: Runner
         tasks = load_tasks(args.path)
         docker_bin = "docker"
+        if args.unsafe_local and args.profile != "default":
+            raise AuditConfigError("--profile harbor cannot be combined with --unsafe-local")
         if args.unsafe_local:
             print(UNSAFE_WARNING, file=sys.stderr)
             runner = LocalRunner(allow_unsafe_local=True)
         else:
-            docker = DockerRunner()
+            docker = DockerRunner(profile=args.profile)
             docker.ensure_available()
             docker_bin = docker.docker_bin
             runner = docker
+            if args.profile == "harbor":
+                print(HARBOR_WARNING, file=sys.stderr)
         ids = sorted(set(args.checks or ALL_CHECKS))
         ctx = CheckContext(
             runner=runner,
             seed=args.seed,
             budget=Budget(args.budget),
             unsafe_local=args.unsafe_local,
+            profile=args.profile if not args.unsafe_local else "default",
         )
         jobs = default_jobs() if args.jobs is None else args.jobs
         cache: ResultCache | None = None

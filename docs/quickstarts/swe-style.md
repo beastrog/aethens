@@ -104,11 +104,13 @@ instance files out of git.
 
 ## Harbor
 
-There is no Harbor quickstart on this page. T5 has not shipped. OD6 is still
-open.
+This page has no Harbor quickstart. T5 shipped the opt-in runner profile
+`aethens audit --profile harbor` (OD6, 2026-12-19). Use that profile only on
+a disposable machine. Coverage and the convert-then-audit commands are in
+[tb2-harbor-coverage.md](../tb2-harbor-coverage.md). Isolation for the profile
+is in [SECURITY_MODEL.md](../SECURITY_MODEL.md).
 
 Harbor static scan exists: `aethens.importers.harbor.scan_harbor_task` reads
 `task.toml`, `tests/test.sh`, and `solution/solve.sh`. There is no
 `aethens import harbor` command. On Terminal-Bench 2 @ 2fd12b88, 0 of 89 tasks
-can run in the current sandbox ([importers.md](../importers.md)). The full
-Harbor runner profile is pending OD6.
+can run in the default sandbox ([importers.md](../importers.md)).

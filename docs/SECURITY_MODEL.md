@@ -20,7 +20,10 @@ is [SECURITY.md](../SECURITY.md).
 | `aethens convert-tb2` preparation | Other containers and a `docker build`. Not the audit sandbox. | `convert` in `src/aethens/tb2convert.py` |
 
 The CLI chooses the runner in `src/aethens/cli/main.py`: `LocalRunner` only when
-`--unsafe-local` is set, otherwise `DockerRunner`.
+`--unsafe-local` is set, otherwise `DockerRunner`. `--profile harbor` constructs
+`DockerRunner(profile="harbor")`. A task file cannot select that profile:
+`load_task` in `src/aethens/adapters/task_loader.py` rejects `profile`,
+`runner`, `runner_profile`, and `harbor` keys.
 
 ## Audit sandbox
 
@@ -61,7 +64,8 @@ checks these strings. Details that match the function:
   `Limits.pids` (256), and `Limits.tmpfs_mb` (256).
 - `DockerRunner._user` uses the host uid and gid. If either is 0, it uses
   `65534:65534` (`NOBODY` in `src/aethens/runner/docker.py`). The test
-  `test_docker_user_never_root` covers the root case.
+  `test_docker_user_never_root` covers the root case. The default profile
+  never passes `--user 0:0`.
 - The host environment is not copied in. The fixed variables above are set,
   then `spec.env`. `validate_env` rejects a name that is not
   `[A-Za-z_][A-Za-z0-9_]*` or a value that contains a NUL.
@@ -75,6 +79,31 @@ checks these strings. Details that match the function:
   an image only if it matches `^[a-z0-9][A-Za-z0-9._/:@-]{0,254}$`.
 - `--pull never` means this command does not download an image. A missing
   image raises `ContainerStartError` from `DockerRunner._execute`.
+
+## Harbor profile (`--profile harbor`)
+
+Off by default. Selected only with `aethens audit --profile harbor`. Use it
+only on a disposable machine. `DockerRunner.build_argv` in
+`src/aethens/runner/docker.py` builds the harbor argument list. Compared with
+the default sandbox:
+
+- `--network none` is still set (`DockerRunner.build_argv`).
+- `--pull never`, `--memory`, `--memory-swap`, `--cpus`, `--pids-limit`,
+  `--tmpfs /tmp:rw,nosuid,nodev,size=…`, `--cap-drop ALL`, and
+  `--security-opt no-new-privileges` stay (`DockerRunner.build_argv`,
+  `Limits` in `src/aethens/runner/base.py`).
+- `--read-only` is omitted, so the container layer is writable
+  (`DockerRunner.build_argv` when `self.profile == "harbor"`).
+- `--user` is `0:0` (`HARBOR_USER`, `DockerRunner._user`).
+- The image must already contain the verifier's dependencies. The runner
+  does not install packages and does not enable the network to install them.
+- `tests/test_harbor_profile.py` (`test_harbor_profile_argv_root_writable_still_no_network`)
+  and `tests/test_harbor_docker.py` check these flags.
+
+Root plus a writable layer is weaker isolation than the default sandbox.
+A malicious verifier can write anywhere in the container filesystem.
+`--network none` still blocks outbound connections. Review items O1, O2,
+and O3 still apply.
 
 `timeout_s` is the verifier's time inside the container, not container create
 and teardown time. `DockerRunner._wait` allows `timeout_s + STARTUP_GRACE_S`

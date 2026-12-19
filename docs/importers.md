@@ -64,10 +64,11 @@ images and parsers are their own). `log_parser_aliases` can rewrite a dataset na
 dependencies from the network at test time (82 use `uvx`, most `apt-get install curl` and the uv
 installer); 34 reference solutions also need the network; all 89 read or write absolute paths
 such as `/app`, `/tests`, `/logs/verifier`. None can run under `--network none`, non-root, with a
-read-only root filesystem. Running them needs a separate runner profile (dependencies baked into
-the image at build time, a writable container layer, root inside the container, still no
-network). That changes the Docker isolation settings, so it waits for the owner's decision
-(docs/DECISIONS.md D-084).
+read-only root filesystem. The owner approved D-084 option (a) on 2026-12-19 (OD6):
+`aethens audit --profile harbor` is opt-in, off by default, and cannot be selected by a task
+file. It bakes dependencies at image build, uses a writable container layer, runs as root
+inside the container, and still passes `--network none`. Use it only on a disposable machine.
+Static coverage is in [tb2-harbor-coverage.md](tb2-harbor-coverage.md).
 
 ## Prime Intellect `verifiers` environments
 
