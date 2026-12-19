@@ -49,3 +49,21 @@ test ids, short code excerpts needed as evidence, and Aethens' own output.
 | BigCodeBench v0.1.4 (huggingface.co/datasets/bigcode/bigcodebench @ b74c0d0b) | Apache-2.0 (dataset card; github.com/bigcode-project/bigcodebench LICENSE) | dataset card and repo LICENSE | complete prompt + canonical solution = gold, test code = verifier (verbatim); official evaluation image pulled by digest |
 | Terminal-Bench 2 (github.com/harbor-framework/terminal-bench-2 @ 2fd12b88) | Apache-2.0 | repo LICENSE | static compatibility scan only (no task converted or run) |
 | Prime Intellect environments (github.com/PrimeIntellect-ai/prime-environments) | Apache-2.0 (verifiers library: MIT) | repo LICENSE | read only, for the feasibility note in docs/importers.md; nothing imported |
+
+## Generic SWE-style field maps (T4), licences checked on 2026-12-18
+
+Nothing below is committed. Map files under `bench/real/maps/` name source fields only. Instance
+files stay out of git. Download, if needed, goes into the gitignored `bench/real/data/`. The
+importer never uses the network.
+
+| dataset | licence | where checked | how it is used | committed? |
+|---|---|---|---|---|
+| SWE-bench-Live (huggingface.co/datasets/SWE-bench-Live/SWE-bench-Live @ babb27e45e072219195db7a744bbf0d3c1a36e56) | MIT (dataset card `license: mit`). Evaluation code at github.com/microsoft/SWE-bench-Live is MIT, "Copyright (c) Microsoft Corporation." The GitHub mirror SWE-bench-Live/SWE-bench-Live carries the SWE-bench MIT notice. Instance code and patches come from upstream repositories under their own licences. | dataset card YAML; Hugging Face API `license:mit`; microsoft/SWE-bench-Live LICENSE | `aethens import swe-jsonl` with `bench/real/maps/swebench-live.yaml` (`docker_image`, `test_cmds`, `log_parser`) | no |
+| SWE-rebench (huggingface.co/datasets/nebius/SWE-rebench @ 89cdfbab4ab1bd8f5a658bb212d1b63624f4f881) | CC-BY-4.0 (dataset card). The card says to respect each source repository's licence; every instance carries `license_name`. The evaluation fork github.com/SWE-rebench/SWE-bench-fork is MIT (SWE-bench copyright). | dataset card; Hugging Face API `license:cc-by-4.0`; SWE-bench-fork LICENSE | `aethens import swe-jsonl` with `bench/real/maps/swe-rebench.yaml` (`docker_image`, nested `install_config.test_cmd` and `install_config.log_parser`) | no |
+| SWE-bench Verified (already listed above) | dataset card still states no licence (re-checked 2026-12-18: Hugging Face API has no `license` tag) | dataset card and API | identity-style map `bench/real/maps/swebench-verified.yaml` can load a local export; instance files stay uncommitted | no |
+
+SWE-Gym (huggingface.co/datasets/SWE-Gym/SWE-Gym, card `license: mit`) and SWE-smith
+(huggingface.co/datasets/SWE-bench/SWE-smith, card `license: mit`) were checked and not used for
+the T4 load: SWE-Gym has no `image`, test command or `log_parser`; SWE-smith has no `test_patch`,
+test command or `log_parser`, and its `patch` is the bug-introducing diff. R2E-Gym is Apache-2.0
+but is not SWE-bench-shaped (no gold patch, FAIL_TO_PASS or test command).

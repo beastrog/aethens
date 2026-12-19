@@ -35,11 +35,18 @@ from aethens.checks import (
     Check,
     CheckContext,
 )
-from aethens.errors import AethensError, DockerUnavailableError, MissingFileError, SchemaError
+from aethens.errors import (
+    AethensError,
+    DockerUnavailableError,
+    FieldMapError,
+    MissingFileError,
+    SchemaError,
+)
 from aethens.importers import read_jsonl, write_task
 from aethens.importers.bigcodebench import bigcodebench_drafts
 from aethens.importers.common import TaskDraft
 from aethens.importers.evalplus import humanevalplus_drafts, mbppplus_drafts
+from aethens.importers.swe_jsonl import load_field_map, mapped_instance_id, swe_jsonl_drafts
 from aethens.importers.swebench import swebench_drafts
 from aethens.models import Budget, Report, Severity
 from aethens.probes import one_mutant, partial_gold, read_gold, write_probes
@@ -70,6 +77,7 @@ IMPORT_ID_FIELDS = {
     "humanevalplus": "task_id",
     "bigcodebench": "task_id",
     "swebench": "instance_id",
+    "swe-jsonl": "instance_id",
 }
 
 EXIT_OK, EXIT_FINDINGS, EXIT_TOOL_ERROR, EXIT_TIMEOUT = 0, 1, 2, 3
@@ -166,11 +174,21 @@ def build_parser() -> argparse.ArgumentParser:
     imp = sub.add_parser(
         "import", help="convert a public benchmark export (JSONL) into aethens-task/v1 directories"
     )
-    imp.add_argument("format", choices=sorted(IMPORT_FORMATS), help="the benchmark format")
+    imp.add_argument(
+        "format",
+        choices=sorted([*IMPORT_FORMATS, "swe-jsonl"]),
+        help="the benchmark format",
+    )
     imp.add_argument("source", help="a JSONL file, one benchmark record per line")
     imp.add_argument("out", help="directory to write the task directories into")
     imp.add_argument("--only", default="", help="comma-separated upstream ids to import")
     imp.add_argument("--overwrite", action="store_true", help="replace existing task directories")
+    imp.add_argument(
+        "--map",
+        dest="field_map",
+        default="",
+        help="YAML field map for swe-jsonl (required for that format)",
+    )
     audit.add_argument(
         "--jobs",
         type=int,
@@ -278,13 +296,22 @@ def run_import(args: argparse.Namespace) -> int:
     only = {s for s in args.only.split(",") if s}
     try:
         rows = read_jsonl(Path(args.source))
-        if only:
-            rows = [r for r in rows if str(r.get(IMPORT_ID_FIELDS[args.format])) in only]
+        if args.format == "swe-jsonl":
+            if not args.field_map:
+                raise FieldMapError("swe-jsonl requires --map MAP.yaml")
+            field_map = load_field_map(Path(args.field_map))
+            if only:
+                rows = [r for r in rows if mapped_instance_id(r, field_map) in only]
+            drafts = swe_jsonl_drafts(rows, field_map)
+        else:
+            if args.field_map:
+                raise FieldMapError("--map is only valid with format swe-jsonl")
+            if only:
+                rows = [r for r in rows if str(r.get(IMPORT_ID_FIELDS[args.format])) in only]
+            drafts = IMPORT_FORMATS[args.format](rows)
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
-        written = [
-            write_task(d, out, overwrite=args.overwrite) for d in IMPORT_FORMATS[args.format](rows)
-        ]
+        written = [write_task(d, out, overwrite=args.overwrite) for d in drafts]
     except AethensError as exc:
         print(f"aethens: error: {type(exc).__name__}: {exc}", file=sys.stderr)
         return EXIT_TOOL_ERROR

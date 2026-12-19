@@ -464,6 +464,13 @@ branches (D-065 onwards).
   every finding's repro command is exactly what a user runs. Results go to `audits/public/<bench>/`
   (committed: our own reports about public data) and manual verification verdicts to
   `audits/public/<bench>/verification.json`.
+- D-093 Generic SWE-style importer `aethens import swe-jsonl --map MAP.yaml`. No new runtime
+  dependency (PyYAML is already used for task.yaml). The map remaps field names, including dotted
+  nested paths. A command-only `test_command` is wrapped with the SWE-bench test-output markers
+  so the existing harness can read the log; that wrap is a load path, not a claim that another
+  dataset's official harness was reproduced. Isolation, check semantics, severities and the
+  report schema are unchanged. Numbered D-093 because D-090 already names the pytest-conftest
+  decision.
 
 ## Owner decisions (roadmap v6)
 
