@@ -1,0 +1,23 @@
+---
+interface Props {
+  size?: number;
+}
+const { size = 18 } = Astro.props;
+---
+
+<!--
+  Single navbar/favicon mark. When Ani picks the final geometric logo, replace
+  the SVG below and website/public/favicon.svg in the same change.
+-->
+<svg
+  class="brand-mark"
+  width={size}
+  height={size}
+  viewBox="0 0 18 18"
+  fill="none"
+  aria-hidden="true"
+>
+  <rect x="1.5" y="1.5" width="15" height="15" rx="2.5" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"></rect>
+  <path d="M5.5 13L9 4.5L12.5 13" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"></path>
+  <path d="M6.8 10.2H11.2" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="square"></path>
+</svg>

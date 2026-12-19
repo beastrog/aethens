@@ -13,6 +13,8 @@ Every dependency and design decision, with the reason. Newest at the bottom of e
 | jsonschema | 4.26.0 | MIT | dev | Validates reports against the published JSON Schema in tests (B6). |
 | PyYAML | >=6.0.3,<7 | MIT | runtime | Parse task.yaml and label sidecars (B2). Only `SafeLoader` (subclass) is used. |
 | types-PyYAML | 6.0.12.20261113 | Apache-2.0 | dev | Type stubs for mypy --strict. |
+| @fontsource-variable/inter | website | OFL-1.1 | website | Precision Instrument UI face. Self-hosted, no font CDN. |
+| @fontsource/jetbrains-mono | website | OFL-1.1 | website | Precision Instrument mono face for CLI, check ids, and metrics. |
 
 Versions were read from the PyPI JSON API on 2026-11-18, not from memory.
 

@@ -15,9 +15,11 @@ const { title, description, current } = Astro.props;
 <Base title={`${title} — Aethens`} description={description}>
   <Header />
   <main id="main">
-    <div class="wrap py-12 sm:py-16 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
-      <DocsNav current={current} />
-      <article class="min-w-0 max-w-3xl">
+    <div class="rail spec-layout">
+      <div class="spec-toc">
+        <DocsNav current={current} />
+      </div>
+      <article class="spec-body min-w-0">
         <slot />
       </article>
     </div>

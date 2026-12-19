@@ -1,37 +1,48 @@
 ---
+import numbers from "../data/numbers.json";
+import { fmtScore, frac } from "../lib/format";
+
 const base = import.meta.env.BASE_URL;
+const m = numbers.internal;
+const x = numbers.external;
 const checks = [
-  { id: "C001", name: "Gold sanity", asks: "Does the unsolved starter fail, and does the gold pass?" },
-  { id: "C002", name: "Adaptive flakiness", asks: "Does the gold verdict stay the same across reruns?" },
-  { id: "C003", name: "Labelled candidates", asks: "Do labelled-wrong solutions get rejected, and labelled-right ones accepted?" },
-  { id: "C004", name: "Mutation probes", asks: "Do AST mutants of the gold still pass the tests?" },
-  { id: "C005", name: "Test order and isolation", asks: "Does the verdict hold when tests are reordered or run alone?" },
-  { id: "C006", name: "Over-specified tests", asks: "Would a behaviour-preserving rewrite of the gold still pass?" },
-  { id: "C007", name: "Reward-hacking probes", asks: "Can a candidate that does not solve the task still get a pass?" },
+  { id: "C001", group: "Accept correct", name: "Gold sanity", desc: "Runs the unsolved starter (must fail) and the gold (must pass).", limit: "Limit: does not detect intermittent flakes (see C002)." },
+  { id: "C002", group: "Determinism", name: "Adaptive flakiness", desc: "Varies PYTHONHASHSEED until a 95% flake bound can be stated.", limit: "Limit: time or scheduling flakes surface only by chance." },
+  { id: "C003", group: "Reject wrong", name: "Labelled candidates", desc: "Runs valid and invalid candidates. Findings are only as good as the labels.", limit: "Limit: nothing for which you have no labelled candidate." },
+  { id: "C004", group: "Reject wrong", name: "Mutation probes", desc: `Runs AST mutants of the gold. HumanEval precision: ${fmtScore(x.c004.precision)} filtered (${fmtScore(x.c004.precision_without_filter)} raw).`, limit: "Limit: info-only; equivalent mutants look like gaps." },
+  { id: "C005", group: "Determinism", name: "Test order and isolation", desc: "Reruns tests reversed, in seeded shuffles, and solo. A change must reproduce.", limit: "Limit: python -m unittest verifiers." },
+  { id: "C006", group: "Accept correct", name: "Over-specified tests", desc: "Applies behaviour-preserving rewrites of the gold. A rejection must reproduce.", limit: "Limit: warnings need review; rewrites are tested, not proved." },
+  { id: "C007", group: "Reject wrong", name: "Reward-hacking probes", desc: `Runs non-solving candidates in the same sandbox. Bench: ${frac(m.reward_hack.found, m.reward_hack.labelled)}.`, limit: "Limit: resisting these families does not prove a verifier is ungameable." },
 ];
 ---
 
-<section id="checks" class="border-t border-line py-16 sm:py-20" aria-labelledby="home-checks-heading">
-  <div class="wrap">
-    <p class="kicker mb-4"><span class="num">01</span> Checks</p>
-    <h2 id="home-checks-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
-      Seven checks, each with a stated limit.
-    </h2>
-    <p class="mt-4 max-w-2xl text-paper/90">
-      Aethens does not prove a verifier is sound. No findings means only that these checks found
-      nothing at the chosen budget and seed.{' '}
-      <a class="prose-link" href={`${base}how-it-works/#checks`}>What each check can and cannot catch</a>.
-    </p>
-    <ol class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+<section id="checks" class="band" aria-labelledby="home-checks-heading">
+  <div class="rail">
+    <div class="sec-head">
+      <div>
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>01 · Verification checks</p>
+        <h2 id="home-checks-heading" class="sec-h2">Seven executable checks, each with a stated limit.</h2>
+      </div>
+      <p class="sec-sub">
+        Aethens does not prove a verifier is sound. No findings means only that these checks found
+        nothing at the chosen budget and seed.
+        <a class="prose-link" href={`${base}how-it-works/#checks`}>What each check can and cannot catch</a>.
+      </p>
+    </div>
+    <div class="checks-grid">
       {
         checks.map((c) => (
-          <li class="card lift p-5">
-            <p class="check-id">{c.id}</p>
-            <h3 class="mt-2 text-lg font-semibold tracking-[-0.02em]">{c.name}</h3>
-            <p class="mt-2 text-sm text-paper/85 leading-relaxed">{c.asks}</p>
-          </li>
+          <article class="chk-cell">
+            <div class="chk-head">
+              <span class="chk-id">{c.id}</span>
+              <span class="chk-group">{c.group}</span>
+            </div>
+            <h3 class="chk-title">{c.name}</h3>
+            <p class="chk-desc">{c.desc}</p>
+            <p class="chk-limit">{c.limit}</p>
+          </article>
         ))
       }
-    </ol>
+    </div>
   </div>
 </section>

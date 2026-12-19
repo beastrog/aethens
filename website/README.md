@@ -11,7 +11,7 @@ This is a static Astro site, deployed to GitHub Pages at
 
 - [Astro](https://astro.build) (static output)
 - [Tailwind CSS](https://tailwindcss.com) v4 via `@tailwindcss/vite`
-- Self-hosted fonts: Newsreader, IBM Plex Sans, IBM Plex Mono (Fontsource)
+- Self-hosted fonts: Inter Variable and JetBrains Mono (Fontsource). Precision Instrument tokens live in `src/styles/tokens.css`.
 - Bench figures are generated at build time from the repository's JSON, not typed into the page
 
 `astro.config.mjs` sets `site` to `https://beastrog.github.io` and `base` to `/aethens`.

@@ -6,6 +6,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ### Added
 - Site: home page leads with the public findings and lists checks C001–C007, importers, the 0.2.0 quickstart, and local-execution notes from `docs/SECURITY_MODEL.md`. New `/audits/` page. Canonical URL and contact email live in `website/src/config/site.ts` until `aethens.dev` is verified.
+- Site: Precision Instrument theme for `aethens.dev` (Carbon-Slate, Signal Cyan, Inter and JetBrains Mono, 1180px rails). Bench figures on the home page still come from `website/src/data/numbers.json`.
 - CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Builds on the importers merged in #3.
 - `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
 

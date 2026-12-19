@@ -12,12 +12,12 @@ const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="theme-color" content="#07090d" />
     <meta name="color-scheme" content="dark light" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -33,69 +33,31 @@ const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
       (function () {
         try {
           var stored = localStorage.getItem("aethens-theme");
-          var theme =
-            stored === "light" || stored === "dark"
-              ? stored
-              : window.matchMedia("(prefers-color-scheme: light)").matches
-                ? "light"
-                : "dark";
+          var theme = stored === "light" || stored === "dark" ? stored : "dark";
           document.documentElement.setAttribute("data-theme", theme);
           document.documentElement.style.colorScheme = theme;
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "dark");
         }
-        document.documentElement.classList.add("js");
       })();
     </script>
   </head>
   <body class="min-h-screen">
-    <div class="site-ground" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
     <script>
       const root = document.documentElement;
-      const fine = window.matchMedia("(pointer: fine)");
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const restX = 28;
-      const restY = 12;
-      const reach = 8;
-      let frame = 0;
-      let px = restX;
-      let py = restY;
-      const paint = () => {
-        frame = 0;
-        root.style.setProperty("--spot-x", px.toFixed(2) + "%");
-        root.style.setProperty("--spot-y", py.toFixed(2) + "%");
-      };
-      const onMove = (event: PointerEvent) => {
-        if (event.pointerType !== "mouse" || reduce.matches) return;
-        const nx = event.clientX / window.innerWidth - 0.5;
-        const ny = event.clientY / window.innerHeight - 0.5;
-        px = restX + nx * reach * 2;
-        py = restY + ny * reach * 2;
-        if (!frame) frame = requestAnimationFrame(paint);
-      };
-      if (fine.matches && !reduce.matches) {
-        window.addEventListener("pointermove", onMove, { passive: true });
-      }
-      reduce.addEventListener("change", () => {
-        if (!reduce.matches) return;
-        root.style.removeProperty("--spot-x");
-        root.style.removeProperty("--spot-y");
-      });
-
       const themeButton = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
       const syncThemeButton = () => {
         if (!themeButton) return;
         const theme = root.getAttribute("data-theme") === "light" ? "light" : "dark";
         themeButton.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
-        themeButton.textContent = theme === "light" ? "Dark" : "Light";
         themeButton.setAttribute(
           "aria-label",
           theme === "light" ? "Switch to dark theme" : "Switch to light theme",
         );
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f4f0e6" : "#0b0c0e");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#07090d");
       };
       syncThemeButton();
       themeButton?.addEventListener("click", () => {
@@ -109,23 +71,6 @@ const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
         }
         syncThemeButton();
       });
-
-      const revealed = document.querySelectorAll(".reveal");
-      if (reduce.matches || !("IntersectionObserver" in window)) {
-        revealed.forEach((node) => node.classList.add("is-in"));
-      } else {
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              entry.target.classList.add("is-in");
-              io.unobserve(entry.target);
-            }
-          },
-          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-        );
-        revealed.forEach((node) => io.observe(node));
-      }
 
       document.addEventListener("click", async (event) => {
         const target = event.target;

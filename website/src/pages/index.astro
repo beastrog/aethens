@@ -1,11 +1,18 @@
 ---
 import Page from "../layouts/Page.astro";
 import Hero from "../components/Hero.astro";
+import FindingsStrip from "../components/FindingsStrip.astro";
 import HomeChecks from "../components/HomeChecks.astro";
 import Importers from "../components/Importers.astro";
 import Quickstart from "../components/Quickstart.astro";
 import Security from "../components/Security.astro";
 import SectionLinks from "../components/SectionLinks.astro";
+import numbers from "../data/numbers.json";
+import { fmtScore, frac } from "../lib/format";
+
+const m = numbers.internal;
+const x = numbers.external;
+const base = import.meta.env.BASE_URL;
 ---
 
 <Page
@@ -13,7 +20,47 @@ import SectionLinks from "../components/SectionLinks.astro";
   description="Find broken, flaky, and gameable verifiers in AI evals and RL environments. Open-source Python CLI and GitHub Action. No LLMs, no network for task code, no telemetry."
 >
   <Hero />
+  <FindingsStrip />
   <HomeChecks />
+  <section class="band">
+    <div class="rail dual-grid">
+      <div class="dual-pane">
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>02 · Measured accuracy</p>
+        <h2 class="sec-h2" style="font-size:24px;">Numbers from bench JSON on main.</h2>
+        <p style="margin-top:10px;font-size:14px;color:var(--ink-secondary);">
+          Internal suite ({m.tasks} tasks: {m.controls} controls, {m.defective} defective) and
+          external HumanEval / EvalPlus oracle ({x.tasks} tasks). Figures come from
+          <code>bench/results.json</code> and <code>bench/external/results.json</code>.
+        </p>
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-val cyan">{frac(m.found, m.planted)}</div>
+            <div class="metric-lbl">Planted found · {m.false_positives} FP</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">{frac(m.reward_hack.found, m.reward_hack.labelled)}</div>
+            <div class="metric-lbl">C007 probe suite</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">{fmtScore(x.c004.precision)}</div>
+            <div class="metric-lbl">HumanEval C004 P</div>
+          </div>
+        </div>
+        <p style="margin-top:12px;">
+          <a class="prose-link" href={`${base}accuracy/`}>Accuracy page</a>
+        </p>
+      </div>
+      <div class="dual-pane">
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>03 · CLI and GitHub Action</p>
+        <h2 class="sec-h2" style="font-size:24px;">Run locally or gate PRs in CI.</h2>
+        <pre class="cmd" style="margin-top:18px;" tabindex="0"><code>pip install aethens
+aethens audit ./tasks/my-task --budget standard --fail-on error
+
+# GitHub Action (composite, v0.2.0)
+- uses: beastrog/aethens@v0.2.0</code></pre>
+      </div>
+    </div>
+  </section>
   <Importers />
   <Quickstart />
   <Security />
