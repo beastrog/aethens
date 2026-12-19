@@ -4,6 +4,9 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Added
+- `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
+
 ## [0.2.0] - 2026-11-30
 
 Released on 2026-11-30. Git tag [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published 2026-11-30T09:44:52Z, commit `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0 files `aethens-0.2.0-py3-none-any.whl` and `aethens-0.2.0.tar.gz` were uploaded 2026-11-30T09:45:34Z and are not yanked. `pip install aethens` installs 0.2.0. Pull requests #3, #11, #12, #16, #22, and #23 are not part of this release.

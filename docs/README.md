@@ -32,6 +32,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, `make check`, and the rules that matter most |
 | [../SUPPORT.md](../SUPPORT.md) | How to get help: Discussions, issue templates, disclosure |
 | [../SECURITY.md](../SECURITY.md) | How to report a vulnerability; Docker isolation limits |
+| [SECURITY_MODEL.md](SECURITY_MODEL.md) | What runs where, the audit Docker flags, disk writes, and open review items |
 | [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant |
 | [../GOVERNANCE.md](../GOVERNANCE.md) | How the project is maintained |
 | [DISCLOSURE.md](DISCLOSURE.md) | How findings about other people's benchmarks are handled |

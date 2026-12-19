@@ -1,0 +1,186 @@
+# Security model
+
+What runs where, which Docker flags the audit uses, what is written to disk,
+what can leave the machine, and which review items are still open. Flags and
+limits below are taken from the code. A flag that is not in
+`DockerRunner.build_argv` is not an audit-sandbox flag.
+
+This page is for a security review of the tool. How to report a vulnerability
+is [SECURITY.md](../SECURITY.md).
+
+## What runs where
+
+| Step | Where it runs | Code |
+|---|---|---|
+| Load and validate the task | The Aethens process. No task code runs here. | `load_task` in `src/aethens/adapters/task_loader.py` |
+| Copy the task into a disposable directory | The host, under the temporary directory | `DockerRunner.run`, `build_workdir` in `src/aethens/runner/workdir.py` |
+| Verifier, gold, candidates, mutants | A new container, by default | `DockerRunner.build_argv`, `DockerRunner._execute` |
+| Same work with `--unsafe-local` | A child process on the host. No container. | `LocalRunner.run` in `src/aethens/runner/local.py` |
+| Report text | The Aethens process, then stdout or `--output` | `src/aethens/cli/main.py` (the `--output` branch) |
+| `aethens convert-tb2` preparation | Other containers and a `docker build`. Not the audit sandbox. | `convert` in `src/aethens/tb2convert.py` |
+
+The CLI chooses the runner in `src/aethens/cli/main.py`: `LocalRunner` only when
+`--unsafe-local` is set, otherwise `DockerRunner`.
+
+## Audit sandbox
+
+`DockerRunner.build_argv` builds one argument list. For the default `Limits`
+in `src/aethens/runner/base.py` the isolation arguments are:
+
+```text
+docker run
+  --name aethens-<16 hex chars>
+  --label aethens.run=1
+  --pull never
+  --network none
+  --memory 1024m
+  --memory-swap 1024m
+  --cpus 1.0
+  --pids-limit 256
+  --read-only
+  --tmpfs /tmp:rw,nosuid,nodev,size=256m
+  --cap-drop ALL
+  --security-opt no-new-privileges
+  --user <uid>:<gid>
+  --mount type=bind,src=<disposable work dir>,dst=/work
+  --workdir /work
+  -e HOME=/tmp
+  -e PYTHONDONTWRITEBYTECODE=1
+  -e PYTHONUNBUFFERED=1
+  -e <each name from the run's own env, sorted>
+  <image>
+  <command...>
+```
+
+`tests/test_runner_unit.py` (`test_docker_argv_has_every_isolation_flag`)
+checks these strings. Details that match the function:
+
+- `--memory` and `--memory-swap` are both `Limits.memory_mb` (default 1024),
+  so there is no extra swap.
+- `--cpus`, `--pids-limit`, and the tmpfs size come from `Limits.cpus` (1.0),
+  `Limits.pids` (256), and `Limits.tmpfs_mb` (256).
+- `DockerRunner._user` uses the host uid and gid. If either is 0, it uses
+  `65534:65534` (`NOBODY` in `src/aethens/runner/docker.py`). The test
+  `test_docker_user_never_root` covers the root case.
+- The host environment is not copied in. The fixed variables above are set,
+  then `spec.env`. `validate_env` rejects a name that is not
+  `[A-Za-z_][A-Za-z0-9_]*` or a value that contains a NUL.
+- There is no `--rm`. `DockerRunner.run` calls `DockerRunner._remove`, which
+  runs `docker rm -f -v` on that container name, including after a timeout or
+  an exception. The argv also has no `--privileged`, no custom seccomp
+  profile, and no AppArmor profile. This page does not claim a particular
+  daemon default for profiles the command does not set.
+- The image is whatever `task.yaml` names, or `python:3.12-slim` when the
+  field is omitted (`DEFAULT_IMAGE` in `task_loader.py`). `load_task` accepts
+  an image only if it matches `^[a-z0-9][A-Za-z0-9._/:@-]{0,254}$`.
+- `--pull never` means this command does not download an image. A missing
+  image raises `ContainerStartError` from `DockerRunner._execute`.
+
+`timeout_s` is the verifier's time inside the container, not container create
+and teardown time. `DockerRunner._wait` allows `timeout_s + STARTUP_GRACE_S`
+of wall time from launch (`STARTUP_GRACE_S` is 60). It polls at `POLL_S`
+(0.5 seconds) until the container is observed running. A verifier can
+therefore run up to about one poll interval past `timeout_s` before it is
+killed. The task default is 60 seconds and the maximum is 3600
+(`DEFAULT_TIMEOUT_S`, `MAX_TIMEOUT_S` in `task_loader.py`).
+
+## What is written to disk, and where
+
+- `DockerRunner.run` creates a directory with `tempfile.mkdtemp(prefix="aethens-run-")`.
+  `tmp_root` defaults to `None`, so this is the process temporary directory
+  (`TMPDIR` when set, otherwise the platform default). The copy lives in
+  `work/` inside that directory. `build_workdir` copies each layer with
+  `shutil.copytree` and dereferences symlinks. The `finally` block deletes
+  the directory with `shutil.rmtree` after the container removal attempt.
+- The container's `/work` is a bind mount of that `work/` directory. Writes
+  there are writes to the host directory. See O1 below.
+- The container's `/tmp` is the tmpfs from `--tmpfs`. It is not a directory
+  on the host filesystem.
+- Verifier output is not spilled to a file. `DockerRunner._execute` keeps the
+  last `Limits.max_output_bytes` bytes of each stream in memory (default
+  65536) via `TailPump` and `tail_text` in `src/aethens/runner/base.py`.
+- The report is printed to stdout, or written to the path passed as
+  `--output`. The library does not upload it.
+- A default `aethens audit` also writes a result cache. `default_cache_dir`
+  in `src/aethens/cache.py` uses `$XDG_CACHE_HOME/aethens`, or
+  `~/.cache/aethens` when that variable is unset or empty. `--cache-dir`
+  chooses another directory. `ResultCache` creates a directory it owns at
+  mode `0700` and writes each finished task as a JSON entry at mode `0600`
+  (`os.replace` of an fsynced temp file). `--no-cache` reads and writes
+  nothing there. The layout is described in [cache.md](cache.md). The cache
+  stays on the machine.
+- The loader reads the task tree in place. `_scan_tree` rejects a symlink
+  that escapes the task directory, a dangling symlink, a non-regular file,
+  and a file larger than `MAX_FILE_BYTES` (5 MiB).
+
+## What leaves the machine
+
+A local `aethens audit` does not send the task, the report, or a telemetry
+event anywhere. `src/` does not call an HTTP library. The audit container
+is `--network none`, and the run is `--pull never`. The `docker` CLI talks
+to the local daemon.
+
+Two other entry points do use the network. They are not the audit sandbox.
+
+1. The composite Action (`action.yml`) pulls each image in the `images`
+   input (default `python:3.12-slim`) with `docker pull`, then installs this
+   action's checkout with `pip`. That install can download dependencies.
+   The audit step then runs `aethens audit` with `--output aethens-report.md`
+   and appends that file to `GITHUB_STEP_SUMMARY`. GitHub stores the job
+   summary with the workflow run, so the report text leaves the runner as
+   part of that run. The audit process itself still uses `--pull never` and
+   `--network none`.
+2. `aethens convert-tb2` (`convert` in `src/aethens/tb2convert.py`) is
+   preparation, not an audit. The oracle container is started with
+   `docker run -d --name aethens-tb2-oracle-<task> --entrypoint sleep <digest> infinity`.
+   That argument list does not pass `--network none`, `--user`, `--read-only`,
+   `--cap-drop`, or `--pull`. The function's comment describes this step as
+   `solve.sh` run as root with network. The same command later runs
+   `docker build` from a Dockerfile that copies `ghcr.io/astral-sh/uv:0.9.5`
+   and installs packages, which uses the network during the build. Output is
+   the directory the user passed, including `aethens-image/Dockerfile`.
+
+`--unsafe-local` also stays on the machine, but it is not isolated. See below.
+
+## `--unsafe-local`
+
+`LocalRunner.run` refuses to construct unless `allow_unsafe_local` is true,
+which the CLI sets only for `--unsafe-local`. It copies the task under
+`tempfile.mkdtemp(prefix="aethens-local-")`, keeps a separate `home/`
+directory, and runs `python -I` plus `src/aethens/runner/_limiter.py`. The
+child environment is `PATH`, `HOME`, `PYTHONDONTWRITEBYTECODE`,
+`PYTHONUNBUFFERED`, and the run's own variables. The address-space rlimit is
+`Limits.memory_mb` megabytes and the file-size rlimit is 256 MiB
+(`_FSIZE_BYTES`). The process group is killed with `SIGKILL` after every run,
+timeout or not. `RLIMIT_AS` is not enforced on macOS (recorded in
+`docs/STATUS.md`). This mode is for code you already trust.
+
+## Open review items
+
+The security review dated 2026-11-27 is in
+[review-2026-11-27.md](review-2026-11-27.md). That review was done by the
+same agent that built the tool, so it is not an independent review. The open
+items below are not fixed. No later change in this tree closes them.
+
+| Id | Severity in that review | Status | What is true in the code now |
+|---|---|---|---|
+| O1 | high | not fixed | `/work` is a bind mount of a host temporary directory (`DockerRunner.build_argv` `--mount`, `DockerRunner.run`). The read-only root filesystem and the `/tmp` tmpfs size do not apply to it. A task can fill the disk that holds the temporary directory until `timeout_s` stops it. |
+| O2 | medium | not fixed | Cleanup runs in `DockerRunner.run`'s `finally`, which needs the process to still be alive. `SIGKILL` or the OOM killer skips that `finally`. A container left behind keeps running until its command exits. Containers are labelled `aethens.run=1`. `SECURITY.md` gives the removal command. |
+| O3 | low | not fixed; the review says it was not reproduced | If the container never started, `DockerRunner._execute` raises `ContainerStartError`. If it did start, the docker CLI's exit code, including 125, is returned as the verifier result (`code = proc.returncode` when the run did not time out). A daemon error of 125 after start can therefore look like a verifier failure. |
+
+Other limits, also current:
+
+- Docker is not a perfect boundary against a kernel or daemon bug.
+- The command can use its full CPU, memory, pid, and time budget. That is
+  inside the limits, not a bypass of them.
+- An image named in `task.yaml` is not inspected. `--pull never` only refuses
+  to download one during the run.
+- Rootless Docker, Docker Desktop, and Podman are not covered by the tests
+  recorded in `docs/STATUS.md`.
+
+## Reporting a vulnerability
+
+Report it in private. The process, the expected reply window, and the address
+of GitHub private vulnerability reporting are in
+[SECURITY.md](../SECURITY.md). Do not open a public issue or a public pull
+request that demonstrates the problem while it is unfixed.

@@ -19,6 +19,18 @@
 
 An open-source Python CLI and GitHub Action that audits the verifiers of RL environments and code-task benchmarks by running them in a Docker sandbox. Every finding comes with evidence and a one-line repro command. The checks themselves have published precision and recall you can reproduce.
 
+## Findings
+
+These notes name defects in other people's benchmarks. They were not part of the v0.1.0 release. The CLI can now write unreviewed partial-gold and mutant overlays (`aethens probes`) and convert a local Terminal-Bench 2 checkout (`aethens convert-tb2`). Those commands do not grade either benchmark. Each published result was confirmed with that benchmark's own harness, not with Aethens' grader. Policy for findings that are not yet public: [docs/DISCLOSURE.md](docs/DISCLOSURE.md). The same text is on the site: [Findings](https://beastrog.github.io/aethens/findings/). Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md).
+
+**Terminal-Bench 2.** A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench's own harness. Public report: [terminal-bench-2 issue #107](https://github.com/harbor-framework/terminal-bench-2/issues/107).
+
+**SWE-bench Verified.** Wrong patches were graded resolved on 9 instances: 8 test gaps across 4 repositories (sphinx-doc, astropy, django, and pydata/xarray), plus a log-parser bug on `sympy__sympy-14248`. `parse_log_sympy` keys results by bare test name, so a later file that shares the name can leave a failing test recorded as passed. Reported to the SWE-bench maintainers in [issue #733](https://github.com/SWE-bench/SWE-bench/issues/733). Confirmed with `swebench.harness.run_evaluation` from swebench 5.0.2.
+
+`django__django-16631` is one of those test gaps. The instance tests do not check that a password change logs the user out, so a patch that leaves the session authenticated is graded resolved. That is a gap in the instance tests, not a Django security issue. The instance is named in [issue #733](https://github.com/SWE-bench/SWE-bench/issues/733).
+
+The self-authored bench and its report image are below. Those numbers measure planted defects in this repository. They are not a measurement of Terminal-Bench 2 or SWE-bench.
+
 <br>
 
 <picture>
@@ -89,16 +101,6 @@ GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audi
 
 Tasks use the `aethens-task/v1` directory format: [docs/task-format.md](docs/task-format.md). Reports follow `aethens-report/v2`: [docs/report-schema.json](docs/report-schema.json).
 
-## Findings
-
-These notes name defects in other people's benchmarks. They were not part of the v0.1.0 release. The CLI can now write unreviewed partial-gold and mutant overlays (`aethens probes`) and convert a local Terminal-Bench 2 checkout (`aethens convert-tb2`). Those commands do not grade either benchmark. Each published result was confirmed with that benchmark's own harness, not with Aethens' grader. Policy for findings that are not yet public: [docs/DISCLOSURE.md](docs/DISCLOSURE.md). The same text is on the site: [Findings](https://beastrog.github.io/aethens/findings/). Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md).
-
-**Terminal-Bench 2.** A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench's own harness.
-
-**SWE-bench Verified.** Wrong patches were graded resolved on 9 instances: 8 test gaps across 4 repositories (sphinx-doc, astropy, django, and pydata/xarray), plus a log-parser bug on `sympy__sympy-14248`. `parse_log_sympy` keys results by bare test name, so a later file that shares the name can leave a failing test recorded as passed. Reported to the SWE-bench maintainers in [issue #733](https://github.com/SWE-bench/SWE-bench/issues/733). Confirmed with `swebench.harness.run_evaluation` from swebench 5.0.2.
-
-`django__django-16631` is one of those test gaps. The instance tests do not check that a password change logs the user out, so a patch that leaves the session authenticated is graded resolved. That is a gap in the instance tests, not a Django security issue.
-
 ## How it fits together
 
 ```mermaid
@@ -150,7 +152,7 @@ Seven checks, each with a stated limit. Expand a row in [the full table](#check-
 
 The bench is **self-authored**: small original tasks written for this project, with defects planted on purpose (task list and expected findings: [bench/manifest.yaml](bench/manifest.yaml)). Its numbers show whether Aethens catches the defects that were planted. They do not measure real-world recall on other people's benchmarks.
 
-The tables below are generated from `bench/results.json` in this repository, never typed by hand (aethens 0.1.0, seed 0, budget standard; local bench, 29 Nov 2026: 35 tasks, C007 121/121). They are not the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (`4d75c86`, 27 Nov 2026; 34 tasks, C007 116/116, tool 0.1.0.dev0). Core precision and recall were 1.0 on both runs.
+The tables below are generated from [`bench/results.json`](bench/results.json) in this repository, never typed by hand (aethens 0.1.0, seed 0, budget standard; local bench, 29 Nov 2026: 35 tasks, C007 121/121). They are not the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (`4d75c86`, 27 Nov 2026; 34 tasks, C007 116/116, tool 0.1.0.dev0). Core precision and recall were 1.0 on both runs.
 
 <!-- bench:start -->
 Generated from `bench/results.json` (aethens 0.1.0, seed 0, budget standard) by `bench/render_readme.py`.
@@ -206,7 +208,7 @@ Overall: recall 1.0 (121/121), precision 1.0, false positives 0.
 
 The bench above is self-authored, so it can only show that Aethens finds what its authors planted. The external bench runs Aethens on public tasks and judges the results with an outside oracle. Method, ground truth and caveats: [bench/external/README.md](bench/external/README.md). Full write-up: [docs/EXTERNAL_BENCH.md](docs/EXTERNAL_BENCH.md).
 
-The 164-task figures are taken from `bench/external/results.json` as committed in `4d75c86` on 27 Nov 2026. The full run is not regenerated by GitHub CI (`make check` runs a six-task sample only). [Hosted CI run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) is the main-branch check of that commit.
+The 164-task figures are taken from [`bench/external/results.json`](bench/external/results.json) as committed in `4d75c86` on 27 Nov 2026. The full run is not regenerated by GitHub CI (`make check` runs a six-task sample only). [Hosted CI run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) is the main-branch check of that commit.
 
 <!-- external:start -->
 Generated from `bench/external/results.json` by `bench/external/render_external.py` (aethens 0.1.0.dev0, seed 0, budget standard).
