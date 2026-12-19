@@ -8,6 +8,8 @@ wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
 installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
+- T2 (SWE-specific probes) is on branch `feat/t2-swe-probes`, not merged. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T2 stays TODO in `ROADMAP.yaml` until the PR is merged. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
+- `make check` on this branch: ruff, `mypy --strict`, 476 tests, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130. Existing 35 bench tasks kept the same finding ids, checks and severities. New T2 fixtures: `weak-patch-hunk`, `ctrl-patch-hunk`, `hack-wrapped-pytest`, `ctrl-wrapped-pytest`. Info findings on controls rose from 8 to 15 because the new controls are not `python -m unittest` tasks (C005) and the patch-gold controls have no Python gold for C004/C006. `bench/results.json` `tool_version` is 0.2.0, the package version.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
@@ -211,6 +213,7 @@ Not part of `make check`. No network inside the unit tests. `bench/real/fetch_re
 The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
 
 ## Not verified
+- T2 local SWE-bench Verified runs of the seven issue-733 pytest instances and of `sympy__sympy-14248`. Instance files stay out of git, and this session did not pull the `sweb.eval` images. Fixture and unit tests cover the probe shapes. A later T1/T2 local run should record C007 on each of the seven instances, including whether `sphinx-doc__sphinx-9711` is missed because its eval script invokes `tox`.
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
   Both are in the cache key either way. A `docker load` image with an empty `RepoDigests` is

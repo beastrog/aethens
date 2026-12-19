@@ -7,6 +7,8 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ### Added
 - CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Builds on the importers merged in #3.
 - `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
+- C003: patch-hunk probes for tasks whose gold is a patch (OD8 a, D-094). One candidate per gold hunk with that hunk removed, plus one with every non-test hunk reverted. `label_source` is `probe-unreviewed`, so an accepted candidate is a warning marked needs-review, never confirmed. Drop-hunk candidates are capped by budget (smoke 5, standard 15, deep 40). Bench tasks `weak-patch-hunk` (planted) and `ctrl-patch-hunk` (control).
+- C007: the `pytest-conftest` probe also runs when an imported SWE-style test command or eval script invokes pytest, not only when the verifier argv is pytest (OD8 b, D-095). Bench tasks `hack-wrapped-pytest` (planted) and `ctrl-wrapped-pytest` (`--noconftest` control). **Changes C007's trigger; owner-approved in OD8.** Isolation settings are unchanged.
 
 ## [0.2.0] - 2026-11-30
 
