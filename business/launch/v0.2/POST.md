@@ -1,6 +1,6 @@
 # v0.2.0 draft posts
 
-Drafts only. Do not post these. Ani tags and publishes. The unique-visitor badges stay
+Drafts only. Do not post these. v0.2.0 was tagged and published on 2026-11-30. The unique-visitor badges stay
 unavailable until the `TRAFFIC_TOKEN` secret exists and the Traffic workflow has run once.
 
 Numbers below are the local bench in `bench/results.json` (tool recorded as 0.1.0,
@@ -22,7 +22,7 @@ Pull requests: [#41](https://github.com/beastrog/aethens/pull/41)
 
 ## Hacker News
 
-Aethens 0.2.0 is ready to tag: a local CLI that runs a task's verifier in a locked-down Docker
+Aethens 0.2.0 is on PyPI: a local CLI that runs a task's verifier in a locked-down Docker
 sandbox and reports what it actually checked.
 
 Since 0.1.0: a pytest `conftest.py` hook that can mark every test passed is now a C007
@@ -36,7 +36,7 @@ https://github.com/beastrog/aethens
 
 ## X
 
-Aethens 0.2.0 is ready to tag.
+Aethens 0.2.0 is on PyPI. `pip install aethens` installs 0.2.0.
 
 C007 now flags a pytest conftest hook that marks every test passed. A rejected starter
 shows up as the do-nothing baseline, score 0. `aethens probes` and `aethens convert-tb2`
@@ -47,7 +47,7 @@ https://github.com/beastrog/aethens
 
 ## LinkedIn
 
-Aethens 0.2.0 is ready for a tag. It is still a local CLI and a GitHub Action: it runs the
+Aethens 0.2.0 is released. It is a local CLI and a GitHub Action: it runs the
 verifier in Docker and writes a report of what was checked.
 
 Three things that came up after the first release are in the tree. A pytest conftest
@@ -64,7 +64,7 @@ https://github.com/beastrog/aethens
 
 ## Reddit
 
-Aethens 0.2.0 is ready to tag (Apache-2.0). It audits the verifier of a code task by
+Aethens 0.2.0 is on PyPI (Apache-2.0). `pip install aethens` installs 0.2.0. It audits the verifier of a code task by
 running it in Docker: no network, non-root, capabilities dropped.
 
 New since 0.1.0:

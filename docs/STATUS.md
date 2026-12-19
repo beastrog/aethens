@@ -1,8 +1,11 @@
 # Status
 
-Last updated: 2026-11-30. Package version 0.2.0 is in the tree on branch `release/v0.2.0`.
-Not tagged and not published. Ani tags `v0.2.0`, creates the GitHub Release, and that
-release workflow publishes to PyPI. Do not twine-upload the same files.
+Last updated: 2026-12-18. Package version 0.2.0 is the current release.
+Tagged and published on 2026-11-30. GitHub Release
+[`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published_at
+2026-11-30T09:44:52Z, target `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0
+wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
+installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
@@ -27,10 +30,9 @@ release workflow publishes to PyPI. Do not twine-upload the same files.
 - The README bench caption already matches the generated block: 35 tasks, C007 121/121,
   from `bench/results.json` (tool 0.1.0). It is not Actions run 45969249199.
 - Not in 0.2.0, still open: #3, #11, #12, #16, #22, #23.
-- Ani, to publish: tag the merge commit as `v0.2.0`, then `gh release create` with
-  `RELEASE_NOTES.md`. That publish event runs `.github/workflows/release.yml` and uploads
-  to PyPI. Also create a fine-grained PAT for beastrog/aethens with Administration
-  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once.
+- v0.2.0 is tagged and on PyPI. The visitor badges stay unavailable until a fine-grained
+  PAT for beastrog/aethens with Administration Read-only is stored as the Actions secret
+  TRAFFIC_TOKEN and the Traffic workflow has run once.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed
 SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not
@@ -155,8 +157,9 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   review follow-up; it is flagged for the owner.
 - Confirm exit code 3 semantics (D-032) and the agent-chosen limits (D-008, D-013).
 - Terms check, README cold read. Enable private vulnerability reporting now if it is not on
-  (SECURITY.md relies on it). v0.1.0 is published: PyPI (`pipx`, `uv tool`, and `pip` install
-  `aethens`) and GitHub tag `v0.1.0` (Marketplace action `aethens-audit`).
+  (SECURITY.md relies on it). v0.2.0 is the current published release: PyPI (`pipx`, `uv tool`,
+  and `pip install aethens` install 0.2.0) and GitHub tag `v0.2.0` (Marketplace action
+  `aethens-audit`). v0.1.0 remains on PyPI as the previous release.
 
 ## Open risks
 - The result cache does not record hits inside the report (schema v2). A short `duration_s` on a
@@ -176,6 +179,17 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
+## Importer opt-in run (2026-12-18)
+
+Not part of `make check`. No network inside the unit tests. `bench/real/fetch_real.py` downloaded the pinned exports into gitignored `bench/real/data/`: MBPP+ 378 records, SWE-bench Verified 500, BigCodeBench v0.1.4 1140. `aethens import` wrote 378, 500, and 1140 task directories outside the repository, and the loader accepted one task from each set. No instance files were committed. HumanEval+ is an importer format and has no pinned export in `bench/real/fetch_real.py`, so this run did not import it.
+
+`swe-django__django-11099` on image `swebench/sweb.eval.x86_64.django_1776_django-11099:latest`, default sandbox limits (1 GiB, 1 CPU, 256 pids), `timeout_s` 1800, DockerRunner:
+
+- starter: exit 1, `resolved=false`, 2 FAIL_TO_PASS failed (`test_ascii_validator` and `test_unicode_validator` in `auth_tests.test_validators.UsernameValidatorsTests`), 1 FAIL_TO_PASS passed, 19 PASS_TO_PASS passed, 22 tests parsed, 3.1 s
+- gold: exit 0, `resolved=true`, 3 FAIL_TO_PASS passed, 19 PASS_TO_PASS passed, 22 tests parsed, 2.8 s
+
+The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
+
 ## Not verified
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
@@ -185,8 +199,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   wins; the runs are deterministic for a seed, so the bytes should match).
 - Whether `os.replace` plus file `fsync` without a directory `fsync` survives a power loss.
 - release.yml and Trusted Publishing end to end (ci and action-selftest are verified on GitHub).
-- release.yml beyond the v0.1.0 publish the owner already made (PyPI installs of that release work;
-  ci and action-selftest are verified on GitHub).
+- release.yml was not re-run here. The v0.2.0 GitHub Release and the PyPI 0.2.0 files above
+  are the record that the 2026-11-30 publish happened. ci and action-selftest are verified on GitHub.
 - Security contact: SECURITY.md points to GitHub private vulnerability reporting, which the owner must enable.
 - Rootless Docker, Docker Desktop (macOS/Windows), Podman. Local mode's RLIMIT_AS is not enforced on macOS.
 - The build box's dockerd runs with `--iptables=false`; on hosts with iptables the bridge network exists
