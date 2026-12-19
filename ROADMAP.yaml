@@ -480,7 +480,7 @@ phases:
           whether and how to contact the Harbor maintainers. Agents never do (AGENTS.md rule 12).
         acceptance:
           - "the demo commands run locally, and the proposal states limits honestly"
-        status: TODO
+        status: IN_REVIEW
 
   - id: P
     name: Ready to run on someone else's tasks

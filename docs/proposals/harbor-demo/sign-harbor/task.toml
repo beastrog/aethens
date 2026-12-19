@@ -1,0 +1,9 @@
+# Original synthetic Harbor-style task written for the Aethens X3 demo.
+# Apache-2.0, same licence as this repository. Not a Terminal-Bench task.
+
+[task]
+name = "aethens/sign-demo"
+
+[environment]
+docker_image = "python:3.12-slim"
+allow_internet = false
