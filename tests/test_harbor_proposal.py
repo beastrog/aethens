@@ -75,6 +75,16 @@ def test_scan_script_matches_library(capsys: pytest.CaptureFixture[str]) -> None
     assert "writes_outside_workdir: true" in out
 
 
+def test_scan_script_reports_non_harbor_dir(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    scan = _load("harbor_demo_scan", DEMO / "scan.py")
+    assert scan.main(["scan.py", str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("scan.py:")
+    assert "task.toml" in err
+
+
 def test_map_writes_loadable_aethens_task(tmp_path: Path) -> None:
     mapper = _load("harbor_demo_map", DEMO / "map.py")
     dest = tmp_path / "mapped"
@@ -130,5 +140,5 @@ def test_demo_audit_reports_false_accept(tmp_path: Path) -> None:
     )
     assert proc.returncode == 1, proc.stderr
     report = report_path.read_text(encoding="utf-8")
-    assert "C003" in report
-    assert "no-zero" in report
+    assert "error | C003" in report
+    assert "Verifier accepts a solution labelled invalid (no-zero)" in report

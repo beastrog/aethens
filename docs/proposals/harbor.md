@@ -267,7 +267,8 @@ about `sign-harbor`.
 A unit test, `tests/test_harbor_proposal.py`, re-runs the scan and the map
 offline, loads the mapped task, and checks that this page still lists the
 demo commands. The audit itself is marked `docker` and runs in `make check`
-when Docker is available.
+when Docker is available. In this repository's CI, only the 3.12 job has
+Docker; the 3.11 and 3.13 jobs skip that test.
 
 ## Limits
 
@@ -325,10 +326,11 @@ Non-goals for X3:
 X3 asks the owner to decide whether and how to contact the Harbor
 maintainers. Options:
 
-1. Do not contact anyone. Keep this file as an internal proposal.
+1. Do not contact anyone. Leave this public proposal unsent.
 2. The owner sends a private note with this file and the demo commands.
 3. The owner opens a public discussion only after deciding that is
    appropriate.
 
 Recommendation: option 1 until the owner has read the demo report and
-decided the contact path. Agents will not send the contact.
+decided the contact path. The file can stay in this public repository
+without being sent to Harbor. Agents will not send the contact.

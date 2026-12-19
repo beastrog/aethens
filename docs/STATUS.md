@@ -12,8 +12,8 @@ installs 0.2.0. Do not twine-upload the same files.
 - X3 Harbor contact (owner): `docs/proposals/harbor.md` is written and the local demo
   commands were run. Whether and how to contact the Harbor maintainers is still the
   owner's decision. Agents do not send that contact (AGENTS.md rule 12). Options are
-  listed at the end of the proposal. Recommendation: keep the file internal until the
-  owner chooses a contact path.
+  listed at the end of the proposal. Recommendation: do not send this public file to
+  Harbor until the owner chooses a contact path.
 
 ## This session
 - X3: wrote `docs/proposals/harbor.md` and the original demo under

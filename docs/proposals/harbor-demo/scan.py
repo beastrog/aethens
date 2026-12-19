@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from aethens.errors import ImporterError
 from aethens.importers.harbor import scan_harbor_task
 
 
@@ -17,7 +18,11 @@ def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print("usage: python docs/proposals/harbor-demo/scan.py TASK_DIR", file=sys.stderr)
         return 2
-    info = scan_harbor_task(Path(argv[1]))
+    try:
+        info = scan_harbor_task(Path(argv[1]))
+    except ImporterError as exc:
+        print(f"scan.py: {exc}", file=sys.stderr)
+        return 2
     print(f"name: {info.name}")
     print(f"docker_image: {info.docker_image}")
     print(f"allow_internet: {str(info.allow_internet).lower()}")
