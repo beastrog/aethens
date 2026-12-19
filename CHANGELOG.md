@@ -4,6 +4,9 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Added
+- `docs/REAL_WORLD_RESULTS.md`: first audits of public benchmarks (MBPP+ 378 tasks, HumanEval+ 164 tasks) with every finding checked by hand and per-check TP/FP tallies; third-party findings stay private until disclosure. `bench/real/reproduce_verdicts.py` reproduces each manual true positive in the sandbox.
+
 ## [0.2.0] - 2026-11-30
 
 Package version 0.2.0. Not tagged and not published in this change. Pull requests #3, #11, #12, #16, #22, and #23 are still open and are not part of this release.
