@@ -397,7 +397,7 @@ phases:
           - "the build fails if an entry is not public or its waiting period has not passed (docs/DISCLOSURE.md)"
           - "linked from the site header, the README and the findings page"
         target: "2027-01-11 (the launch post on 2027-01-12 is an owner action in the ops repo)"
-        status: TODO
+        status: IN_PROGRESS (acceptance verified locally; not merged)
       - id: L2
         title: "Audit SWE-bench Verified, stratified 100-instance sample"
         owner: both
@@ -470,7 +470,7 @@ phases:
           the machine.
         acceptance:
           - "each page's commands run as written on a clean machine with Docker, recorded in docs/STATUS.md"
-        status: IN_PROGRESS (quickstart pages written; commands recorded in docs/STATUS.md; not merged)
+        status: IN_PROGRESS (quickstart pages written; commands recorded in docs/STATUS.md)
       - id: X3
         title: "Harbor integration proposal"
         owner: both
