@@ -10,7 +10,7 @@ use the network. `bench/real/fetch_real.py` downloads the pinned exports (licenc
 | `mbppplus` | evalplus/mbppplus | reference `code` | EvalPlus `test` code, verbatim, run in one namespace with the solution | `aethens-evalplus:py3.12` (build: `docker build -t aethens-evalplus:py3.12 bench/real/images/evalplus`) | audited, all 378 tasks |
 | `humanevalplus` | evalplus/humanevalplus | prompt + canonical solution | EvalPlus `check(candidate)`, verbatim | same | importer only |
 | `bigcodebench` | bigcode/bigcodebench v0.1.4 | complete prompt + canonical solution | the `TestCases` unittest code, verbatim, in a `__test__` module as BigCodeBench's harness does | official evaluation image, pinned by digest | importer done; audit next |
-| `swebench` | SWE-bench/SWE-bench_Verified (the export with `image`, `eval_script`, `log_parser`) | `solution.patch` = gold patch | the official eval script and swebench 5.0.2's own log parser and grading rules, inside the sandbox (see below) | the official per-instance image | importer done, verified on django__django-11099 (gold resolved, starter not); audit next |
+| `swebench` | SWE-bench/SWE-bench_Verified (the export with `image`, `eval_script`, `log_parser`) | `solution.patch` = gold patch | the official eval script and swebench 5.0.2's own log parser and grading rules, inside the sandbox (see below) | the official per-instance image | importer done; T1 25-instance sample run recorded in [t1-swebench.md](t1-swebench.md) |
 | Harbor / Terminal-Bench 2 | task directories | - | - | - | compatibility scan only: 0 of 89 tasks can run in the current sandbox (below) |
 | Prime Intellect `verifiers` environments | - | - | - | - | not built (below) |
 

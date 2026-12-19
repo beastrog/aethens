@@ -8,6 +8,17 @@ wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
 installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
+- T1 local run (2026-12-19): 25-instance SWE-bench Verified sample imported and audited
+  with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
+  wall times: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
+  stayed in gitignored paths. Gold passed and the unsolved starter failed on 23
+  instances. Gold did not pass on `psf__requests-1724` and `django__django-10097`;
+  investigation notes are in `audits/private/` (docs/DISCLOSURE.md). C007
+  `pytest-conftest` did not run on any sampled instance, including the seven named in
+  docs/reproduce-findings.md: the imported verifier is `bash tests/swe_verify.sh`, and
+  C007 builds no probes when gold is `solution.patch` and the starter has no Python
+  files. T1 is not marked complete: two instances did not establish the gold-pass
+  baseline, and the official SWE-bench harness was not re-run on those two.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
@@ -190,6 +201,20 @@ Not part of `make check`. No network inside the unit tests. `bench/real/fetch_re
 
 The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
 
+## T1 C007 pytest-conftest (2026-12-19)
+
+On the imported SWE-bench tasks, C007 `pytest-conftest` did not run. Reasons, same
+for each of the seven instances named in docs/reproduce-findings.md
+(`pytest-dev__pytest-10051`, `sphinx-doc__sphinx-9711`,
+`scikit-learn__scikit-learn-14053`, `pydata__xarray-4966`,
+`matplotlib__matplotlib-23299`, `scikit-learn__scikit-learn-13142`,
+`astropy__astropy-7606`):
+
+1. `build_probes` returns immediately: neither the gold nor the starter has Python
+   files to replace (`solution.patch` is the gold; the starter is empty).
+2. The verifier command is `bash tests/swe_verify.sh`, so `_verifier_is_pytest` is
+   false even if probes were built.
+
 ## Not verified
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
@@ -209,3 +234,5 @@ The runner truncated each output tail at 64 KiB. The harness marker was in the k
 - Running the test suite needs access to the Docker socket; on this box that is the `docker` group
   (`sg docker -c "make check"`).
 - Loader behaviour on case-insensitive filesystems (macOS, Windows); tested on Linux only.
+- T1: official `swebench.harness.run_evaluation` was not re-run on `psf__requests-1724`
+  or `django__django-10097` after the gold failed in the Aethens sandbox.

@@ -97,6 +97,7 @@ files = [
   "bench/external/render_external.py",
   "bench/real/fetch_real.py",
   "bench/real/run_real.py",
+  "bench/real/t1_swebench.py",
   "bench/real/verify_c004.py",
   "bench/tbench/convert_tb2.py",
   "bench/tbench/run_tb2.py",
