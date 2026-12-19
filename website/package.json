@@ -6,8 +6,9 @@
   "description": "Marketing site for Aethens, an open-source verifier auditor.",
   "scripts": {
     "numbers": "node scripts/generate-numbers.mjs",
-    "dev": "npm run numbers && astro dev --host 127.0.0.1 --port 4321",
-    "build": "npm run numbers && astro build",
+    "ledger": "python3 scripts/ledger.py check",
+    "dev": "npm run numbers && npm run ledger && astro dev --host 127.0.0.1 --port 4321",
+    "build": "npm run numbers && npm run ledger && astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "shots": "node scripts/screenshots.mjs"
   },

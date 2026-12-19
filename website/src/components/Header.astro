@@ -6,9 +6,9 @@ const here = Astro.url.pathname;
 const links = [
   { href: base, label: "Overview" },
   { href: `${base}findings/`, label: "Findings" },
+  { href: `${base}ledger/`, label: "Ledger" },
   { href: `${base}audits/`, label: "Audits" },
   { href: `${base}docs/`, label: "Docs" },
-  { href: `${base}accuracy/`, label: "Accuracy" },
 ];
 const current = (href: string) => {
   if (href === base) return here === base || here === `${base}`;

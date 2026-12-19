@@ -1,0 +1,173 @@
+---
+import Page from "../layouts/Page.astro";
+
+type Finding = {
+  class: string;
+  count: number;
+  interval: null;
+  interval_note: string;
+  summary: string;
+  source: string;
+  instances?: string[];
+};
+
+type LedgerEntry = {
+  id: string;
+  benchmark: string;
+  version_or_commit: string;
+  audit_date: string;
+  tasks_audited: number | null;
+  tasks_audited_note: string;
+  findings: Finding[];
+  disclosure: {
+    status: string;
+    already_publicly_disclosed: boolean;
+    private_notice_date: string | null;
+    public_date: string | null;
+    public_url: string;
+  };
+  tool_version: string;
+  known_misses: string[];
+  reproduce: { doc: string; commands: string };
+  sources: string[];
+};
+
+const modules = import.meta.glob<{ default: LedgerEntry }>("../../data/ledger/*.json", {
+  eager: true,
+});
+const entries = Object.values(modules)
+  .map((mod) => mod.default)
+  .sort((a, b) => a.benchmark.localeCompare(b.benchmark));
+const base = import.meta.env.BASE_URL;
+---
+
+<Page
+  title="Ledger — Aethens"
+  description="Public record of audited benchmarks. Each entry is generated from a JSON file and names only findings that have already been disclosed."
+>
+  <section class="band aethens-blueprint">
+    <div class="rail page-head">
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Public Ledger · reproducible audit registry</p>
+      <h1 class="page-h1">Audited benchmarks, after disclosure.</h1>
+      <p class="page-sub">
+        This page is generated from <code>website/data/ledger/*.json</code>.
+        Each file is produced by <code>website/scripts/ledger.py</code> from
+        facts already recorded in the repository. The build fails if an entry is not marked
+        public, or if the waiting period in
+        <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>
+        has not passed. A listed finding is evidence from a harness run. It is not a proof
+        that the rest of the benchmark is sound. The narrative notes stay on the
+        <a class="prose-link" href={`${base}findings/`}>Findings</a> page.
+      </p>
+    </div>
+    <div class="rail kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-label">Public entries</div>
+        <div class="kpi-value accent">{entries.length}</div>
+        <div class="kpi-note">From website/data/ledger/*.json</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Verification rule</div>
+        <div class="kpi-value">Own harness</div>
+        <div class="kpi-note">Not Aethens’ grader alone</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Disclosure</div>
+        <div class="kpi-value">Public only</div>
+        <div class="kpi-note">Waiting period must have passed</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Reproduce</div>
+        <div class="kpi-value">docs/</div>
+        <div class="kpi-note">Commands copied from the source doc</div>
+      </div>
+    </div>
+  </section>
+
+  {
+    entries.map((entry) => (
+      <section class="band" id={entry.id}>
+        <div class="rail page-head">
+          <h2 class="sec-h2">{entry.benchmark}</h2>
+          <dl class="mt-6 grid gap-3" style="color:var(--ink-secondary);">
+            <div>
+              <dt class="kpi-label">Version or commit</dt>
+              <dd class="mt-1"><code>{entry.version_or_commit}</code></dd>
+            </div>
+            <div>
+              <dt class="kpi-label">Audit date</dt>
+              <dd class="mt-1">{entry.audit_date}</dd>
+            </div>
+            <div>
+              <dt class="kpi-label">Tasks audited</dt>
+              <dd class="mt-1">
+                {entry.tasks_audited === null ? "Not stated in the public write-up." : entry.tasks_audited}
+                <span class="block mt-1 text-sm" style="color:var(--ink-muted);">{entry.tasks_audited_note}</span>
+              </dd>
+            </div>
+            <div>
+              <dt class="kpi-label">Tool version</dt>
+              <dd class="mt-1">{entry.tool_version}</dd>
+            </div>
+            <div>
+              <dt class="kpi-label">Disclosure</dt>
+              <dd class="mt-1">
+                {entry.disclosure.status}
+                {entry.disclosure.public_date ? ` on ${entry.disclosure.public_date}` : ""}.
+                {" "}
+                <a class="prose-link" href={entry.disclosure.public_url}>{entry.disclosure.public_url}</a>
+              </dd>
+            </div>
+          </dl>
+
+          <h3 class="mt-8" style="font-size:1.125rem;">Findings by class</h3>
+          <div class="scroll-x mt-4">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Count</th>
+                  <th>Interval</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entry.findings.map((finding) => (
+                  <tr>
+                    <td>
+                      <code>{finding.class}</code>
+                      <p class="mt-2">{finding.summary}</p>
+                      {finding.instances && finding.instances.length > 0 && (
+                        <p class="mt-2" style="color:var(--ink-muted);">{finding.instances.join(", ")}</p>
+                      )}
+                    </td>
+                    <td>{finding.count}</td>
+                    <td>
+                      {finding.interval === null ? "Not published" : finding.interval}
+                      <span class="block mt-1" style="color:var(--ink-muted);">{finding.interval_note}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-8" style="font-size:1.125rem;">Known misses</h3>
+          <ul class="mt-4 list-disc pl-5 space-y-2" style="color:var(--ink-secondary);">
+            {entry.known_misses.map((miss) => (
+              <li>{miss}</li>
+            ))}
+          </ul>
+
+          <h3 class="mt-8" style="font-size:1.125rem;">How to reproduce</h3>
+          <p class="mt-4" style="color:var(--ink-secondary);">
+            Commands are copied from
+            <a class="prose-link" href={`https://github.com/beastrog/aethens/blob/main/${entry.reproduce.doc}`}>
+              {entry.reproduce.doc}
+            </a>.
+          </p>
+          <pre class="cmd mt-4" tabindex="0"><code>{entry.reproduce.commands}</code></pre>
+        </div>
+      </section>
+    ))
+  }
+</Page>
