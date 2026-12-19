@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ## [Unreleased]
 
 ### Added
+- CLI: `aethens audit` writes `summary.json` and `summary.md` (`aethens-summary/v1`) when it audits more than one task, or when `--summary-out DIR` is set. The summary lists tasks audited and skipped, findings per check and severity, the share of tasks with at least one error finding with a 95% Clopper-Pearson interval, and a KEEP/FIX/DROP verdict per task (OD7). It records tool version, seed and budget, and states that a clean result is not a proof that a verifier is sound. The per-task report stays `aethens-report/v2`. Schema: `docs/summary-schema.json`.
 - CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Builds on the importers merged in #3.
 - `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
 

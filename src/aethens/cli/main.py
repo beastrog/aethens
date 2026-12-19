@@ -54,6 +54,7 @@ from aethens.report import render_json, render_markdown
 from aethens.runner import DockerRunner, LocalRunner, Runner
 from aethens.runner.docker import LEDGER
 from aethens.scaffold import write_example
+from aethens.summary import build_summary, render_summary_json, render_summary_markdown
 from aethens.tb2convert import convert_tree
 
 ALL_CHECKS: dict[str, type[Check]] = {
@@ -94,6 +95,7 @@ examples:
   aethens init demo
   aethens audit demo --budget smoke --check C001
   aethens audit path/to/task --format markdown --fail-on warning
+  aethens audit path/to/tasks --summary-out /tmp/aethens-summary
   aethens probes demo --out /tmp/probes
   aethens convert-tb2 --tb2 /path/to/terminal-bench-2 --out /tmp/tb2
 
@@ -171,6 +173,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="run only this check (repeatable). Default: C001 through C007",
     )
     audit.add_argument("--output", help="write the report to this file instead of stdout")
+    audit.add_argument(
+        "--summary-out",
+        type=Path,
+        help=(
+            "directory for summary.json and summary.md (aethens-summary/v1). "
+            "Created if needed. A directory of tasks writes these files in the "
+            "working directory when this flag is omitted"
+        ),
+    )
     imp = sub.add_parser(
         "import", help="convert a public benchmark export (JSONL) into aethens-task/v1 directories"
     )
@@ -515,4 +526,32 @@ def _main(argv: list[str] | None) -> int:
             return EXIT_TOOL_ERROR
     else:
         print(text)
+    summary_dir = _summary_dir(args.summary_out, n_tasks=len(tasks))
+    if summary_dir is not None:
+        try:
+            _write_summary(summary_dir, report)
+        except OSError as exc:
+            print(f"aethens: error: cannot write summary in {summary_dir}: {exc}", file=sys.stderr)
+            return EXIT_TOOL_ERROR
+        except AethensError as exc:
+            _print_tool_error(exc)
+            return EXIT_TOOL_ERROR
     return exit_code_for(report, Severity(args.fail_on))
+
+
+def _summary_dir(summary_out: Path | None, *, n_tasks: int) -> Path | None:
+    """Where to write summary.json and summary.md. None means this run writes no summary."""
+    if summary_out is not None:
+        return summary_out
+    if n_tasks > 1:
+        return Path.cwd()
+    return None
+
+
+def _write_summary(directory: Path, report: Report) -> None:
+    if directory.exists() and not directory.is_dir():
+        raise SchemaError(f"{directory}: --summary-out must be a directory")
+    directory.mkdir(parents=True, exist_ok=True)
+    summary = build_summary(report)
+    (directory / "summary.json").write_text(render_summary_json(summary) + "\n", encoding="utf-8")
+    (directory / "summary.md").write_text(render_summary_markdown(summary) + "\n", encoding="utf-8")

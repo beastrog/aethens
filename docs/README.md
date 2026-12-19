@@ -22,6 +22,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [../README.md](../README.md) | Product overview, quickstart, published accuracy, comparison |
 | [task-format.md](task-format.md) | The `aethens-task/v1` directory layout Aethens reads |
 | [report-schema.json](report-schema.json) | The `aethens-report/v2` report schema |
+| [summary-schema.json](summary-schema.json) | The `aethens-summary/v1` batch summary schema |
 | [EXTERNAL_BENCH.md](EXTERNAL_BENCH.md) | External-bench method, ground truth, and generated results (HumanEval / HumanEval+) |
 | [../bench/external/README.md](../bench/external/README.md) | How to fetch, convert, and rerun the external bench |
 

@@ -8,6 +8,10 @@ wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
 installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
+- T3 batch summary on branch `feat/t3-batch-summary` (not merged). OD7 and OD12 recorded
+  2026-12-19. `aethens audit` writes `summary.json` and `summary.md` (`aethens-summary/v1`)
+  for a directory of tasks or with `--summary-out`. KEEP/FIX/DROP follows OD7. Report schema
+  stays `aethens-report/v2`. Golden: `bench/summary-golden.json` (bench, seed 0, budget smoke).
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
@@ -155,7 +159,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - Decide whether the CLI default of `--jobs` (min(CPU count, 4), previously 1) should stay.
   Under load, C002's host-wall-time budget can stop sooner. That default was not changed in the
   review follow-up; it is flagged for the owner.
-- Confirm exit code 3 semantics (D-032) and the agent-chosen limits (D-008, D-013).
+- OD12 (2026-12-19) confirmed exit code 3 semantics (D-032), the agent-chosen limits (D-008, D-013),
+  and Docker exit code 125 behavior (O3) for the v0.3.0 release notes. O3 is still not fixed.
 - Terms check, README cold read. Enable private vulnerability reporting now if it is not on
   (SECURITY.md relies on it). v0.2.0 is the current published release: PyPI (`pipx`, `uv tool`,
   and `pip install aethens` install 0.2.0) and GitHub tag `v0.2.0` (Marketplace action
@@ -173,11 +178,25 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - Ctrl-C and SIGTERM cancel tasks that have not started. Tasks already in the pool finish their
   remaining checks (so containers are still removed) and are not cached. That wait is the rest of
   the task, not only the verifier run in progress. SIGKILL can still leak a container.
-- Exit code 3 semantics are an agent decision (D-032); the owner should confirm.
+- Exit code 3 semantics (D-032) were confirmed by the owner on 2026-12-19 (OD12).
 - The external HumanEval bench is local only (not run in CI).
 - /work writes are not size-limited (review O1); a SIGKILLed Aethens leaves running containers (O2).
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
+
+## T3 batch summary (2026-12-19)
+
+Branch `feat/t3-batch-summary`, not merged. OD7 approved `aethens-summary/v1` and the KEEP/FIX/DROP
+rule. A multi-task `aethens audit`, or `--summary-out DIR`, writes `summary.json` and `summary.md`.
+The summary lists audited tasks with verdicts, skipped tasks with reasons (empty when every loaded
+task ran; a load error still aborts), findings per check and severity, the share of tasks with at
+least one error and a 95% Clopper-Pearson interval, tool version, seed, budget, and the limit that
+a clean result is not a proof that a verifier is sound. `docs/summary-schema.json` and
+`bench/summary-golden.json` (35 bench tasks, seed 0, budget smoke) are the schema and golden.
+`--jobs 1` and `--jobs 4` matched on the example tasks; a cache resume matched a clean run.
+`aethens-report/v2` is unchanged. Isolation, severities and thresholds are unchanged.
+
+Not done here: Action upload of the summary (X1), `--redact` (P3, OD11 open), T7 release notes.
 
 ## T4 generic SWE-style importer (2026-12-19)
 
@@ -189,7 +208,7 @@ aethens-task/v1 directories. Maps: `bench/real/maps/swebench-live.yaml`,
 2026-12-18 before any download. Instance files are not committed. The T4 decision is D-093 because
 D-090 already names the pytest-conftest change.
 
-Not done here: Harbor runner profile (OD6 open), batch KEEP/FIX/DROP (OD7 open), SWE-specific
+Not done here: Harbor runner profile (OD6 open), SWE-specific
 probe changes (OD8 open). Audit of imported SWE-bench-Live or SWE-rebench tasks is not claimed:
 a generated eval script runs the mapped test command only.
 
