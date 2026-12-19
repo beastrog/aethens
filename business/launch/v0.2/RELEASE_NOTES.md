@@ -1,6 +1,6 @@
 # Aethens 0.2.0
 
-A local CLI and GitHub Action that runs a task's verifier in Docker and reports what was checked. This release is ready to tag. Publishing the GitHub Release runs the PyPI workflow. Do not also upload the same files with twine.
+A local CLI and GitHub Action that runs a task's verifier in Docker and reports what was checked. Tagged and published on 2026-11-30 as git tag v0.2.0 and PyPI 0.2.0. Do not also upload the same files with twine.
 
 A clean report is not a proof that a verifier is sound.
 
@@ -18,7 +18,7 @@ Also in this tree since 0.1.0, and not in the 0.1.0 changelog section: `aethens 
 
 ## Upgrade notes
 
-- Install from the `v0.2.0` tag or, after this release is published, from PyPI. Until the tag exists, PyPI still serves 0.1.0.
+- `pip install aethens` installs 0.2.0. The git tag is `v0.2.0`.
 - Action example: `beastrog/aethens@v0.2.0`. The Action installs Aethens from the pinned checkout.
 - Report schema stays `aethens-report/v2`. The new do-nothing line is a coverage entry, not a new finding and not a schema change.
 - `aethens audit` isolation is unchanged: no network, capabilities dropped, no new privileges, non-root, read-only root filesystem.

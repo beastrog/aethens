@@ -70,3 +70,10 @@ class AuditConfigError(AethensError):
 
 class CacheError(AethensError):
     """The result cache could not be read or written, or an image fingerprint was unusable."""
+
+
+# --- importers --------------------------------------------------------------------------------
+
+
+class ImporterError(AethensError):
+    """A benchmark record could not be converted into an aethens-task/v1 directory."""
