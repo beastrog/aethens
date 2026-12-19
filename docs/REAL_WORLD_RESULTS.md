@@ -7,22 +7,50 @@ about Aethens' accuracy, not a list of other people's bugs.
 **Disclosure.** Per [DISCLOSURE.md](DISCLOSURE.md), findings about third-party benchmarks stay in
 the gitignored `audits/private/` directory until the maintainers have been told and the waiting
 period has passed. This page therefore gives per-check tallies and finding *classes*, never task
-ids or new defects. Nothing has been sent to anyone yet; drafts await the owner.
+ids, per-finding verdicts, or the disclosure draft. The owner approved naming MBPP+ and HumanEval+
+on this page. Notices for these two audits have not been sent; drafts stay in `audits/private/`.
 
-## What was run (27 Nov 2026)
+## What was run
+
+The first audits ran on 27 Nov 2026. Finding counts below were regenerated on 19 Dec 2026 on
+current `main` (seed 0, budget `standard`, checks C001 C002 C004 C006) with
+`bench/real/run_real.py` and `bench/real/tally_results.py`. Wall times are from that re-run.
 
 | benchmark (export) | licence | tasks | checks | wall time | tool errors |
 |---|---|---|---|---|---|
-| MBPP+ (HF `evalplus/mbppplus`) | Apache-2.0 (MBPP: CC-BY-4.0) | 378 | C001 C002 C004 C006 | 1144.8 s (6 workers) | 0 |
-| HumanEval+ (HF `evalplus/humanevalplus`) | Apache-2.0 (HumanEval: MIT) | 164 | C001 C002 C004 C006 | 704.9 s (5 workers) | 0 |
+| MBPP+ (HF `evalplus/mbppplus`) | Apache-2.0 (MBPP: CC-BY-4.0) | 378 | C001 C002 C004 C006 | 1232.8 s (4 workers) | 0 |
+| HumanEval+ (HF `evalplus/humanevalplus`) | Apache-2.0 (HumanEval: MIT) | 164 | C001 C002 C004 C006 | 769.1 s (4 workers) | 0 |
 
 Seed 0, budget `standard`, default sandbox (no network, read-only rootfs, non-root, 1 GiB, 1 CPU,
-256 pids). One host (8 vCPUs), shared with other Aethens jobs during the runs, so times are upper
-bounds. Per task: median 14.0 s (MBPP+) and 14.4 s (HumanEval+); slowest 341.6 s and 213.7 s.
-BigCodeBench and SWE-bench Verified import and run (see [importers.md](importers.md)); full audits
-of those are not done yet. Terminal-Bench 2: 0 of 89 tasks can run in the current sandbox (D-084).
+256 pids). Re-run host: 4 vCPUs. Per task: median 8.6 s (MBPP+) and 11.8 s (HumanEval+); slowest
+360.3 s and 212.0 s. The 27 Nov 2026 run on an 8-vCPU host recorded 1144.8 s (6 workers) and
+704.9 s (5 workers); those times are historical. BigCodeBench and SWE-bench Verified import and
+run (see [importers.md](importers.md)); full audits of those are not done yet. Terminal-Bench 2:
+0 of 89 tasks can run in the current sandbox (D-084).
+
+Regenerated finding counts (`tally_results.py`):
+
+| check | MBPP+ | HumanEval+ |
+|---|---|---|
+| C001 gold sanity | 1 | 1 |
+| C002 flakiness | 0 | 0 |
+| C006 over-specification | 0 | 0 |
+| C004 reported (D-065 + D-087, current default) | 17 | 5 |
+| C004 filtered as equivalent | 57 | 54 |
+| C004 unfiltered survivors (reported + filtered) | 74 | 59 |
+| C002 coverage | 378 golds, each 11/11 passes | 164 golds, each 11/11 passes |
+
+C002 standard budget needs 11 agreeing runs to state flake rate below 0.25 at 95% confidence.
+The MBPP+ C001 finding is exit 137 (out of memory) at 1 GiB; `reproduce_verdicts.py` reran that
+gold at 4 GiB and it passed (exit 0, not OOM). The HumanEval+ C001 finding is exit 1 at 1 GiB
+and still exit 1 at 4 GiB.
 
 ## Accuracy, every finding checked by hand
+
+The TP / FP / uncertain columns are the 27 Nov 2026 hand review. Per-finding verdicts stay in
+`audits/private/`. This checkout does not contain those files, so `tally_results.py --verdicts`
+was not rerun here. The finding counts those verdicts attach to match the regenerated table
+above, except the HumanEval+ filtered-survivor count (see the last row).
 
 Verdict scale: **TP** = a valid input (allowed by the statement and inside the task's own test
 domain) on which the accepted candidate is wrong, reproduced in the sandbox; **FP-equivalent** =
@@ -32,13 +60,13 @@ inputs the statement excludes; **uncertain** = the statement or the gold is ambi
 | check | benchmark | findings | TP | FP | uncertain | notes |
 |---|---|---|---|---|---|---|
 | C001 gold sanity | MBPP+ | 1 | 0 | 1 | 0 | FP from Aethens' 1 GiB limit: the gold passes with 4 GiB |
-| C001 gold sanity | HumanEval+ | 1 | 1 | 0 | 0 | matches a defect already reported publicly by others |
+| C001 gold sanity | HumanEval+ | 1 | 1 | 0 | 0 | gold still fails at 4 GiB; class already described below |
 | C002 flakiness | both | 0 | - | - | - | 542 golds, each 11/11 passes: flake rate < 0.25 at 95% |
 | C006 over-specification | both | 0 | - | - | - | |
 | C004 surviving mutants, no filter | MBPP+ | 74 | 16 | 52 (41 equiv., 11 out-of-domain) | 6 | precision 23.5% of decided |
-| C004 with D-065 filter | MBPP+ | 14 | 5 | 4 | 5 | 55.6%; keeps 5 of the 16 TPs |
-| C004 with D-065 + D-087 (PR #22, awaiting owner approval) | MBPP+ | 17 | 8 | 4 | 5 | 66.7%; keeps 8 of the 16 TPs |
-| C004 with D-065 filter | HumanEval+ | 5 | 2 | 3 (out-of-domain) | 0 | 30 more survivors filtered |
+| C004 with D-065 filter | MBPP+ | 14 | 5 | 4 | 5 | 55.6%; keeps 5 of the 16 TPs; 27 Nov, before D-087 |
+| C004 with D-065 + D-087 (PR #22, approved OD4, merged) | MBPP+ | 17 | 8 | 4 | 5 | 66.7%; keeps 8 of the 16 TPs |
+| C004 with D-065 + D-087 | HumanEval+ | 5 | 2 | 3 (out-of-domain) | 0 | 54 survivors filtered as equivalent (30 tasks) |
 
 Every TP was reproduced in the sandbox with `bench/real/reproduce_verdicts.py`: the task's full
 verifier accepts the mutant, and gold and mutant return different results on the stated input.
@@ -55,7 +83,7 @@ Classes of confirmed weaknesses (no task ids until disclosure):
    On MBPP+ the D-065 filter cut reported survivors from 74 to 14 and raised precision from 23.5%
    to 55.6%, but hid 11 of 16 confirmed TPs. Most hidden TPs differ from the gold on a single
    specific input that the input derivation does not produce.
-2. **A real bug in the filter (fix proposed as D-087, PR #22).** Golds that return objects without value equality
+2. **A real bug in the filter (fixed as D-087, PR #22, approved OD4).** Golds that return objects without value equality
    (`re.Match`) looked nondeterministic to the probe, so it kept only the inputs where they returned
    None and declared "return None" mutants equivalent. Comparing such objects by `repr`, and making
    the verdict inconclusive when the gold disagrees with itself, recovers 3 TPs and adds no FP.
@@ -78,9 +106,14 @@ docker build -t aethens-evalplus:py3.12 bench/real/images/evalplus
 uv run aethens import mbppplus bench/real/data/mbppplus.jsonl bench/real/tasks/mbppplus
 uv run aethens import humanevalplus bench/external/data/HumanEvalPlus.jsonl bench/real/tasks/heplus
 uv run python bench/real/run_real.py bench/real/tasks/mbppplus OUT \
-    --check C001 --check C002 --check C004 --check C006 --workers 6 --seed 0 --budget standard
+    --check C001 --check C002 --check C004 --check C006 --workers 4 --seed 0 --budget standard
+uv run python bench/real/tally_results.py OUT
+uv run python bench/real/tally_results.py OUT --verdicts VERDICTS.json
 uv run python bench/real/reproduce_verdicts.py OUT bench/real/tasks/mbppplus VERDICTS.json
 ```
 
-The manual verdict files (`verdicts.json`, one entry and reason per finding) are in
-`audits/private/` and will be published with the findings after disclosure.
+`bench/real/tally_results.py` regenerates the aggregate counts on this page from `run.json` and
+the per-task reports. `bench/real/reproduce_verdicts.py` reruns each manual true positive in the
+sandbox, and reruns each C001 gold at 4 GiB. The manual verdict files (`verdicts.json`, one entry
+and reason per finding) are in `audits/private/` and will be published with the findings after
+disclosure.

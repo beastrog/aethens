@@ -8,6 +8,7 @@ wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
 installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
+- Q5 / PR #23: merged `origin/main` into `docs/real-world-results`. Re-ran MBPP+ (378) and HumanEval+ (164) at seed 0, standard, C001 C002 C004 C006. `tally_results.py` regenerated finding counts: MBPP+ C001 1, C004 17 reported / 57 filtered / 74 unfiltered; HumanEval+ C001 1, C004 5 reported / 54 filtered / 59 unfiltered; C002 0 findings, 542 golds at 11/11; C006 0; tool errors 0. MBPP+ C001 gold passed at 4 GiB; HumanEval+ C001 gold still failed at 4 GiB. Per-finding verdicts remain in gitignored `audits/private/` and were not in this checkout, so the 27 Nov TP/FP tallies were not re-summed from `verdicts.json`. Benchmark names stay on `docs/REAL_WORLD_RESULTS.md` (owner-approved). No task ids published.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.

@@ -7,7 +7,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ### Added
 - CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Builds on the importers merged in #3.
 - `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
-- `docs/REAL_WORLD_RESULTS.md`: first audits of public benchmarks (MBPP+ 378 tasks, HumanEval+ 164 tasks) with every finding checked by hand and per-check TP/FP tallies; third-party findings stay private until disclosure. `bench/real/reproduce_verdicts.py` reproduces each manual true positive in the sandbox.
+- `docs/REAL_WORLD_RESULTS.md`: first audits of public benchmarks (MBPP+ 378 tasks, HumanEval+ 164 tasks) with every finding checked by hand and per-check TP/FP tallies; third-party findings stay private until disclosure. `bench/real/reproduce_verdicts.py` reproduces each manual true positive in the sandbox. `bench/real/tally_results.py` regenerates the aggregate counts from `run.json` and the per-task reports.
 
 ## [0.2.0] - 2026-11-30
 
