@@ -1,9 +1,13 @@
 """Docker runner: the default and the only mode that isolates task code from the host.
 
-Every run uses: --network none, memory and memory-swap limits (no swap), --cpus, --pids-limit,
+Every default run uses: --network none, memory and memory-swap limits (no swap), --cpus,
+--pids-limit,
 a read-only root filesystem with a size-limited tmpfs on /tmp, --cap-drop ALL,
 --security-opt no-new-privileges, a non-root user, --pull never, and a bind mount of a disposable
-copy of the task as /work. The container is always removed and the copy always deleted, including
+copy of the task as /work. The opt-in ``harbor`` profile (CLI ``--profile harbor`` only) keeps
+--network none, the resource limits, --cap-drop ALL, no-new-privileges and --pull never, and
+instead runs as root with a writable container layer. Dependencies must already be in the image.
+The container is always removed and the copy always deleted, including
 on timeouts and exceptions. The docker CLI is called with argument lists only.
 
 Timeout accounting (D-064): ``timeout_s`` limits the verifier's run time inside the container, not
@@ -158,12 +162,29 @@ class CleanupLedger:
 LEDGER = CleanupLedger()
 
 
+_PROFILES = ("default", "harbor")
+# Harbor profile (D-084 option (a), OD6): root inside the container, writable layer,
+# dependencies already in the image. Network stays off.
+HARBOR_USER = "0:0"
+
+
 class DockerRunner:
     mode = "docker"
 
-    def __init__(self, docker_bin: str = "docker", tmp_root: Path | None = None) -> None:
+    def __init__(
+        self,
+        docker_bin: str = "docker",
+        tmp_root: Path | None = None,
+        profile: str = "default",
+    ) -> None:
+        if profile not in _PROFILES:
+            raise RunnerError(
+                f"unknown runner profile {profile!r}; expected one of: {', '.join(_PROFILES)}"
+            )
         self.docker_bin = docker_bin
         self.tmp_root = tmp_root
+        self.profile = profile
+        self.mode = "docker" if profile == "default" else "docker-harbor"
         self._checked = False
 
     # --- availability -------------------------------------------------------------------------
@@ -179,8 +200,9 @@ class DockerRunner:
 
     # --- argv ---------------------------------------------------------------------------------
 
-    @staticmethod
-    def _user() -> str:
+    def _user(self) -> str:
+        if self.profile == "harbor":
+            return HARBOR_USER
         uid, gid = os.getuid(), os.getgid()
         if uid == 0 or gid == 0:
             return NOBODY
@@ -212,7 +234,12 @@ class DockerRunner:
             f"{lim.cpus}",
             "--pids-limit",
             str(lim.pids),
-            "--read-only",
+        ]
+        # Default sandbox: read-only root. Harbor profile (OD6): writable container layer
+        # so Harbor verifiers can write /logs and other root paths. --network none stays.
+        if self.profile != "harbor":
+            argv.append("--read-only")
+        argv += [
             "--tmpfs",
             f"/tmp:rw,nosuid,nodev,size={lim.tmpfs_mb}m",  # noqa: S108 - container tmpfs
             "--cap-drop",
@@ -291,7 +318,7 @@ class DockerRunner:
             work = tmp / "work"
             work.mkdir()
             build_workdir(spec.layers, work)
-            if self._user() == NOBODY:
+            if self.profile != "harbor" and self._user() == NOBODY:
                 _open_up(work)
             argv = self.build_argv(spec, work, name)
             return self._execute(spec, argv, name)

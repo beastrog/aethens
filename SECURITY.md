@@ -28,10 +28,24 @@ What Aethens does (src/aethens/runner/docker.py, tested in tests/test_runner_doc
   or ids that could be read as command-line options.
 - The host environment is not passed into containers.
 
+## Harbor profile
+
+`--profile harbor` is off by default and can be selected only on the command line
+(`DockerRunner.__init__` and `aethens.cli.main`). A task file cannot turn it on
+(`load_task` in `src/aethens/adapters/task_loader.py`).
+
+`DockerRunner.build_argv` in `src/aethens/runner/docker.py` still passes
+`--network none`, `--pull never`, memory, CPU and pids limits, `--cap-drop ALL`,
+and `--security-opt no-new-privileges`. It omits `--read-only` and sets
+`--user 0:0` (`DockerRunner._user`, `HARBOR_USER`). Dependencies must already be
+baked into the image. Use this profile only on a disposable machine. Details:
+[docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md).
+
 What it does not protect against:
 
 - Container escapes through kernel or Docker vulnerabilities. Docker is not a perfect boundary. For
   hostile inputs, run Aethens in a disposable VM.
+- The opt-in harbor profile, which runs as root with a writable container layer.
 - Resource use within the limits (for example a task that burns its full CPU and time budget).
 - Disk use in `/work`. The disposable copy is a bind mount of a host directory, so writes there are
   not limited by the read-only root filesystem or the `/tmp` size limit: a task can fill the disk

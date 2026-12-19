@@ -32,7 +32,10 @@ It does not mean the verifier is sound.
 - The GitHub Action pulls images and may install packages. Use the CLI on the
   air-gapped machine.
 - Harbor / Terminal-Bench 2 tasks need the network at test time under the
-  current sandbox ([importers.md](importers.md)). They are out of this path.
+  default sandbox ([importers.md](importers.md)). The opt-in `--profile harbor`
+  still uses `--network none`, but it expects dependencies already baked into
+  the image and is documented for disposable machines. This offline page covers
+  the default sandbox path.
 - There is no `aethens summarize` command and no `aethens-summary/v1` batch
   file on this tree. Summarising means reading the `aethens-report/v2` JSON
   or Markdown that `aethens audit` already writes. A later batch summary, if
