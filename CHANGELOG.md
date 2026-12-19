@@ -6,6 +6,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ### Added
 - CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Builds on the importers merged in #3.
+- Site: `/ledger/` is generated from `website/data/ledger/*.json`. The two seed entries are the already-public Terminal-Bench 2 issue 107 and SWE-bench issue 733 notes. `website/scripts/ledger.py` writes those files from verified repository sources and fails the website build if an entry is not public or its `docs/DISCLOSURE.md` waiting period has not passed.
 - `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
 
 ## [0.2.0] - 2026-11-30
