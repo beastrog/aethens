@@ -9,11 +9,19 @@ installs 0.2.0. Do not twine-upload the same files.
 
 ## Decisions needed
 
-None for T5. OD6 was recorded on 2026-12-19.
+- X3 Harbor contact (owner): `docs/proposals/harbor.md` is written and the local demo
+  commands were run. Whether and how to contact the Harbor maintainers is still the
+  owner's decision. Agents do not send that contact (AGENTS.md rule 12). Options are
+  listed at the end of the proposal. Recommendation: do not send this public file to
+  Harbor until the owner chooses a contact path.
+- T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
 - T2 (SWE-specific probes) is on branch `feat/t2-swe-probes`, not merged. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T2 stays TODO in `ROADMAP.yaml` until the PR is merged. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
 - `make check` on this branch after merging `main` at `b8f176e`: ruff, `mypy --strict`, 506 tests, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130. Existing 35 bench tasks kept the same finding ids, checks and severities. New T2 fixtures: `weak-patch-hunk`, `ctrl-patch-hunk`, `hack-wrapped-pytest`, `ctrl-wrapped-pytest`. Info findings on controls rose from 8 to 15 because the new controls are not `python -m unittest` tasks (C005) and the patch-gold controls have no Python gold for C004/C006. `bench/results.json` `tool_version` is 0.2.0, the package version. Patch-hunk findings record a stable `candidate_path` such as `gold/solution.patch#drop-hunk-0`. Candidates whose patch equals the gold, or duplicates an earlier candidate, are skipped.
+- X3: wrote `docs/proposals/harbor.md` and the original demo under
+  `docs/proposals/harbor-demo/`. No Harbor importer, runner profile, check, or
+  isolation change. Harbor `harbor check` was not executed.
 - T5: opt-in `--profile harbor` (D-084 option (a), OD6). Off by default, CLI-only, `--network none` kept, documented for disposable machines. Default sandbox tests unchanged. C003 reports the issue-107 decoy calendar on the local fixture `tests/fixtures/issue-107-decoy` when audited with `--profile harbor`. Terminal-Bench 2 coverage is a static/dry-run report (`docs/tb2-harbor-coverage.md`): 86 of 89 tasks can run after dependencies are baked; 3 cannot, with reasons. Live Docker coverage of the 89 tasks was not run: the task images were not pulled. Exact local commands are in that report.
 - L1 ledger page: `website/src/pages/ledger.astro` is generated from `website/data/ledger/*.json`. Those files are produced by `website/scripts/ledger.py` from `website/data/ledger-src/` after cited strings are checked against README, `docs/reproduce-findings.md`, and `docs/DISCLOSURE.md`. Seed entries are Terminal-Bench 2 issue 107 and SWE-bench issue 733. Tasks-audited counts and intervals are recorded as not stated, because the public write-up does not give them. `npm run build` and pytest fail if an entry is not public or the 14-day disclosure wait has not passed, unless the finding is already publicly disclosed. Linked from the site header, README, and findings page. `make check` and `npm run build` passed locally on this branch. Not merged.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
@@ -218,8 +226,28 @@ Not part of `make check`. No network inside the unit tests. `bench/real/fetch_re
 
 The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
 
+## X3 Harbor proposal demo (2026-12-19)
+
+Local run on this checkout, branch `cursor/x3-harbor-proposal-0916`, Aethens 0.2.0,
+Docker Engine 29.1.3, image `python:3.12-slim`
+(`sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`).
+Commands are the ones in `docs/proposals/harbor.md`. Observed:
+
+- `sign-harbor` scan: `writes_outside_workdir: true`, `runs_in_aethens_sandbox: false`
+- `tb2-shaped` scan: `tests_need_network: true`, `writes_outside_workdir: true`,
+  `runs_in_aethens_sandbox: false`
+- mapped audit of `/tmp/aethens-sign-demo` with C001 and C003, seed 0, budget smoke:
+  exit 1; C003 error, invalid candidate `no-zero` accepted; C001 coverage named the
+  rejected starter as the do-nothing baseline
+
+`harbor check` was not run. No Terminal-Bench 2 task was converted for this demo.
+X3 stays in review until the owner decides the Harbor contact question. The
+proposal and demo can merge without that contact.
+
 ## Not verified
 - T2 local SWE-bench Verified runs of the seven issue-733 pytest instances and of `sympy__sympy-14248`. Instance files stay out of git, and this session did not pull the `sweb.eval` images. Fixture and unit tests cover the probe shapes. A later T1/T2 local run should record C007 on each of the seven instances, including whether `sphinx-doc__sphinx-9711` is missed because its eval script invokes `tox`.
+- Harbor `harbor check` / Terminal-Bench `/review` on the X3 synthetic task (needs
+  Harbor, a judge agent, and model credentials; not run).
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
   Both are in the cache key either way. A `docker load` image with an empty `RepoDigests` is
