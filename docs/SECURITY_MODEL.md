@@ -82,7 +82,8 @@ checks these strings. Details that match the function:
   image raises `ContainerStartError` from `DockerRunner._execute`.
 - `--entrypoint ""` clears the image ENTRYPOINT so the explicit verifier
   command runs. Images such as `bigcodebench/bigcodebench-evaluate` otherwise
-  intercept that command. Isolation flags are unchanged.
+  intercept that command. An ENTRYPOINT that only prepared the environment is
+  also skipped. Isolation flags are unchanged.
 
 ## Harbor profile (`--profile harbor`)
 

@@ -17,7 +17,7 @@ installs 0.2.0. Do not twine-upload the same files.
 - T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
-- Docker / SWE harness dogfood fixes (this branch): `--entrypoint ""` on default and harbor `docker run` argv; dynamic Python in `swe_verify.sh`; imported `test_patch` applied when the eval script does not already apply it; patched work copy and `src/` prepended on `PYTHONPATH`. Isolation flags unchanged. Live BigCodeBench and SWE-bench-Live image audits were not re-run here.
+- Docker / SWE harness fixes: `--entrypoint ""` on default and harbor `docker run` argv; dynamic Python in `swe_verify.sh`; imported `test_patch` applied when the eval script does not already apply it, then committed in the disposable copy so solution-patch fallbacks cannot drop it; patched work copy and `src/` prepended on `PYTHONPATH`. Isolation flags unchanged. Live BigCodeBench and SWE-bench-Live image audits were not re-run here.
 - X3: wrote `docs/proposals/harbor.md` and the original demo under
   `docs/proposals/harbor-demo/`. No Harbor importer, runner profile, check, or
   isolation change. Harbor `harbor check` was not executed.

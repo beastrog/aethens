@@ -32,7 +32,8 @@ writable container. `aethens.sandbox.swe_harness` bridges that without loosening
 1. it copies the image's `/testbed` (with `.git`) into the disposable work directory;
 2. applies `tests/swe_test.patch` when that file is present and the eval script does not already
    contain the same patch (SWE-bench-Live keeps `test_patch` separate from `test_cmds`; official
-   SWE-bench eval scripts already apply it);
+   SWE-bench eval scripts already apply it), then commits that tree in the disposable copy so a
+   later reset during solution-patch fallbacks cannot drop the test patch;
 3. applies `solution.patch` with the official fallbacks (git apply, `--3way`, `--reject`,
    `patch --fuzz=5`); no patch (the starter) means the unsolved repository;
 4. runs the official eval script with three mechanical changes, all printed in the log:

@@ -5,9 +5,9 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ## [Unreleased]
 
 ### Fixed
-- Docker runner: `DockerRunner.build_argv` now passes `--entrypoint ""` for the default and harbor profiles so an image `ENTRYPOINT` (for example `bigcodebench/bigcodebench-evaluate`) cannot intercept the verifier command. Isolation flags are unchanged.
+- Docker runner: `DockerRunner.build_argv` now passes `--entrypoint ""` for the default and harbor profiles so an image `ENTRYPOINT` (for example `bigcodebench/bigcodebench-evaluate`) cannot intercept the verifier command. Isolation flags are unchanged. An image ENTRYPOINT that only prepared the environment (conda activate, PATH) is also skipped; the verifier command must be self-contained.
 - SWE harness: `swe_verify.sh` resolves Python from `/opt/miniconda3/envs/testbed/bin/python`, `/opt/miniconda3/bin/python`, `python3`, then `python`, instead of hardcoding `/opt/miniconda3/bin/python`. SWE-bench-Live images that only ship `python3` can start the harness.
-- SWE importer and harness: imported tasks keep `test_patch` as `tests/swe_test.patch`. The harness applies it before the test command when the eval script does not already contain that patch, matching SWE-bench-Live evaluation. Official SWE-bench eval scripts that already apply `test_patch` are left unchanged.
+- SWE importer and harness: imported tasks keep `test_patch` as `tests/swe_test.patch`. The harness applies it before the test command when the eval script does not already contain that patch, matching SWE-bench-Live evaluation, then commits that tree in the disposable copy so a later `git checkout -- .` during solution-patch fallbacks cannot drop it. Official SWE-bench eval scripts that already apply `test_patch` are left unchanged.
 - SWE harness: the patched disposable copy and `copy/src` go first on `PYTHONPATH`, so an editable install of `/testbed` cannot shadow the candidate or gold tree.
 
 ### Added

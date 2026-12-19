@@ -38,7 +38,10 @@ VERIFY_SH = """#!/bin/bash
 # The harness creates .swe_testbed; missing PYTHONPATH entries are ignored by Python.
 _copy="${PWD}/.swe_testbed"
 # Missing directories on PYTHONPATH are ignored; src/ is included when the copy has it.
-PYTHONPATH="${_copy}/src:${_copy}${PYTHONPATH:+:$PYTHONPATH}"
+PYTHONPATH="${_copy}${PYTHONPATH:+:$PYTHONPATH}"
+if [ -d "${_copy}/src" ]; then
+  PYTHONPATH="${_copy}:${_copy}/src${PYTHONPATH:+:$PYTHONPATH}"
+fi
 export PYTHONPATH
 
 _python=""

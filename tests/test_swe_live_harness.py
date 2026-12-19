@@ -54,6 +54,17 @@ SOLUTION_PATCH = """diff --git a/lib.py b/lib.py
 +VALUE = "gold"
 """
 
+# Context differs from the tree by a trailing space, so git apply fails and
+# `patch --fuzz=5` is the method that succeeds.
+FUZZ_SOLUTION_PATCH = """diff --git a/lib.py b/lib.py
+--- a/lib.py
++++ b/lib.py
+@@ -1,2 +1,2 @@
+ VALUE = "base"
+-KEEP = 1
++KEEP = 2
+"""
+
 LIVE_ROW = {
     "instance_id": "octo__octo-7",
     "repo": "octo/octo",
@@ -277,6 +288,62 @@ def test_harness_does_not_reapply_test_patch_already_in_eval_script(
     monkeypatch.setattr(swe_harness, "HERE", str(tests))
     monkeypatch.chdir(work)
     assert swe_harness.main() == 0
+
+
+def test_test_patch_survives_solution_fuzz_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed git apply of solution.patch must not reset away swe_test.patch."""
+    testbed = tmp_path / "image-testbed"
+    testbed.mkdir()
+    (testbed / "pkg.py").write_text('VALUE = "base"\n', encoding="utf-8")
+    (testbed / "lib.py").write_text('VALUE = "base" \nKEEP = 1\n', encoding="utf-8")
+    _git(testbed, "init")
+    _git(testbed, "add", "pkg.py", "lib.py")
+    _git(testbed, "commit", "-m", "base")
+    work = tmp_path / "work"
+    tests = work / "tests"
+    tests.mkdir(parents=True)
+    (work / "solution.patch").write_text(FUZZ_SOLUTION_PATCH, encoding="utf-8")
+    (tests / "swe_test.patch").write_text(TEST_PATCH, encoding="utf-8")
+    (tests / "swe_spec.json").write_text(
+        json.dumps(
+            {
+                "instance_id": "octo__octo-7",
+                "log_parser": "parse_log_pytest",
+                "FAIL_TO_PASS": ["pkg.py::marker"],
+                "PASS_TO_PASS": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tests / "swe_eval.sh").write_text(
+        "#!/bin/bash\n"
+        "set -uxo pipefail\n"
+        "cd /testbed\n"
+        ": '>>>>> Start Test Output'\n"
+        "python -c \"import pkg, lib; print('PASSED pkg.py::marker' if "
+        "getattr(pkg, 'TEST_MARK', '') == 'from-test-patch' and lib.KEEP == 2 "
+        "else 'FAILED pkg.py::marker')\"\n"
+        ": '>>>>> End Test Output'\n",
+        encoding="utf-8",
+    )
+    real_copytree = shutil.copytree
+
+    def copy_from_fake_testbed(src: Any, dst: Any, *args: Any, **kwargs: Any) -> Any:
+        if src == swe_harness.TESTBED:
+            src = str(testbed)
+        return real_copytree(src, dst, *args, **kwargs)
+
+    monkeypatch.setattr("aethens.sandbox.swe_harness.shutil.copytree", copy_from_fake_testbed)
+    monkeypatch.setattr(swe_harness, "HERE", str(tests))
+    monkeypatch.chdir(work)
+    rc = swe_harness.main()
+    copied_pkg = (work / ".swe_testbed" / "pkg.py").read_text(encoding="utf-8")
+    copied_lib = (work / ".swe_testbed" / "lib.py").read_text(encoding="utf-8")
+    assert "TEST_MARK" in copied_pkg
+    assert "KEEP = 2" in copied_lib
+    assert rc == 0
 
 
 def test_patched_copy_precedes_shadowed_base_directory(tmp_path: Path) -> None:

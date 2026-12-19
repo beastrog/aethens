@@ -9,7 +9,8 @@ instance's eval_script) under Aethens' sandbox, which is read-only, non-root and
    root filesystem is read-only;
 2. if ``tests/swe_test.patch`` is present and the eval script does not already apply that patch
    (SWE-bench-Live keeps ``test_patch`` separate from ``test_cmds``), apply it with the same
-   fallbacks as the official harness;
+   fallbacks as the official harness, then commit that tree in the disposable copy so a later
+   ``git checkout -- .`` during solution-patch fallbacks cannot drop the test patch;
 3. if the work directory holds ``solution.patch`` (the gold overlay or a candidate), apply it with
    the same fallbacks as the official harness (git apply, --3way, --reject, patch --fuzz=5);
 4. run the instance's official eval script with three mechanical changes, each printed in the log:
@@ -152,6 +153,41 @@ def apply_patch(copy: str, patch: str) -> tuple[bool, str]:
     return False, "\n".join(log)
 
 
+def commit_copy(copy: str, message: str) -> tuple[bool, str]:
+    """Record the current tree as HEAD in the disposable copy.
+
+    ``apply_patch`` resets tracked files to HEAD after a failed attempt. Committing the
+    test patch first keeps that reset from dropping it when the solution patch needs a
+    fallback apply method.
+    """
+    add = subprocess.run(
+        ["git", "add", "-A"],
+        cwd=copy,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        check=False,
+    )
+    commit = subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=aethens",
+            "-c",
+            "user.email=aethens@localhost",
+            "commit",
+            "--no-gpg-sign",
+            "-m",
+            message,
+        ],
+        cwd=copy,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        check=False,
+    )
+    log = (add.stdout + commit.stdout).decode("utf-8", "replace")
+    return add.returncode == 0 and commit.returncode == 0, log
+
+
 def grade(content: str, spec: dict[str, Any]) -> tuple[bool, dict[str, object]]:
     """swebench 5.0.2 get_logs_eval + get_eval_tests_report + get_resolution_status (FULL only)."""
     parser = g.PARSER_REGISTRY[str(spec["log_parser"])]
@@ -218,6 +254,13 @@ def main() -> int:
             if not ok:
                 sys.stderr.write(
                     f"aethens-swe: {g.APPLY_PATCH_FAIL}: swe_test.patch did not apply\n"
+                )
+                return 1
+            committed, commit_log = commit_copy(copy, "aethens: apply swe_test.patch")
+            sys.stdout.write(commit_log + "\n")
+            if not committed:
+                sys.stderr.write(
+                    "aethens-swe: could not commit swe_test.patch in the disposable copy\n"
                 )
                 return 1
     patch = os.path.join(work, "solution.patch")
