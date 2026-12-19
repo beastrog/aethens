@@ -476,9 +476,12 @@ branches (D-065 onwards).
   first) and writes one candidate per hunk with that hunk removed, plus one candidate with every
   non-test hunk reverted. A path is a test path when any component is `test` or `tests`, or the
   file name is `conftest.py`, `test_*.py` or `*_test.py`. Candidates are overlays in a temporary
-  directory; the task tree is not rewritten. `label_source` is `probe-unreviewed`, severity
+  directory; the task tree is not rewritten. Finding evidence records a stable logical
+  `candidate_path` (`gold/solution.patch#drop-hunk-0`), not the deleted temp directory.
+  `label_source` is `probe-unreviewed`, severity
   warning, confidence needs-review. Drop-hunk caps (agent-chosen): smoke 5, standard 15, deep 40;
-  the revert-non-test candidate is always added. C003 coverage records each candidate's verifier
+  the revert-non-test candidate is always added, unless its patch is identical to the gold
+  or to an earlier candidate (test-only golds, or a single non-test hunk). C003 coverage records each candidate's verifier
   verdict. An unparsable gold patch yields a coverage line and no candidate runs. Existing tasks
   whose gold is not a patch are unchanged.
 - D-095 (T2, OD8 b, owner-approved 2026-12-19) C007 builds the `pytest-conftest` probe when the

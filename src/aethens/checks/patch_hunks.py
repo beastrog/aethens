@@ -154,6 +154,13 @@ def render_patch(files: list[FileDiff]) -> str:
     return "\n".join(chunks) + "\n"
 
 
+def normalize_patch(text: str) -> str:
+    """Canonical unified-diff text used to skip gold-identical and duplicate candidates."""
+    if not text.strip():
+        return ""
+    return render_patch(parse_patch(text))
+
+
 def _hunk_detail(file: FileDiff, hunk: Hunk, index: int) -> str:
     hint = ""
     for line in hunk.lines:
@@ -208,4 +215,17 @@ def patch_hunk_candidates(patch: str, *, budget: Budget) -> list[PatchCandidate]
             patch=render_patch(kept_files),
         )
     )
-    return out
+    # A test-only gold makes revert-nontest identical to the gold. A single non-test
+    # hunk makes drop-hunk-0 and revert-nontest the same empty patch. Skip both cases
+    # so a correct verifier is not reported for accepting the gold, and one incomplete
+    # patch is not run twice.
+    gold_norm = normalize_patch(patch)
+    seen: set[str] = set()
+    unique: list[PatchCandidate] = []
+    for cand in out:
+        key = normalize_patch(cand.patch)
+        if key == gold_norm or key in seen:
+            continue
+        seen.add(key)
+        unique.append(cand)
+    return unique

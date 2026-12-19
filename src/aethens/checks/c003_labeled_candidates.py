@@ -174,7 +174,12 @@ class C003LabeledCandidates(Check):
                 result = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
                 verdicts.append(f"{probe.name}={describe(result)}")
                 if result.passed:
-                    findings.append(self._patch_finding(task, ctx, cand, probe, result, hs))
+                    # The overlay lives in a TemporaryDirectory that is deleted after the
+                    # run. Record a stable logical path so two identical audits match.
+                    logical = f"{patch_path.relative_to(task.root).as_posix()}#{probe.name}"
+                    findings.append(
+                        self._patch_finding(task, ctx, cand, probe, result, hs, logical)
+                    )
         coverage = [
             Coverage(
                 check_id=self.id,
@@ -204,6 +209,7 @@ class C003LabeledCandidates(Check):
         probe: PatchCandidate,
         result: RunResult,
         hs: str,
+        candidate_path: str,
     ) -> Finding:
         relies = RELIES.format(label=cand.label.value, source=cand.label_source.value)
         detail = (
@@ -224,7 +230,7 @@ class C003LabeledCandidates(Check):
                 [result],
                 f"{describe(result)}: expected a failure",
                 {
-                    "candidate_path": cand.path.as_posix(),
+                    "candidate_path": candidate_path,
                     "label": cand.label.value,
                     "label_source": cand.label_source.value,
                     "probe_kind": probe.kind,

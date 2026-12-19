@@ -118,3 +118,24 @@ def test_probe_unreviewed_label_cannot_be_confirmed() -> None:
     from aethens.models import confidence_for
 
     assert confidence_for(LabelSource.PROBE_UNREVIEWED) is Confidence.NEEDS_REVIEW
+
+
+def test_c003_patch_hunk_findings_are_deterministic(tmp_path: Path) -> None:
+    """Two identical C003 runs must emit the same finding JSON, including candidate_path."""
+    task = load_task(_write_patch_task(tmp_path / "patch-matadd"))
+
+    def decide(spec: RunSpec, _i: int) -> RunResult:
+        if overlay_name(spec) == "starter":
+            return result(1)
+        return result(0)
+
+    first, _ = C003LabeledCandidates().run_with_coverage(task, ctx(FakeRunner(decide)))
+    second, _ = C003LabeledCandidates().run_with_coverage(task, ctx(FakeRunner(decide)))
+    assert first, "accepted patch-hunk candidates must produce findings"
+    assert [f.to_dict() for f in first] == [f.to_dict() for f in second]
+    for finding in first:
+        path = finding.evidence.extra["candidate_path"]
+        assert path.startswith("gold/solution.patch#")
+        assert "aethens-hunk-" not in path
+        assert not path.startswith("/")
+        assert path == f"gold/solution.patch#{finding.evidence.subject.removeprefix('candidate:')}"

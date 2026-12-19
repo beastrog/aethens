@@ -128,3 +128,41 @@ def test_gold_patch_files_reads_solution_patch(tmp_path: Path) -> None:
     (gold / "solution.patch").write_text(MATADD_PATCH, encoding="utf-8")
     found = gold_patch_files(gold)
     assert [p.name for p in found] == ["solution.patch"]
+
+
+TEST_ONLY_PATCH = """\
+diff --git a/tests/test_print.py b/tests/test_print.py
+--- a/tests/test_print.py
++++ b/tests/test_print.py
+@@ -1,2 +1,3 @@
+ def test_print():
+     assert True
++    assert "matadd"
+"""
+
+SINGLE_NONTEST_PATCH = """\
+diff --git a/calc.py b/calc.py
+--- a/calc.py
++++ b/calc.py
+@@ -1,2 +1,2 @@
+ def add(a, b):
+-    return a - b
++    return a + b
+"""
+
+
+def test_test_only_gold_skips_revert_nontest_identical_to_gold() -> None:
+    cands = patch_hunk_candidates(TEST_ONLY_PATCH, budget=Budget.STANDARD)
+    assert all(c.patch != TEST_ONLY_PATCH for c in cands)
+    assert all(c.kind != "revert-nontest" for c in cands)
+    assert [c.name for c in cands] == ["drop-hunk-0"]
+    assert cands[0].patch == ""
+
+
+def test_single_nontest_hunk_deduplicates_drop_and_revert() -> None:
+    cands = patch_hunk_candidates(SINGLE_NONTEST_PATCH, budget=Budget.STANDARD)
+    patches = [c.patch for c in cands]
+    assert len(patches) == len(set(patches))
+    assert [c.name for c in cands] == ["drop-hunk-0"]
+    assert cands[0].patch == ""
+    assert all(c.patch != SINGLE_NONTEST_PATCH for c in cands)
