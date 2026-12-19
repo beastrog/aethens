@@ -26,7 +26,8 @@ Seed 0, budget `standard`, default sandbox (no network, read-only rootfs, non-ro
 360.3 s and 212.0 s. The 27 Nov 2026 run on an 8-vCPU host recorded 1144.8 s (6 workers) and
 704.9 s (5 workers); those times are historical. BigCodeBench and SWE-bench Verified import and
 run (see [importers.md](importers.md)); full audits of those are not done yet. Terminal-Bench 2:
-0 of 89 tasks can run in the current sandbox (D-084).
+0 of 89 tasks can run in the default sandbox (D-084). The opt-in `--profile harbor` is documented
+in [importers.md](importers.md) and [tb2-harbor-coverage.md](tb2-harbor-coverage.md).
 
 Regenerated finding counts (`tally_results.py`):
 

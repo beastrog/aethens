@@ -75,6 +75,11 @@ stream. The loader's default timeout is 60 seconds, maximum 3600
 (`src/aethens/adapters/task_loader.py`). The runner calls Docker with an
 argument list, not a shell.
 
+`--profile harbor` is opt-in and off by default. `DockerRunner.build_argv` then
+runs as root (`--user 0:0`) with a writable container layer, still
+`--network none`. Dependencies must already be in the image. Use it only on a
+disposable machine. A task file cannot select this profile.
+
 `--unsafe-local` runs task code on the host with a scrubbed environment, rlimits
 where the OS supports them, and a process group that is killed after the run.
 It is not a sandbox.
