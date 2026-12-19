@@ -100,6 +100,7 @@ files = [
   "bench/real/verify_c004.py",
   "bench/tbench/convert_tb2.py",
   "bench/tbench/run_tb2.py",
+  "bench/tbench/harbor_coverage.py",
   "website/scripts/ledger.py",
 ]
 mypy_path = ["bench/external"]

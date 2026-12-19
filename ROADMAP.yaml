@@ -75,7 +75,7 @@ owner_decisions:
       Approve option (a): opt-in, off by default, selectable only on the command line and never by a
       task file, documented for disposable machines. Without it 0 of 89 Terminal-Bench 2 tasks can
       run, and Harbor is the task format many environment builders use.
-    status: OPEN
+    status: DECIDED
   - id: OD7
     question: "Approve a new batch summary schema aethens-summary/v1 and its KEEP/FIX/DROP rule, with the report schema aethens-report/v2 unchanged?"
     decide_by: "2026-12-27"
@@ -351,7 +351,7 @@ phases:
           - "a coverage report states how many of the 89 Terminal-Bench 2 tasks run under the profile, with reasons for the rest"
           - "in a local run, the issue-107 decoy calendar, given as an owner-reviewed invalid candidate, is reported by C003 as a false accept"
           - "SECURITY.md and docs/SECURITY_MODEL.md describe the profile and say to use it on disposable machines"
-        status: TODO
+        status: IN_PROGRESS
       - id: T6
         title: "Throughput numbers and budget defaults"
         owner: agent

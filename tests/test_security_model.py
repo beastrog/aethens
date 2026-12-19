@@ -31,6 +31,9 @@ def test_security_model_cites_the_runner_and_states_open_items() -> None:
     assert "DockerRunner.build_argv" in text
     assert "DockerRunner._user" in text
     assert "DockerRunner.run" in text
+    assert "--profile harbor" in text
+    assert "disposable machine" in text
+    assert "0:0" in text
     for flag in _FLAGS:
         assert flag in text, flag
     for item in ("O1", "O2", "O3"):
