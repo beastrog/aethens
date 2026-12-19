@@ -7,7 +7,18 @@ Tagged and published on 2026-11-30. GitHub Release
 wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
 installs 0.2.0. Do not twine-upload the same files.
 
+## Decisions needed
+
+- X3 Harbor contact (owner): `docs/proposals/harbor.md` is written and the local demo
+  commands were run. Whether and how to contact the Harbor maintainers is still the
+  owner's decision. Agents do not send that contact (AGENTS.md rule 12). Options are
+  listed at the end of the proposal. Recommendation: keep the file internal until the
+  owner chooses a contact path.
+
 ## This session
+- X3: wrote `docs/proposals/harbor.md` and the original demo under
+  `docs/proposals/harbor-demo/`. No Harbor importer, runner profile, check, or
+  isolation change. Harbor `harbor check` was not executed.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
@@ -210,7 +221,27 @@ Not part of `make check`. No network inside the unit tests. `bench/real/fetch_re
 
 The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
 
+## X3 Harbor proposal demo (2026-12-19)
+
+Local run on this checkout, branch `cursor/x3-harbor-proposal-0916`, Aethens 0.2.0,
+Docker Engine 29.1.3, image `python:3.12-slim`
+(`sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`).
+Commands are the ones in `docs/proposals/harbor.md`. Observed:
+
+- `sign-harbor` scan: `writes_outside_workdir: true`, `runs_in_aethens_sandbox: false`
+- `tb2-shaped` scan: `tests_need_network: true`, `writes_outside_workdir: true`,
+  `runs_in_aethens_sandbox: false`
+- mapped audit of `/tmp/aethens-sign-demo` with C001 and C003, seed 0, budget smoke:
+  exit 1; C003 error, invalid candidate `no-zero` accepted; C001 coverage named the
+  rejected starter as the do-nothing baseline
+
+`harbor check` was not run. No Terminal-Bench 2 task was converted for this demo.
+X3 stays in review until the owner decides the Harbor contact question. The
+proposal and demo can merge without that contact.
+
 ## Not verified
+- Harbor `harbor check` / Terminal-Bench `/review` on the X3 synthetic task (needs
+  Harbor, a judge agent, and model credentials; not run).
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
   Both are in the cache key either way. A `docker load` image with an empty `RepoDigests` is
