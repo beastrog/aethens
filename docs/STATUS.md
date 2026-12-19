@@ -176,6 +176,17 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
+## Importer opt-in run (2026-12-18)
+
+Not part of `make check`. No network inside the unit tests. `bench/real/fetch_real.py` downloaded the pinned exports into gitignored `bench/real/data/`: MBPP+ 378 records, SWE-bench Verified 500, BigCodeBench v0.1.4 1140. `aethens import` wrote 378, 500, and 1140 task directories outside the repository, and the loader accepted one task from each set. No instance files were committed. HumanEval+ is an importer format and has no pinned export in `bench/real/fetch_real.py`, so this run did not import it.
+
+`swe-django__django-11099` on image `swebench/sweb.eval.x86_64.django_1776_django-11099:latest`, default sandbox limits (1 GiB, 1 CPU, 256 pids), `timeout_s` 1800, DockerRunner:
+
+- starter: exit 1, `resolved=false`, 2 FAIL_TO_PASS failed (`test_ascii_validator` and `test_unicode_validator` in `auth_tests.test_validators.UsernameValidatorsTests`), 1 FAIL_TO_PASS passed, 19 PASS_TO_PASS passed, 22 tests parsed, 3.1 s
+- gold: exit 0, `resolved=true`, 3 FAIL_TO_PASS passed, 19 PASS_TO_PASS passed, 22 tests parsed, 2.8 s
+
+The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
+
 ## Not verified
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
