@@ -509,7 +509,7 @@ phases:
           pre-pulled images, import, audit, summarize.
         acceptance:
           - "tested with the network disabled for the whole run, with the steps in docs"
-        status: TODO
+        status: DONE
       - id: P3
         title: "Redacted outputs"
         owner: both

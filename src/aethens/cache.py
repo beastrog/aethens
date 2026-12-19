@@ -183,7 +183,11 @@ def inspect_image_fingerprint(docker_bin: str, image: str) -> str:
         raise DockerUnavailableError(f"docker CLI not usable: {exc}") from exc
     if completed.returncode != 0:
         err = completed.stderr.strip()[:300]
-        hint = f" -- try: docker pull {image}" if "No such image" in completed.stderr else ""
+        hint = (
+            f" -- try: docker pull {image} (or docker load a saved image)"
+            if "No such image" in completed.stderr
+            else ""
+        )
         raise ContainerStartError(f"cannot inspect image {image!r}: {err}{hint}")
     return _parse_inspect(completed.stdout.strip(), image)
 

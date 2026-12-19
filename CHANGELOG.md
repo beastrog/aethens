@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ## [Unreleased]
 
 ### Added
+- Docs: `docs/OFFLINE.md` is the air-gapped path: collect wheels and `docker save` images while connected, then install with `pip --no-index`, `docker load`, `aethens import`, `aethens audit`, and summarise the `aethens-report/v2` JSON. There is no `aethens summarize` command on this tree. `tests/test_offline.py` runs that path with no index; when the kernel allows it, the subprocesses run in a network namespace. A missing image hint now mentions `docker load` as well as `docker pull`. Audit isolation is unchanged.
 - CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Builds on the importers merged in #3.
 - `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
 
