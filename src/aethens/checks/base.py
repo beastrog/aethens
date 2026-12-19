@@ -21,6 +21,7 @@ class CheckContext:
     seed: int
     budget: Budget
     unsafe_local: bool = False
+    profile: str = "default"
 
 
 class Check(ABC):
@@ -122,6 +123,8 @@ def repro(task: Task, check_id: str, ctx: CheckContext) -> str:
     ]
     if ctx.unsafe_local:
         parts.append("--unsafe-local")
+    if ctx.profile == "harbor":
+        parts += ["--profile", "harbor"]
     return shlex.join(parts)
 
 
