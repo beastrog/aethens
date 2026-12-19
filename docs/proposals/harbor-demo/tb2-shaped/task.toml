@@ -1,0 +1,9 @@
+# Original synthetic Harbor-style task that copies Terminal-Bench 2 path and
+# network patterns. Apache-2.0. Not a Terminal-Bench task and not copied from one.
+
+[task]
+name = "aethens/tb2-shaped-demo"
+
+[environment]
+docker_image = "python:3.12-slim"
+allow_internet = true
