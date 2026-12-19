@@ -1,5 +1,7 @@
 # Security
 
+The audit sandbox is described, flag by flag, in [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md).
+
 ## Threat model
 
 Aethens runs code it should not trust: task tests, gold solutions, candidate solutions and mutants,
@@ -56,5 +58,7 @@ vulnerability in Discussions while it is unfixed.
 
 ## Supported versions
 
-The version in this tree is `0.2.0`. Security fixes land on `main` and in the most recent
-published release. `v0.1.0` is the latest tag until `v0.2.0` is published.
+The version in this tree is `0.2.0`. That is also the current PyPI release and the Git tag
+[`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0), published 2026-11-30.
+`pip install aethens` installs 0.2.0. Security fixes land on `main` and in the most recent
+published release.

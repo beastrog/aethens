@@ -1,6 +1,6 @@
 # Aethens: agent rules (Cursor / Claude Code)
 
-Aethens is an open-source (Apache-2.0) Python CLI that validates the verifiers of code tasks by running them: it checks that the tests accept correct solutions, reject wrong ones, and behave the same on every run. Read `ROADMAP.yaml` (version 6) before any work, then `docs/PRODUCT.md` for positioning and scope. Until milestone R2 creates `docs/PRODUCT.md`, read only sections 3 to 5 of `docs/AETHENS_PLAN.md` and ignore that plan's phases and dates. Work on one milestone at a time and only in the current phases (`current_phase` and `parallel_phases` in `ROADMAP.yaml`).
+Aethens is an open-source (Apache-2.0) Python CLI that validates the verifiers of code tasks by running them: it checks that the tests accept correct solutions, reject wrong ones, and behave the same on every run. Read `ROADMAP.yaml` (version 6) before any work, then `docs/PRODUCT.md` for positioning and scope. Work on one milestone at a time and only in the current phases (`current_phase` and `parallel_phases` in `ROADMAP.yaml`).
 
 ## Non-negotiable rules
 

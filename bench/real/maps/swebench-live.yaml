@@ -1,0 +1,18 @@
+# Field map for SWE-bench-Live JSONL exports.
+# Licence: MIT (dataset card). See bench/LICENSES.md. Do not commit instance files.
+schema: aethens-swe-map/v1
+source: huggingface.co/datasets/SWE-bench-Live/SWE-bench-Live
+fields:
+  instance_id: instance_id
+  image: docker_image
+  repo: repo
+  patch: patch
+  test_patch: test_patch
+  FAIL_TO_PASS: FAIL_TO_PASS
+  PASS_TO_PASS: PASS_TO_PASS
+  test_command: test_cmds
+  log_parser: log_parser
+  problem_statement: problem_statement
+  rebuild_cmds: rebuild_cmds
+log_parser_aliases:
+  pytest: parse_log_pytest

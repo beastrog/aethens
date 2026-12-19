@@ -337,7 +337,7 @@ phases:
           - "two public SWE-style datasets with different field names load through map files (licences checked and recorded in bench/LICENSES.md first)"
           - "a map with a missing or wrong field fails with a typed error that names the field"
           - "the importer never runs code and never uses the network"
-        status: TODO
+        status: IN_PROGRESS (draft PR #62 targets main after #3 merged; acceptance verified locally; not merged)
       - id: T5
         title: "Opt-in harbor profile (only if OD6 is approved)"
         owner: both

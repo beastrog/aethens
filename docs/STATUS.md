@@ -1,36 +1,38 @@
 # Status
 
-Last updated: 2026-11-30. Package version 0.2.0 is in the tree on branch `release/v0.2.0`.
-Not tagged and not published. Ani tags `v0.2.0`, creates the GitHub Release, and that
-release workflow publishes to PyPI. Do not twine-upload the same files.
+Last updated: 2026-12-19. Package version 0.2.0 is the current release.
+Tagged and published on 2026-11-30. GitHub Release
+[`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published_at
+2026-11-30T09:44:52Z, target `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0
+wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
+installs 0.2.0. Do not twine-upload the same files.
 
 ## This session
+- Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
 - Merged: C007 `pytest-conftest` (#44, `7740a3d`). Bench 35 tasks, core precision 1.0, recall 1.0
   (20/20), 0 false positives, C007 121/121. A `.pth` file in the work directory is not probed.
   Second-agent review on `ce81cda` approved; isolation, schema, and severities unchanged.
 - Merged: `aethens probes` and `aethens convert-tb2` (#45, `a2066e6`). They do not grade
-  SWE-bench or Terminal-Bench. Audit isolation is unchanged. What to post: the CLI can write
+  SWE-bench or Terminal-Bench. Audit isolation is unchanged. The CLI can write
   an unreviewed partial gold and one mutant from a task's own gold, and convert a local
   Terminal-Bench 2 checkout.
 - Merged: C001 do-nothing baseline coverage line (#46, `1b0e4a0`). Second-agent review of
-  `c7be173` approved. Findings, schema, severities, and isolation are unchanged. What to post:
-  a rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
+  `c7be173` approved. Findings, schema, severities, and isolation are unchanged.
+  A rejected unsolved starter is named in the report as the do-nothing baseline, score 0.
 - Merged: design doc for LW-02 layouts and LW-01 RL adapters (#47, `7878678`). Not
-  implemented. Audit isolation is unchanged. What to post: the design for reading a local
+  implemented. Audit isolation is unchanged. The design for reading a local
   Terminal-Bench or SWE-bench task, and for RL adapters, is written. Neither is built.
 - This change: version 0.2.0 in pyproject and `__version__`, install and Action examples
-  point at `v0.2.0`, CHANGELOG section `[0.2.0]`, and
-  `business/launch/v0.2/RELEASE_NOTES.md` for Ani to paste. Draft posts in `POST.md`
-  now name 0.2.0, the filtered and unfiltered C004 numbers, and PRs #41–#48.
+  point at `v0.2.0`, and CHANGELOG section `[0.2.0]`. The filtered and unfiltered C004
+  numbers, and PRs #41–#48, are in that section.
 - The README bench caption already matches the generated block: 35 tasks, C007 121/121,
   from `bench/results.json` (tool 0.1.0). It is not Actions run 45969249199.
 - Not in 0.2.0, still open: #3, #11, #12, #16, #22, #23.
-- Ani, to publish: tag the merge commit as `v0.2.0`, then `gh release create` with
-  `RELEASE_NOTES.md`. That publish event runs `.github/workflows/release.yml` and uploads
-  to PyPI. Also create a fine-grained PAT for beastrog/aethens with Administration
-  Read-only, set the Actions secret TRAFFIC_TOKEN, and run the Traffic workflow once.
+- v0.2.0 is tagged and on PyPI. The visitor badges stay unavailable until a fine-grained
+  PAT for beastrog/aethens with Administration Read-only is stored as the Actions secret
+  TRAFFIC_TOKEN and the Traffic workflow has run once.
 
 Public findings are in the README and on the site Findings page, after the maintainer filed
 SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not
@@ -79,7 +81,7 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   --fail-on, --format, --output), bench runner with precision/recall/false positives and baseline gate,
   bench grown to 22 tasks (8 controls, 14 defective, six classes, at least 2 each).
   Bench (locally generated, seed 0, standard): precision 1.0, recall 0.8571 (12/14), 0 false positives.
-  See bench/results.json and docs/sessions/B6.md.
+  See bench/results.json.
 
 - B7: composite Action (action.yml) + action-selftest workflow, README (bench block generated from
   bench/results.json), SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, issue templates (bug,
@@ -155,8 +157,9 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   review follow-up; it is flagged for the owner.
 - Confirm exit code 3 semantics (D-032) and the agent-chosen limits (D-008, D-013).
 - Terms check, README cold read. Enable private vulnerability reporting now if it is not on
-  (SECURITY.md relies on it). v0.1.0 is published: PyPI (`pipx`, `uv tool`, and `pip` install
-  `aethens`) and GitHub tag `v0.1.0` (Marketplace action `aethens-audit`).
+  (SECURITY.md relies on it). v0.2.0 is the current published release: PyPI (`pipx`, `uv tool`,
+  and `pip install aethens` install 0.2.0) and GitHub tag `v0.2.0` (Marketplace action
+  `aethens-audit`). v0.1.0 remains on PyPI as the previous release.
 
 ## Open risks
 - The result cache does not record hits inside the report (schema v2). A short `duration_s` on a
@@ -175,6 +178,26 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - /work writes are not size-limited (review O1); a SIGKILLed Aethens leaves running containers (O2).
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
+
+## T4 generic SWE-style importer (2026-12-19)
+
+Branch `cursor/t4-swe-jsonl-map-21ae`, draft PR #62, now targeting `main` after PR #3 squash-merged
+(`b8a02ea` includes #3, #22, #58, #59, #61 and #60). Not merged.
+`aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` remaps field names and writes
+aethens-task/v1 directories. Maps: `bench/real/maps/swebench-live.yaml`,
+`swe-rebench.yaml`, `swebench-verified.yaml`. Licences recorded in `bench/LICENSES.md` on
+2026-12-18 before any download. Instance files are not committed. The T4 decision is D-093 because
+D-090 already names the pytest-conftest change.
+
+Not done here: Harbor runner profile (OD6 open), batch KEEP/FIX/DROP (OD7 open), SWE-specific
+probe changes (OD8 open). Audit of imported SWE-bench-Live or SWE-rebench tasks is not claimed:
+a generated eval script runs the mapped test command only.
+
+Opt-in load, not part of `make check`: after the licence record, the pinned Lite split of
+SWE-bench-Live (300 rows) and the filtered split of SWE-rebench (6542 rows) were downloaded into
+gitignored `bench/real/data/` and imported with the map files. `aethens import swe-jsonl` wrote
+300 and 6542 task directories under `/tmp`, and `write_task` re-validated each one with the
+loader. No instance files were committed. Those tasks were not audited.
 
 ## Importer opt-in run (2026-12-18)
 
@@ -196,8 +219,8 @@ The runner truncated each output tail at 64 KiB. The harness marker was in the k
   wins; the runs are deterministic for a seed, so the bytes should match).
 - Whether `os.replace` plus file `fsync` without a directory `fsync` survives a power loss.
 - release.yml and Trusted Publishing end to end (ci and action-selftest are verified on GitHub).
-- release.yml beyond the v0.1.0 publish the owner already made (PyPI installs of that release work;
-  ci and action-selftest are verified on GitHub).
+- release.yml was not re-run here. The v0.2.0 GitHub Release and the PyPI 0.2.0 files above
+  are the record that the 2026-11-30 publish happened. ci and action-selftest are verified on GitHub.
 - Security contact: SECURITY.md points to GitHub private vulnerability reporting, which the owner must enable.
 - Rootless Docker, Docker Desktop (macOS/Windows), Podman. Local mode's RLIMIT_AS is not enforced on macOS.
 - The build box's dockerd runs with `--iptables=false`; on hosts with iptables the bridge network exists

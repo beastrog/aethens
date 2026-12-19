@@ -5,11 +5,13 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 ## [Unreleased]
 
 ### Added
+- CLI: `aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` loads a SWE-bench-shaped JSONL export whose field names differ. A map with a missing or wrong field raises `FieldMapError` that names the field. The importer never runs code and never uses the network. Example maps for SWE-bench-Live, SWE-rebench and SWE-bench Verified are in `bench/real/maps/`. Instance files are not committed. Builds on the importers merged in #3.
+- `docs/SECURITY_MODEL.md`: where task code runs, the audit container's Docker flags, what is written to disk, what can leave the machine, and security-review items O1, O2, and O3 (still open).
 - `docs/REAL_WORLD_RESULTS.md`: first audits of public benchmarks (MBPP+ 378 tasks, HumanEval+ 164 tasks) with every finding checked by hand and per-check TP/FP tallies; third-party findings stay private until disclosure. `bench/real/reproduce_verdicts.py` reproduces each manual true positive in the sandbox.
 
 ## [0.2.0] - 2026-11-30
 
-Package version 0.2.0. Not tagged and not published in this change. Pull requests #3, #11, #12, #16, #22, and #23 are still open and are not part of this release.
+Released on 2026-11-30. Git tag [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published 2026-11-30T09:44:52Z, commit `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0 files `aethens-0.2.0-py3-none-any.whl` and `aethens-0.2.0.tar.gz` were uploaded 2026-11-30T09:45:34Z and are not yanked. `pip install aethens` installs 0.2.0. Pull requests #3, #11, #12, #16, #22, and #23 are not part of this release.
 
 ### Added
 - Docs: `docs/design-layouts-and-adapters.md` is the design for reading a local Terminal-Bench 2 or SWE-bench task (LW-02) and for RL adapters (LW-01). Nothing in it is implemented. Audit isolation is unchanged. PR #3 stays unmerged.
@@ -31,8 +33,8 @@ Package version 0.2.0. Not tagged and not published in this change. Pull request
 - Docs: the findings notes now point at `aethens probes` and `aethens convert-tb2`. v0.1.0 did not contain those commands. Launch-week ids in `ROADMAP.yaml` match the v0.2 brief: LW-04 is the conftest probe, LW-03 is these CLI commands, LW-02 is benchmark layouts, LW-01 is RL adapters. LW-02 and LW-01 are a design doc only ([#47](https://github.com/beastrog/aethens/pull/47)); they are not implemented.
 - CI: the website build job runs on every pull request, so a docs-only change still builds the site. It still does not deploy.
 - CLI: a missing task, a `task.yaml` schema error, or Docker being unavailable still exits 2, and now prints an `aethens: hint:` line with the next step (`aethens init`, the task schema, or Docker / `--unsafe-local`). The exception text is unchanged. `aethens init` errors do not get that hint.
-- Launch copy: the site and package metadata say version 0.1.0 (not on PyPI yet). Bench provenance stays `0.1.0.dev0`, which is the `tool_version` recorded in `bench/results.json`. Public docs no longer list audit prices. The hosted-CI card is labelled "Not available".
-- v0.1.0 is on PyPI and the GitHub Marketplace. Public install text leads with `pipx install aethens` (`uv tool install` and `pip install` too); installing a clone is secondary. Action examples pin `beastrog/aethens@v0.1.0`.
+- Launch copy names version 0.2.0. Bench provenance stays `0.1.0.dev0`, which is the `tool_version` recorded in `bench/results.json`. Public docs do not list commercial terms. The hosted-CI card is labelled "Not available".
+- v0.1.0 and v0.2.0 are on PyPI, and the GitHub Action is on the Marketplace. Public install text leads with `pipx install aethens` (`uv tool install` and `pip install aethens` install 0.2.0 too); installing a clone is secondary. Action examples pin `beastrog/aethens@v0.2.0`.
 - Site background: one fixed ground (fine dot grid, edge vignette, a warm spot that drifts a short way with the pointer) sits behind every page, including docs. The hero-only canvas field is removed. Touch and `prefers-reduced-motion` keep the ground still.
 - The marketing site home page is short: hero, install command, a four-item strip, a findings teaser, and links. The problem, checks, example report, accuracy, comparison, and roadmap (audits and open source) each have their own page. Small interactions: reveal on scroll, a gold underline on nav links, a copy button on the install command, typed lines from a real report, and a card hover. `prefers-reduced-motion` leaves them still.
 
@@ -49,6 +51,7 @@ Package version 0.2.0. Not tagged and not published in this change. Pull request
 - Documentation landing page at `docs/README.md`, and a redesigned root README with an in-repo wordmark, a real C005 report SVG, mermaid architecture, and generated bench tables.
 
 ### Changed
+- C004 equivalence probe (D-087): results without value equality (for example `re.Match`) are compared by `repr`, and a gold that disagrees with itself on at least 1/10 of the probe's inputs makes the verdict inconclusive instead of equivalent. Fixes clearly wrong mutants ("return None") being hidden as equivalent when the gold returns match objects (found in a real-benchmark audit). **Changes C004's output; approved by the owner on 2026-12-18 (OD4).**
 - CI: the `check` job matrix now includes Python 3.13. Docker-marked tests and the bench (`make check`) run only on 3.12; 3.11 and 3.13 run lint, mypy, and `pytest -m "not docker"`. Required-check names `check (3.11)` and `check (3.12)` are unchanged. Making `check (3.13)` a required ruleset check is an owner decision and is not done in this change.
 - Marketing site published accuracy now cites hosted CI run 45969249199 (`4d75c86`): external C004 precision 0.8158 / recall 0.80 with the equivalent-mutant filter (0.4615 / 0.8667 without). `info_on_controls` is 6. The Pages workflow always builds the site so real build errors still fail, and skips deploy when Pages is not enabled. Contact is GitHub Discussions and the founder LinkedIn; no email.
 - C004 filters equivalent mutants (D-065): each surviving mutant is run side by side with the gold, inside the sandbox, on the inputs the task's tests pass plus inputs derived from them. A survivor that behaves differently is reported with the counterexample input; one that behaves like the gold on at least 20 valid inputs is not reported and is listed in the report's coverage. Mutants with bytecode identical to the gold are never selected (TCE). On the external HumanEval bench: precision 0.4615 -> 0.8158, recall 0.8667 -> 0.80 (same run, filter off vs on). **Changes C004's output; owner approval requested.**
