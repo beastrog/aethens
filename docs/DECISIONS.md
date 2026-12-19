@@ -50,7 +50,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
 - D-011 (B2) The YAML loader rejects duplicate keys (a silently ignored duplicate could hide a field).
 - D-012 (B2) Bench and example tasks use stdlib `unittest` as their verifier, because the default image
   has no pytest and runs have no network.
-- D-013 (B3) Docker run flags (AGENTS.md rule 8, BUILD_PROMPTS B3): `--network none`, `--memory` =
+- D-013 (B3) Docker run flags (AGENTS.md rule 8): `--network none`, `--memory` =
   `--memory-swap` (no swap), `--cpus`, `--pids-limit`, `--read-only`, `--tmpfs /tmp:rw,nosuid,nodev,size=`,
   `--cap-drop ALL`, `--security-opt no-new-privileges`, non-root `--user`, `--pull never`, bind mount of a
   disposable copy at /work. Default limits chosen by the agent (owner may change): 1024 MiB memory,
@@ -83,7 +83,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   for about 1 seed in 16 (observed on flaky-setorder: seeds 0-7 caught 7 of 8, seed 4 missed). This is
   stated in every C002 finding's limits.
 - D-023 (B4) C002 severity: error when the gold both passes and fails across runs; warning when the
-  only difference is timeouts (as in BUILD_PROMPTS B4). Runs: smoke 3, standard 5, deep 10.
+  only difference is timeouts. Runs: smoke 3, standard 5, deep 10.
 - D-024 (B4) Finding ids are `<check>-<task>-<sha256(check|task|subject|title)[:8]>`: stable across runs
   so a repro run can be matched to the original finding.
 - D-025 (B4) Repro commands are `aethens audit <task path> --check <id> --seed <n> --budget <b>`, with
@@ -93,7 +93,7 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
 - D-026 (B4) The bench lives in `bench/tasks/` with `bench/manifest.yaml` (aethens-bench/v1) listing each
   task as `control` or `defective`, and for defective tasks each planted defect's class and the check
   expected to catch it. Bench tasks are excluded from ruff (they contain deliberate defects).
-- D-027 (B5) C003 severity and confidence follow BUILD_PROMPTS B5: error + confirmed for `human` and
+- D-027 (B5) C003 severity and confidence: error + confirmed for `human` and
   `oracle` labels, warning + needs-review for `llm-unreviewed`. A valid candidate that times out counts
   as rejected (the evidence shows `timed_out`).
 - D-028 (B5) C004 operators: compare-boundary (< <=, > >=), compare-negate, binop-swap (+ -, * /, // *,
@@ -407,6 +407,23 @@ CI installs uv with `pip install uv==0.13.7` instead of a third-party setup acti
   The key also includes the host Python version and the PyYAML version (D-067), because the
   loader and the AST checks run on the host even when verifiers run in Docker.
 
+- D-087 (fix to D-065, check semantics: approved by the owner on 2026-12-18, OD4) The equivalence probe compared
+  results with `==`, which is identity for objects without value equality (`re.Match`, plain class
+  instances). A gold returning such objects then "disagreed with itself" on every input where it
+  returned one; those inputs were silently skipped, the remaining "valid" inputs were a biased
+  sample, and the probe declared clearly wrong mutants equivalent. Found while auditing a public
+  benchmark (details stay in audits/private until disclosure, docs/DISCLOSURE.md): golds returning
+  `re.search(...)`, whose "return None" mutants the tests accept, were hidden. Changes: (1) objects of the
+  same type whose `__eq__` is `object.__eq__` are compared by `repr` (two equal matches compare
+  equal; a match vs None still differs); (2) the driver counts inputs on which the gold's two calls
+  differ (`unstable`), and if they are at least 1/10 of the inputs the gold handled, the verdict
+  is inconclusive (the survivor is reported as before D-065) instead of equivalent. The 1/10 ratio
+  is agent-chosen. Effect on the 54 tasks with survivors of that audit (seed 0, standard), against manual
+  verdicts of all 74 unfiltered survivors (16 TP, 41 equivalent, 11 out-of-domain, 6 uncertain):
+  no filter 74 reported (16 TP / 52 FP / 6 uncertain); D-065 14 reported (5 / 4 / 5); D-065 with
+  this fix 17 reported (8 / 4 / 5). No false positive was added; the fix only stops hiding.
+  The remaining 8 hidden TPs differ only on single specific inputs the derivation does not
+  produce (e.g. n = 3, 196, 219, -1, a one-element list); that recall cost is documented in D-065.
 
 ## Real-world importers and audits (owner request of 27 Nov 2026: "tested on real open-source benchmarks")
 

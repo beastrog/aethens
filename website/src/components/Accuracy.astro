@@ -25,7 +25,14 @@ const cats = Object.entries(m.reward_hack.per_category) as [
       The brand claim is accuracy you can verify. Both benches below were generated from JSON
       checked into the repository. The figures on this page are produced at site build time from
       those files, not typed in by hand. The internal bench is labelled {m.label}; the external
-      bench is labelled {x.label}.
+      bench is labelled {x.label}. Sources:{' '}
+      <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/bench/results.json">bench/results.json</a>
+      {' '}and{' '}
+      <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/bench/external/results.json">bench/external/results.json</a>.
+      Notes on other people’s benchmarks are separate:{' '}
+      <a class="prose-link" href="https://github.com/harbor-framework/terminal-bench-2/issues/107">Terminal-Bench 2 issue 107</a>
+      {' '}and{' '}
+      <a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/issues/733">SWE-bench issue 733</a>.
     </p>
 
     <div class="mt-16">

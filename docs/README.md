@@ -32,6 +32,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, `make check`, and the rules that matter most |
 | [../SUPPORT.md](../SUPPORT.md) | How to get help: Discussions, issue templates, disclosure |
 | [../SECURITY.md](../SECURITY.md) | How to report a vulnerability; Docker isolation limits |
+| [SECURITY_MODEL.md](SECURITY_MODEL.md) | What runs where, the audit Docker flags, disk writes, and open review items |
 | [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant |
 | [../GOVERNANCE.md](../GOVERNANCE.md) | How the project is maintained |
 | [DISCLOSURE.md](DISCLOSURE.md) | How findings about other people's benchmarks are handled |
@@ -50,6 +51,6 @@ These files are the project's working notes. Numbers in [EXTERNAL_BENCH.md](EXTE
 | [DECISIONS.md](DECISIONS.md) | Design decisions and new dependencies |
 | [STATUS.md](STATUS.md) | What is done, what is next, and what was not verified |
 | [IDEAS.md](IDEAS.md) | Ideas not scheduled to build |
-| [AETHENS_PLAN.md](AETHENS_PLAN.md) | Original plan (source of truth with `AGENTS.md` and `ROADMAP.yaml`) |
+| [PRODUCT.md](PRODUCT.md) | Positioning, scope, architecture, and limits |
 
 The marketing site, which reads `bench/results.json` and `bench/external/results.json` at build time, is at [beastrog.github.io/aethens](https://beastrog.github.io/aethens/). Questions and audit enquiries: [GitHub Discussions](https://github.com/beastrog/aethens/discussions). Founder: [Ani Dey](https://linkedin.com/in/aniruddha-dey-887b26312/).

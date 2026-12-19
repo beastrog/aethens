@@ -18,10 +18,10 @@ This is a static Astro site, deployed to GitHub Pages at
 
 ## Pages
 
-The home page (`src/pages/index.astro`) is short: hero and install command, a four-item "what it does" strip, a findings teaser (Terminal-Bench 2 and SWE-bench issue 733), and links to the detail pages. The header links to those pages.
+The home page (`src/pages/index.astro`) leads with the public-benchmark notes, then the install command and a self-authored report, then a findings teaser ([Terminal-Bench 2 issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107) and [SWE-bench issue 733](https://github.com/SWE-bench/SWE-bench/issues/733)), a four-item "what it does" strip, and links to the detail pages. The header links to those pages.
 
 1. How it works — the problem (OpenAI SWE-bench Verified retirement, SWE-Bench+, EvalPlus), checks C001–C007, and a real C005 report
-2. Findings — Terminal-Bench 2 (full reward, 3/3) and SWE-bench Verified (issue 733)
+2. Findings — Terminal-Bench 2 (full reward, 3/3, [issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107)) and SWE-bench Verified ([issue 733](https://github.com/SWE-bench/SWE-bench/issues/733))
 3. Accuracy — internal bench, C007, external HumanEval / HumanEval+ (C004 precision 0.8158 with the equivalent-mutant filter, 0.4615 without; both from `bench/external/results.json`), then the comparison with rlgate, BenchJack, and Assay (18 Nov 2026)
 4. Docs — getting started, CLI, checks, GitHub Action, report format, FAQ
 5. Roadmap — what 0.2.0 is not, expert audits, hosted CI marked "Not available", open-source status

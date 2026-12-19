@@ -1,11 +1,12 @@
-"""The v0.2 docs match what shipped, and the launch posts stay drafts."""
+"""The v0.2 docs match what shipped, and launch drafts are not in this tree."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-POST = REPO / "business" / "launch" / "v0.2" / "POST.md"
+
+_PRIVATE = ("39/40", "73%", "F01", "F10", "Folric")
 
 
 def test_readme_does_not_call_the_old_run_the_current_bench() -> None:
@@ -27,12 +28,18 @@ def test_site_known_gaps_match_the_shipped_probes() -> None:
     assert "timed-out starter is not given a score" in card
 
 
-def test_launch_posts_are_drafts_and_stay_inside_public_numbers() -> None:
-    text = POST.read_text(encoding="utf-8")
-    assert "Drafts only" in text
-    assert "Hacker News" in text and "LinkedIn" in text and "Reddit" in text
-    assert "## X" in text
-    assert "do-nothing baseline" in text
-    assert "121/121" in text
-    for private in ("39/40", "73%", "F01", "F10", "Folric"):
-        assert private not in text
+def test_launch_drafts_left_the_tree_and_public_files_stay_published() -> None:
+    assert not (REPO / "business").exists()
+    assert not (REPO / "docs" / "AETHENS_PLAN.md").exists()
+    assert not (REPO / "docs" / "BUILD_PROMPTS.md").exists()
+    assert not (REPO / "docs" / "sessions").exists()
+    assert (REPO / "docs" / "PRODUCT.md").is_file()
+    roots = [REPO / "README.md", REPO / "CHANGELOG.md", REPO / "docs", REPO / "website" / "src"]
+    for root in roots:
+        paths = [root] if root.is_file() else [p for p in root.rglob("*") if p.is_file()]
+        for path in paths:
+            if path.suffix.lower() not in {".md", ".astro", ".py", ".yml", ".yaml", ".json"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for private in _PRIVATE:
+                assert private not in text, f"{private} in {path.relative_to(REPO)}"
