@@ -1,17 +1,21 @@
 ---
 import Page from "../layouts/Page.astro";
 import Hero from "../components/Hero.astro";
-import What from "../components/What.astro";
-import FindingsTeaser from "../components/FindingsTeaser.astro";
+import HomeChecks from "../components/HomeChecks.astro";
+import Importers from "../components/Importers.astro";
+import Quickstart from "../components/Quickstart.astro";
+import Security from "../components/Security.astro";
 import SectionLinks from "../components/SectionLinks.astro";
 ---
 
 <Page
-  title="Aethens — audit the tests that score your agents"
-  description="Open-source Python CLI and GitHub Action that audits the verifiers of RL environments and code-task benchmarks by running them in a Docker sandbox."
+  title="Aethens — find broken, flaky, and gameable verifiers"
+  description="Find broken, flaky, and gameable verifiers in AI evals and RL environments. Open-source Python CLI and GitHub Action. No LLMs, no network for task code, no telemetry."
 >
   <Hero />
-  <FindingsTeaser />
-  <What />
+  <HomeChecks />
+  <Importers />
+  <Quickstart />
+  <Security />
   <SectionLinks />
 </Page>

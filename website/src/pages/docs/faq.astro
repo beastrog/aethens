@@ -80,9 +80,10 @@ const base = import.meta.env.BASE_URL;
 
   <h2 id="help" class="mt-12 font-serif italic text-2xl">How do I get help?</h2>
   <p class="mt-4 text-paper/90">
-    Questions and audit enquiries go to
-    <a class="prose-link" href="https://github.com/beastrog/aethens/discussions">GitHub Discussions</a>.
-    That is the public contact. Bugs, false positives, and check proposals use
+    Questions and audit enquiries go to the
+    <a class="prose-link" href={`${base}audits/`}>Audits</a> page
+    and
+    <a class="prose-link" href="https://github.com/beastrog/aethens/discussions">GitHub Discussions</a>. Bugs, false positives, and check proposals use
     the issue templates in the repository. Report vulnerabilities privately
     through
     <a class="prose-link" href="https://github.com/beastrog/aethens/security/advisories/new">GitHub’s Security advisory form</a>,

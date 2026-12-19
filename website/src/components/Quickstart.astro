@@ -1,0 +1,25 @@
+---
+const base = import.meta.env.BASE_URL;
+const command = `pip install aethens
+docker pull python:3.12-slim
+aethens audit path/to/task --format markdown`;
+---
+
+<section id="quickstart" class="border-t border-line py-16 sm:py-20" aria-labelledby="quickstart-heading">
+  <div class="wrap">
+    <p class="kicker mb-4"><span class="num">03</span> Quickstart</p>
+    <h2 id="quickstart-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
+      pip install aethens installs 0.2.0.
+    </h2>
+    <p class="mt-4 max-w-2xl text-paper/90">
+      Needs Docker and Python 3.11+. The GitHub Action pins
+      <code class="text-gold">beastrog/aethens@v0.2.0</code>.
+      Full install notes are on the
+      <a class="prose-link" href={`${base}docs/`}>docs</a>{' '}page.
+    </p>
+    <div class="cmd-frame mt-8 max-w-3xl">
+      <pre class="cmd" tabindex="0"><code id="quickstart-cmd">{command}</code></pre>
+      <button type="button" class="copy-btn" data-copy-target="quickstart-cmd">Copy</button>
+    </div>
+  </div>
+</section>

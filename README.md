@@ -261,4 +261,8 @@ The public notes are the [Findings](#findings) section above and the site [Findi
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), the documentation index in [docs/README.md](docs/README.md), and the disclosure policy for findings about other people's benchmarks in [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
 
-The marketing site is at [beastrog.github.io/aethens](https://beastrog.github.io/aethens/). Questions and audit enquiries: [GitHub Discussions](https://github.com/beastrog/aethens/discussions). Founder: [Ani Dey](https://linkedin.com/in/aniruddha-dey-887b26312/).
+The marketing site is at [beastrog.github.io/aethens](https://beastrog.github.io/aethens/). Audit requests: [Audits](https://beastrog.github.io/aethens/audits/). Questions and audit enquiries: [GitHub Discussions](https://github.com/beastrog/aethens/discussions). Founder: [Ani Dey](https://linkedin.com/in/aniruddha-dey-887b26312/).
+
+## Audits
+
+The site page [Audits](https://beastrog.github.io/aethens/audits/) says what an audit covers, that it can run entirely on your own machines, and how to get in touch. Aethens uses no LLMs, no network for task code, and no telemetry.

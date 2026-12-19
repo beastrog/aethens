@@ -1,12 +1,14 @@
 ---
 import "../styles/global.css";
+import { DOMAIN_LIVE, intendedSiteUrl } from "../config/site";
 
 interface Props {
   title: string;
   description: string;
 }
 const { title, description } = Astro.props;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const canonicalOrigin = DOMAIN_LIVE ? intendedSiteUrl : "https://beastrog.github.io";
+const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
 ---
 
 <!doctype html>
@@ -15,20 +17,35 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#090a0c" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="color-scheme" content="dark light" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    {canonical && <meta property="og:url" content={canonical} />}
-    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
     <title>{title}</title>
     <script is:inline>
-      document.documentElement.classList.add("js");
+      (function () {
+        try {
+          var stored = localStorage.getItem("aethens-theme");
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+        document.documentElement.classList.add("js");
+      })();
     </script>
   </head>
   <body class="min-h-screen">
@@ -39,8 +56,8 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
       const root = document.documentElement;
       const fine = window.matchMedia("(pointer: fine)");
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const restX = 32;
-      const restY = 18;
+      const restX = 28;
+      const restY = 12;
       const reach = 8;
       let frame = 0;
       let px = restX;
@@ -65,6 +82,32 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
         if (!reduce.matches) return;
         root.style.removeProperty("--spot-x");
         root.style.removeProperty("--spot-y");
+      });
+
+      const themeButton = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+      const syncThemeButton = () => {
+        if (!themeButton) return;
+        const theme = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+        themeButton.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+        themeButton.textContent = theme === "light" ? "Dark" : "Light";
+        themeButton.setAttribute(
+          "aria-label",
+          theme === "light" ? "Switch to dark theme" : "Switch to light theme",
+        );
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f4f0e6" : "#0b0c0e");
+      };
+      syncThemeButton();
+      themeButton?.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        root.style.colorScheme = next;
+        try {
+          localStorage.setItem("aethens-theme", next);
+        } catch {
+          /* private mode */
+        }
+        syncThemeButton();
       });
 
       const revealed = document.querySelectorAll(".reveal");

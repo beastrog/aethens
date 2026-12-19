@@ -18,14 +18,15 @@ This is a static Astro site, deployed to GitHub Pages at
 
 ## Pages
 
-The home page (`src/pages/index.astro`) leads with the public-benchmark notes, then the install command and a self-authored report, then a findings teaser ([Terminal-Bench 2 issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107) and [SWE-bench issue 733](https://github.com/SWE-bench/SWE-bench/issues/733)), a four-item "what it does" strip, and links to the detail pages. The header links to those pages.
+The home page (`src/pages/index.astro`) leads with what Aethens does and the two public findings ([Terminal-Bench 2 issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107) and [SWE-bench issue 733](https://github.com/SWE-bench/SWE-bench/issues/733)), then checks C001–C007, supported importers, the 0.2.0 quickstart, and a security section. Canonical URL and the audit contact email live in `src/config/site.ts`. The header links to the detail pages, including `/audits/`.
 
 1. How it works — the problem (OpenAI SWE-bench Verified retirement, SWE-Bench+, EvalPlus), checks C001–C007, and a real C005 report
 2. Findings — Terminal-Bench 2 (full reward, 3/3, [issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107)) and SWE-bench Verified ([issue 733](https://github.com/SWE-bench/SWE-bench/issues/733))
 3. Accuracy — internal bench, C007, external HumanEval / HumanEval+ (C004 precision 0.8158 with the equivalent-mutant filter, 0.4615 without; both from `bench/external/results.json`), then the comparison with rlgate, BenchJack, and Assay (18 Nov 2026)
 4. Docs — getting started, CLI, checks, GitHub Action, report format, FAQ
-5. Roadmap — what 0.2.0 is not, expert audits, hosted CI marked "Not available", open-source status
-6. Footer — GitHub, Discussions, and the founder LinkedIn
+5. Audits — what an audit covers, local execution, and how to get in touch
+6. Roadmap — what 0.2.0 is not, audits, hosted CI marked "Not available", open-source status
+7. Footer — GitHub, Discussions, Audits, and the founder LinkedIn
 
 ## Numbers, and how to refresh them
 

@@ -1,0 +1,85 @@
+---
+import { importersDocUrl } from "../config/site";
+
+const formats = [
+  {
+    id: "mbppplus",
+    source: "EvalPlus MBPP+",
+    note: "Reference code as gold; EvalPlus tests kept verbatim.",
+  },
+  {
+    id: "humanevalplus",
+    source: "EvalPlus HumanEval+",
+    note: "Prompt plus canonical solution; check(candidate) kept verbatim.",
+  },
+  {
+    id: "bigcodebench",
+    source: "BigCodeBench v0.1.4",
+    note: "Complete prompt plus canonical solution; TestCases kept verbatim.",
+  },
+  {
+    id: "swebench",
+    source: "SWE-bench Verified export",
+    note: "Gold patch, official eval script, and swebench 5.0.2 grading inside the sandbox.",
+  },
+  {
+    id: "swe-jsonl --map",
+    source: "Any SWE-bench-shaped JSONL",
+    note: "Field map for exports whose names differ. --map is required for this format.",
+  },
+];
+---
+
+<section id="importers" class="border-t border-line py-16 sm:py-20" aria-labelledby="importers-heading">
+  <div class="wrap">
+    <p class="kicker mb-4"><span class="num">02</span> Importers</p>
+    <h2 id="importers-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
+      Load public benchmarks, or a team’s own SWE-style export.
+    </h2>
+    <p class="mt-4 max-w-2xl text-paper/90">
+      <code class="text-gold">aethens import</code> converts a JSONL export into{' '}
+      <code class="text-gold">aethens-task/v1</code> directories.
+      Importers never run task code and never use the network.
+      Details:{' '}
+      <a class="prose-link" href={importersDocUrl}>docs/importers.md</a>.
+    </p>
+    <ul class="mt-8 grid gap-3 md:hidden">
+      {
+        formats.map((f) => (
+          <li class="card p-4">
+            <code class="import-chip">{f.id}</code>
+            <p class="mt-3 text-sm font-medium">{f.source}</p>
+            <p class="mt-1 text-sm text-paper/85 leading-relaxed">{f.note}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mt-8 scroll-x hidden md:block">
+      <table class="sheet">
+        <caption class="sr-only">Supported import formats</caption>
+        <thead>
+          <tr>
+            <th scope="col">Format</th>
+            <th scope="col">Source</th>
+            <th scope="col">What it writes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            formats.map((f) => (
+              <tr>
+                <td>
+                  <code class="import-chip">{f.id}</code>
+                </td>
+                <td>{f.source}</td>
+                <td class="text-paper/85">{f.note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <pre class="cmd mt-6" tabindex="0"><code>aethens import mbppplus mbppplus.jsonl tasks/
+aethens import swe-jsonl SOURCE.jsonl tasks/ --map MAP.yaml</code></pre>
+  </div>
+</section>

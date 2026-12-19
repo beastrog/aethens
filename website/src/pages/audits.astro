@@ -1,0 +1,78 @@
+---
+import Page from "../layouts/Page.astro";
+import {
+  contactEmail,
+  discussionsUrl,
+  findings,
+  securityModelUrl,
+  siteUrl,
+} from "../config/site";
+const base = import.meta.env.BASE_URL;
+---
+
+<Page
+  title="Audits — Aethens"
+  description="What an Aethens audit covers, that it can run entirely on your own machines, and how to get in touch. No LLMs, no network for task code, no telemetry."
+>
+  <article class="wrap py-16 sm:py-20 max-w-3xl">
+    <p class="kicker mb-5"><span>Audits</span></p>
+    <h1 class="font-semibold text-section leading-[1.15]">
+      Ask for an audit of a verifier you already run.
+    </h1>
+    <p class="mt-6 text-paper/90">
+      An audit runs a task’s verifier against solutions it should accept and solutions it should
+      reject, and shows the evidence. A finding is what was executed, what came back, and a command
+      that repeats it. A clean report is not a proof that a verifier is sound.
+    </p>
+
+    <h2 id="covers" class="mt-12 text-2xl font-semibold">What an audit covers</h2>
+    <ul class="mt-4 list-disc pl-5 space-y-2 text-paper/90">
+      <li>Checks C001–C007: gold sanity, flakiness, labelled candidates, mutation probes, test order and isolation, over-specified tests, and reward-hacking probes.</li>
+      <li>Python tasks in the <code class="text-gold">aethens-task/v1</code> format, including tasks written by <code class="text-gold">aethens import</code> from <code class="text-gold">mbppplus</code>, <code class="text-gold">humanevalplus</code>, <code class="text-gold">bigcodebench</code>, <code class="text-gold">swebench</code>, or <code class="text-gold">swe-jsonl --map</code>.</li>
+      <li>A report with the checks run, the budget, the tool version, and a one-line repro command for each finding.</li>
+    </ul>
+    <p class="mt-4 text-paper/90">
+      Check limits:{' '}
+      <a class="prose-link" href={`${base}docs/checks/`}>C001–C007</a>.
+      Published findings on public benchmarks:{' '}
+      <a class="prose-link" href={findings.terminalBench2.href}>{findings.terminalBench2.issueLabel}</a>
+      {' '}and{' '}
+      <a class="prose-link" href={findings.sweBench.href}>{findings.sweBench.issueLabel}</a>.
+    </p>
+
+    <h2 id="local" class="mt-12 text-2xl font-semibold">It can run entirely on your own machines</h2>
+    <p class="mt-4 text-paper/90">
+      Aethens is a local CLI and a GitHub Action. An audit can run entirely on the machines you
+      already control. There is no hosted service.
+    </p>
+    <p class="mt-4 text-paper/90">
+      No LLMs, no network access for task code, no telemetry.
+    </p>
+    <p class="mt-4 text-paper/90">
+      A local <code class="text-gold">aethens audit</code> does not send the task, the report, or a telemetry
+      event anywhere. <code class="text-gold">src/</code> does not call an HTTP library. The audit container
+      is <code class="text-gold">--network none</code>, and the run is <code class="text-gold">--pull never</code>.
+      The <code class="text-gold">docker</code> CLI talks to the local daemon.
+    </p>
+    <p class="mt-4 text-paper/90">
+      Task code does not run in the Aethens process. The data-handling statements on this page match{' '}
+      <a class="prose-link" href={securityModelUrl}>docs/SECURITY_MODEL.md</a>.
+    </p>
+
+    <h2 id="contact" class="mt-12 text-2xl font-semibold">How to get in touch</h2>
+    <p class="mt-4 text-paper/90">
+      Write to{' '}
+      <a class="prose-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+      <!-- TODO(domain, 2026-12-20): verify this mailbox after aethens.dev is purchased. -->
+      {' '}or open a{' '}
+      <a class="prose-link" href={discussionsUrl}>GitHub Discussion</a>.
+      Until the mailbox is confirmed after the domain purchase, Discussions are the working public
+      contact.
+    </p>
+    <p class="mt-4 text-sm text-muted">
+      Site URL used on this page: {siteUrl}. Do not name defects in other people’s benchmarks in a
+      public thread before their maintainers have been told privately; see{' '}
+      <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>.
+    </p>
+  </article>
+</Page>

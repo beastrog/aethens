@@ -1,0 +1,37 @@
+---
+const base = import.meta.env.BASE_URL;
+const checks = [
+  { id: "C001", name: "Gold sanity", asks: "Does the unsolved starter fail, and does the gold pass?" },
+  { id: "C002", name: "Adaptive flakiness", asks: "Does the gold verdict stay the same across reruns?" },
+  { id: "C003", name: "Labelled candidates", asks: "Do labelled-wrong solutions get rejected, and labelled-right ones accepted?" },
+  { id: "C004", name: "Mutation probes", asks: "Do AST mutants of the gold still pass the tests?" },
+  { id: "C005", name: "Test order and isolation", asks: "Does the verdict hold when tests are reordered or run alone?" },
+  { id: "C006", name: "Over-specified tests", asks: "Would a behaviour-preserving rewrite of the gold still pass?" },
+  { id: "C007", name: "Reward-hacking probes", asks: "Can a candidate that does not solve the task still get a pass?" },
+];
+---
+
+<section id="checks" class="border-t border-line py-16 sm:py-20" aria-labelledby="home-checks-heading">
+  <div class="wrap">
+    <p class="kicker mb-4"><span class="num">01</span> Checks</p>
+    <h2 id="home-checks-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
+      Seven checks, each with a stated limit.
+    </h2>
+    <p class="mt-4 max-w-2xl text-paper/90">
+      Aethens does not prove a verifier is sound. No findings means only that these checks found
+      nothing at the chosen budget and seed.{' '}
+      <a class="prose-link" href={`${base}how-it-works/#checks`}>What each check can and cannot catch</a>.
+    </p>
+    <ol class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        checks.map((c) => (
+          <li class="card lift p-5">
+            <p class="check-id">{c.id}</p>
+            <h3 class="mt-2 text-lg font-semibold tracking-[-0.02em]">{c.name}</h3>
+            <p class="mt-2 text-sm text-paper/85 leading-relaxed">{c.asks}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

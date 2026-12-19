@@ -1,5 +1,7 @@
 ---
-const command = `pipx install aethens
+import { findings } from "../config/site";
+const base = import.meta.env.BASE_URL;
+const command = `pip install aethens
 docker pull python:3.12-slim
 aethens audit path/to/task --format markdown`;
 ---
@@ -9,8 +11,8 @@ aethens audit path/to/task --format markdown`;
     class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent"
     aria-hidden="true"
   ></div>
-  <div class="wrap pt-16 pb-14 sm:pt-24 sm:pb-20">
-    <p class="kicker mb-8">
+  <div class="wrap pt-14 pb-12 sm:pt-20 sm:pb-16">
+    <p class="kicker mb-7">
       <span>Open source</span>
       <span class="num" aria-hidden="true">/</span>
       <span>Apache-2.0</span>
@@ -22,34 +24,52 @@ aethens audit path/to/task --format markdown`;
 
     <h1
       id="hero-heading"
-      class="font-serif italic font-semibold text-display leading-[0.95] tracking-[-0.03em] max-w-5xl"
+      class="font-semibold text-display leading-[1.05] tracking-[-0.035em] max-w-4xl"
     >
-      Audit the tests that score your agents.
+      Find broken, flaky, and gameable verifiers in AI evals and RL environments
     </h1>
 
-    <p class="mt-8 max-w-2xl text-lg sm:text-xl text-paper/90 leading-relaxed">
-      It runs a task’s verifier in Docker and reports tests that accept a wrong solution, reject a right one, or change their answer between runs.
-    </p>
-    <p class="mt-4 max-w-2xl text-paper/90 leading-relaxed">
-      On public benchmarks, a broken Terminal-Bench 2 solution scored full reward
-      (<a class="prose-link" href="https://github.com/harbor-framework/terminal-bench-2/issues/107">issue 107</a>),
-      and SWE-bench Verified graded wrong patches resolved
-      (<a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/issues/733">issue 733</a>).
-      The typed report below is from this repository’s own bench
-      (<a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/bench/results.json">bench/results.json</a>).
+    <p class="mt-6 max-w-2xl text-lg text-paper/90 leading-relaxed">
+      Aethens runs a task’s verifier in Docker and reports tests that accept a wrong solution, reject a right one, or change their answer between runs. Every finding includes evidence and a one-line repro command.
     </p>
 
-    <div class="mt-12 grid gap-4 lg:grid-cols-2">
+    <div class="mt-10 grid gap-4 md:grid-cols-2">
+      <article class="card lift p-5 sm:p-6">
+        <p class="check-id">{findings.terminalBench2.title}</p>
+        <p class="mt-3 text-paper/90 leading-relaxed">{findings.terminalBench2.summary}</p>
+        <p class="mt-4">
+          <a class="prose-link font-mono text-[0.78rem]" href={findings.terminalBench2.href}>
+            {findings.terminalBench2.issueLabel}
+          </a>
+        </p>
+      </article>
+      <article class="card lift p-5 sm:p-6">
+        <p class="check-id">{findings.sweBench.title}</p>
+        <p class="mt-3 text-paper/90 leading-relaxed">{findings.sweBench.summary}</p>
+        <p class="mt-4">
+          <a class="prose-link font-mono text-[0.78rem]" href={findings.sweBench.href}>
+            {findings.sweBench.issueLabel}
+          </a>
+        </p>
+      </article>
+    </div>
+    <p class="mt-4 text-sm text-muted">
+      Full notes:{' '}
+      <a class="prose-link" href={`${base}findings/`}>Findings</a>.
+      Each published result was confirmed with that benchmark’s own harness, not with Aethens’ grader.
+    </p>
+
+    <div class="mt-10 grid gap-4 lg:grid-cols-2">
       <div>
-        <p class="cmd-label">Install and run</p>
+        <p class="cmd-label">Install and run · pip install aethens · 0.2.0</p>
         <div class="cmd-frame">
           <pre class="cmd" tabindex="0"><code id="install-cmd">{command}</code></pre>
           <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
         </div>
         <p class="mt-2 text-xs text-muted">
-          <code class="text-gold">uv tool install aethens</code> and{' '}
-          <code class="text-gold">pip install aethens</code> install 0.2.0 from PyPI.
-          From a clone, <code class="text-gold">python -m pip install .</code>{' '}
+          <code class="text-gold">pipx install aethens</code>{' '}and{' '}
+          <code class="text-gold">uv tool install aethens</code>{' '}install the same release.
+          From a clone, <code class="text-gold">python -m pip install .</code>.
           Needs Docker and Python 3.11+.
         </p>
       </div>
@@ -66,8 +86,8 @@ aethens audit path/to/task --format markdown`;
         <p class="mt-2 text-xs text-muted">
           Lines from a real report,{' '}
           <code class="text-gold">data/report-order-alphabetical.md</code>
-          {' '}(local run, 27 Nov 2026, aethens 0.1.0.dev0). Not a mock-up.
-          <a class="prose-link" href={`${import.meta.env.BASE_URL}how-it-works/#report`}>Full report</a>.
+          {' '}(local run, 27 Nov 2026, aethens 0.1.0.dev0). Not a mock-up.{' '}
+          <a class="prose-link" href={`${base}how-it-works/#report`}>Full report</a>.
         </p>
       </div>
     </div>

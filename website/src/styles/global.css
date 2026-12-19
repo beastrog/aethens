@@ -1,56 +1,101 @@
 @import "tailwindcss";
-@import "@fontsource/newsreader/latin-400.css";
-@import "@fontsource/newsreader/latin-400-italic.css";
-@import "@fontsource/newsreader/latin-600.css";
-@import "@fontsource/newsreader/latin-600-italic.css";
-@import "@fontsource/newsreader/latin-700-italic.css";
 @import "@fontsource/ibm-plex-sans/latin-400.css";
 @import "@fontsource/ibm-plex-sans/latin-500.css";
 @import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/newsreader/latin-500-italic.css";
 
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader", "Times New Roman", ui-serif, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-ink: #090a0c;
-  --color-raised: #12141a;
-  --color-code: #0c0d11;
-  --color-paper: #f3efe6;
-  --color-muted: #a9a396;
-  --color-gold: #d7b56d;
-  --color-gold-bright: #f0d392;
-  --color-error: #e07058;
-  --color-ok: #8fbf9f;
-  --color-warn: #d4a574;
-  --color-line: rgba(243, 239, 230, 0.1);
-  --color-line-strong: rgba(243, 239, 230, 0.2);
+  --color-ink: var(--ink);
+  --color-raised: var(--raised);
+  --color-code: var(--code);
+  --color-paper: var(--paper);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-error: var(--error);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
 
-  --text-display: clamp(2.75rem, 7vw, 5.75rem);
-  --text-section: clamp(1.85rem, 3.6vw, 3rem);
+  --text-display: clamp(2.15rem, 5.4vw, 4.15rem);
+  --text-section: clamp(1.65rem, 3.1vw, 2.45rem);
 }
 
-/* The ground is one fixed layer (see .site-ground). These custom properties
-   are registered so the warm spot can ease; the script only writes a target. */
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #0b0c0e;
+  --raised: #14161b;
+  --code: #101217;
+  --paper: #ece8df;
+  --muted: #9b9588;
+  --gold: #d4b36a;
+  --gold-bright: #edd08a;
+  --error: #e07058;
+  --ok: #8fbf9f;
+  --warn: #d4a574;
+  --line: rgba(236, 232, 223, 0.1);
+  --line-strong: rgba(236, 232, 223, 0.2);
+  --code-fg: #e4dfd4;
+  --spot: rgba(212, 179, 106, 0.08);
+  --vignette: rgba(0, 0, 0, 0.42);
+  --dot: rgba(236, 232, 223, 0.16);
+  --sticky: #0b0c0e;
+  --sticky-head: #12141a;
+  --header: rgba(11, 12, 14, 0.92);
+  --selection: rgba(212, 179, 106, 0.3);
+  --card: rgba(20, 22, 27, 0.78);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --ink: #f4f0e6;
+  --raised: #fffdf8;
+  --code: #ebe6da;
+  --paper: #17191d;
+  --muted: #5e594e;
+  --gold: #7a5b16;
+  --gold-bright: #5f460f;
+  --error: #b42318;
+  --ok: #1f7a45;
+  --warn: #9a5b12;
+  --line: rgba(23, 25, 29, 0.12);
+  --line-strong: rgba(23, 25, 29, 0.22);
+  --code-fg: #1c1e22;
+  --spot: rgba(122, 91, 22, 0.08);
+  --vignette: rgba(23, 25, 29, 0.06);
+  --dot: rgba(23, 25, 29, 0.12);
+  --sticky: #f4f0e6;
+  --sticky-head: #ebe6da;
+  --header: rgba(244, 240, 230, 0.92);
+  --selection: rgba(122, 91, 22, 0.22);
+  --card: rgba(255, 253, 248, 0.86);
+}
+
 @property --spot-x {
   syntax: "<percentage>";
   inherits: true;
-  initial-value: 32%;
+  initial-value: 28%;
 }
 @property --spot-y {
   syntax: "<percentage>";
   inherits: true;
-  initial-value: 18%;
+  initial-value: 12%;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
-    scroll-padding-top: 5.75rem;
-    background-color: var(--color-ink);
+    scroll-padding-top: 5.5rem;
+    background-color: var(--ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -69,28 +114,26 @@
 
   body {
     background: transparent;
-    color: var(--color-paper);
+    color: var(--paper);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
+    font-size: 1.015rem;
     line-height: 1.65;
+    letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* One ground for every page. Fixed, so it does not scroll with the copy.
-     Dot grid, a quiet edge vignette, and one warm spot. The spot only drifts
-     a short way from its rest point; see the script in Base.astro. */
   .site-ground {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-color: var(--color-ink);
+    background-color: var(--ink);
     background-image:
-      radial-gradient(ellipse 46rem 34rem at var(--spot-x) var(--spot-y), rgba(215, 181, 109, 0.07), transparent 72%),
-      radial-gradient(ellipse at 50% 30%, transparent 58%, rgba(0, 0, 0, 0.38) 100%),
-      radial-gradient(circle, rgba(243, 239, 230, 0.2) 0.55px, transparent 0.7px);
-    background-size: auto, auto, 16px 16px;
+      radial-gradient(ellipse 42rem 30rem at var(--spot-x) var(--spot-y), var(--spot), transparent 72%),
+      radial-gradient(ellipse at 50% 28%, transparent 60%, var(--vignette) 100%),
+      radial-gradient(circle, var(--dot) 0.55px, transparent 0.7px);
+    background-size: auto, auto, 18px 18px;
     background-repeat: no-repeat, no-repeat, repeat;
     transition:
       --spot-x 1.6s cubic-bezier(0.22, 1, 0.36, 1),
@@ -104,19 +147,18 @@
   }
 
   ::selection {
-    background: rgba(215, 181, 109, 0.28);
-    color: var(--color-paper);
+    background: var(--selection);
+    color: var(--paper);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--gold);
     outline-offset: 3px;
   }
 
-  /* Gold fill would hide the default gold ring. */
   .bg-gold:focus-visible,
   .skip-link:focus-visible {
-    outline-color: var(--color-paper);
+    outline-color: var(--paper);
   }
 
   a {
@@ -125,9 +167,14 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     text-wrap: balance;
+    font-family: var(--font-sans);
+    font-style: normal;
+    letter-spacing: -0.03em;
   }
+
 
   p,
   li {
@@ -140,17 +187,17 @@
   samp {
     font-family: var(--font-mono);
     font-variant-ligatures: none;
+    letter-spacing: 0;
   }
 }
 
-/* Skip link */
 .skip-link {
   position: absolute;
   left: 1rem;
   top: -3.5rem;
   z-index: 80;
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--gold);
+  color: var(--ink);
   padding: 0.4rem 0.8rem;
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -160,24 +207,23 @@
   top: 1rem;
 }
 
-/* Layout helpers */
 .wrap {
-  width: min(1120px, calc(100% - 2.5rem));
+  width: min(1120px, calc(100% - 2.25rem));
   margin-inline: auto;
 }
 
 .wrap-wide {
-  width: min(1280px, calc(100% - 2.5rem));
+  width: min(1280px, calc(100% - 2.25rem));
   margin-inline: auto;
 }
 
 .hairline {
-  border-color: var(--color-line);
+  border-color: var(--line);
 }
 
 .rule {
   height: 1px;
-  background: var(--color-line);
+  background: var(--line);
   border: 0;
 }
 
@@ -185,13 +231,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 0.85rem;
+  column-gap: 0.75rem;
   row-gap: 0.25rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-gold);
+  color: var(--gold);
   font-weight: 500;
 }
 
@@ -201,31 +247,30 @@
 }
 
 .kicker .num {
-  color: var(--color-muted);
+  color: var(--muted);
   letter-spacing: 0.08em;
 }
 
 .prose-link {
-  color: var(--color-gold-bright);
+  color: var(--gold-bright);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-  text-decoration-color: rgba(240, 211, 146, 0.45);
+  text-decoration-color: color-mix(in srgb, var(--gold-bright) 45%, transparent);
 }
 .prose-link:hover {
-  text-decoration-color: var(--color-gold-bright);
+  text-decoration-color: var(--gold-bright);
 }
 
-/* Code panels */
 code:not(pre code) {
   white-space: break-spaces;
   overflow-wrap: anywhere;
 }
 
 .cmd {
-  background: var(--color-code);
-  border: 1px solid var(--color-line);
-  border-left: 2px solid var(--color-gold);
+  background: var(--code);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--gold);
   padding: 1rem 1.1rem 1.1rem;
   overflow-x: auto;
   overflow-wrap: normal;
@@ -235,31 +280,30 @@ code:not(pre code) {
   box-sizing: border-box;
   font-size: 0.8rem;
   line-height: 1.6;
-  color: #e6e1d6;
+  color: var(--code-fg);
   scrollbar-width: thin;
-  scrollbar-color: var(--color-muted) var(--color-code);
+  scrollbar-color: var(--muted) var(--code);
 }
 
-/* Keep pre and table min-content from widening the page. */
 .wrap .grid,
 .wrap .grid > *,
 .wrap .scroll-x {
   min-width: 0;
   max-width: 100%;
 }
+
 .cmd-label {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--muted);
   margin-bottom: 0.55rem;
 }
 
-/* Finding report */
 .report {
-  background: var(--color-code);
-  border: 1px solid var(--color-line-strong);
+  background: var(--code);
+  border: 1px solid var(--line-strong);
 }
 .report-head {
   display: flex;
@@ -267,11 +311,11 @@ code:not(pre code) {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.9rem 1.15rem;
-  border-bottom: 1px solid var(--color-line);
-  background: rgba(215, 181, 109, 0.05);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
 }
 .sev-error {
-  color: var(--color-error);
+  color: var(--error);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -283,16 +327,15 @@ code:not(pre code) {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 999px;
-  background: var(--color-error);
+  background: var(--error);
   margin-right: 0.4rem;
   vertical-align: middle;
 }
 
-/* Tables */
 .scroll-x {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
 }
 .sheet {
   width: 100%;
@@ -304,7 +347,7 @@ code:not(pre code) {
 .sheet td {
   text-align: left;
   padding: 0.75rem 0.9rem;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 .sheet th {
@@ -312,60 +355,58 @@ code:not(pre code) {
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--muted);
   font-weight: 500;
-  background: rgba(243, 239, 230, 0.03);
+  background: color-mix(in srgb, var(--paper) 3%, transparent);
   white-space: nowrap;
 }
 .sheet tr:last-child td {
   border-bottom: 0;
 }
 .sheet tbody tr:hover td {
-  background: rgba(215, 181, 109, 0.04);
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
 }
 
-/* Keep row labels visible while the table scrolls sideways on small screens. */
 .sheet th:first-child,
 .sheet td:first-child,
 .sheet th[scope="row"] {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--color-ink);
+  background: var(--sticky);
 }
 .sheet thead th:first-child {
   z-index: 2;
-  background: rgb(16, 17, 19);
+  background: var(--sticky-head);
 }
 .sheet tbody tr:hover td:first-child,
 .sheet tbody tr:hover th[scope="row"] {
-  background: rgb(16, 14, 11);
+  background: color-mix(in srgb, var(--gold) 8%, var(--sticky));
 }
 .sheet .yes {
-  color: var(--color-ok);
+  color: var(--ok);
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }
 .sheet .no {
-  color: var(--color-muted);
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }
 .sheet .partial {
-  color: var(--color-warn);
+  color: var(--warn);
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }
 
 .metric-figure {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-sans);
+  font-style: normal;
   font-weight: 600;
-  /* Min size must fit a six-character figure (0.8158) in a 2-col mobile cell. */
-  font-size: clamp(2.125rem, 8vw, 5.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-  color: var(--color-paper);
+  font-size: clamp(2.05rem, 7vw, 4.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--paper);
   white-space: nowrap;
 }
 .metric-label {
@@ -373,19 +414,36 @@ code:not(pre code) {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--muted);
   margin-bottom: 0.4rem;
 }
 
-/* In-page targets clear the sticky header. */
 section[id],
 article[id],
 #main,
 #top {
-  scroll-margin-top: 5.75rem;
+  scroll-margin-top: 5.5rem;
 }
 
-/* Header nav */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--line);
+  background: var(--header);
+  backdrop-filter: blur(14px);
+}
+
+.wordmark {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+
 .nav-toggle {
   display: none;
   align-items: center;
@@ -393,9 +451,9 @@ article[id],
   width: 2.75rem;
   height: 2.75rem;
   margin: -0.35rem -0.35rem -0.35rem 0;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   background: transparent;
-  color: var(--color-paper);
+  color: var(--paper);
   cursor: pointer;
 }
 .nav-toggle-bars {
@@ -420,15 +478,15 @@ article[id],
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1.25rem;
+  gap: 0.25rem 1.15rem;
 }
 .nav-panel a {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   padding: 0.35rem 0;
-  background-image: linear-gradient(var(--color-gold), var(--color-gold));
+  background-image: linear-gradient(var(--gold), var(--gold));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
@@ -439,7 +497,32 @@ article[id],
   background-size: 100% 1px;
 }
 
-/* Small motion. The ground stays fixed and does not receive clicks. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.15rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+
+.card {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
 .js .reveal {
   opacity: 0;
   transform: translateY(8px);
@@ -459,26 +542,26 @@ article[id],
 }
 .lift:hover {
   transform: translateY(-2px);
-  border-color: rgba(215, 181, 109, 0.5);
-  box-shadow: 0 0 0 1px rgba(215, 181, 109, 0.22);
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent);
 }
 .btn {
   position: relative;
   overflow: hidden;
 }
 .btn-gold:hover {
-  background: var(--color-gold-bright);
+  background: var(--gold-bright);
 }
 .btn-line:hover {
-  border-color: var(--color-gold);
-  color: var(--color-gold);
+  border-color: var(--gold);
+  color: var(--gold);
 }
 .btn::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
   transform: translateX(-120%);
 }
 .btn:hover::after {
@@ -500,29 +583,72 @@ article[id],
   font-size: 0.65rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-ink);
-  background: var(--color-gold);
+  color: var(--ink);
+  background: var(--gold);
   border: 0;
   padding: 0.35rem 0.55rem;
   cursor: pointer;
 }
 .copy-btn:hover,
 .copy-btn.is-copied {
-  background: var(--color-gold-bright);
+  background: var(--gold-bright);
 }
 .term {
-  background: var(--color-code);
-  border: 1px solid var(--color-line);
-  border-left: 2px solid var(--color-gold);
+  background: var(--code);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--gold);
   min-height: 11.5rem;
   padding: 1rem 1.1rem 1.1rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   line-height: 1.55;
-  color: #e6e1d6;
+  color: var(--code-fg);
   white-space: pre;
   overflow-x: auto;
 }
+
+.check-id {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.import-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+  border: 1px solid var(--line);
+  background: var(--code);
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+}
+
+/* Tailwind utilities sit in a later layer than @layer base, so this remap
+   stays unlayered and wins over font-serif / italic on existing pages. */
+.font-serif,
+.font-serif.italic,
+h1.font-serif,
+h2.font-serif,
+h3.font-serif,
+h4.font-serif {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 640px) {
+  .cmd,
+  .term {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js .reveal,
   .js .reveal.is-in,
@@ -536,7 +662,7 @@ article[id],
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .nav-toggle {
     display: inline-flex;
   }
@@ -544,6 +670,7 @@ article[id],
     display: none;
     width: 100%;
     flex-basis: 100%;
+    order: 3;
     flex-direction: column;
     align-items: stretch;
     gap: 0;

@@ -6,26 +6,16 @@ const links = [
   { href: `${base}findings/`, label: "Findings" },
   { href: `${base}accuracy/`, label: "Accuracy" },
   { href: `${base}docs/`, label: "Docs" },
+  { href: `${base}audits/`, label: "Audits" },
   { href: `${base}roadmap/`, label: "Roadmap" },
 ];
 const current = (href: string) =>
   href.endsWith("/docs/") ? here.startsWith(href) : here === href;
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-ink/95">
-  <div class="wrap flex flex-wrap items-center justify-between gap-x-6 py-3">
-    <a href={base} class="font-serif italic text-[1.35rem] leading-none tracking-tight text-paper">
-      Aethens
-    </a>
-    <button
-      type="button"
-      class="nav-toggle"
-      aria-expanded="false"
-      aria-controls="primary-nav"
-      aria-label="Open menu"
-    >
-      <span class="nav-toggle-bars" aria-hidden="true"></span>
-    </button>
+<header class="site-header">
+  <div class="wrap flex flex-wrap items-center gap-x-4 py-3">
+    <a href={base} class="wordmark mr-auto">Aethens</a>
     <nav id="primary-nav" aria-label="Primary" class="nav-panel">
       {
         links.map((l) => (
@@ -36,6 +26,20 @@ const current = (href: string) =>
       }
       <a href="https://github.com/beastrog/aethens" class="text-gold">GitHub</a>
     </nav>
+    <div class="flex items-center gap-2">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">
+        Light
+      </button>
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Open menu"
+      >
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 </header>
 
