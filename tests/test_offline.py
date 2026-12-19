@@ -198,10 +198,16 @@ def _pyyaml_wheel_from_installed(wheelhouse: Path) -> Path:
     return out
 
 
+def _create_venv(venv: Path) -> None:
+    """Create a venv with pip from the stdlib. ``uv venv --seed`` would fetch pip."""
+    created = _run([sys.executable, "-m", "venv", str(venv)], timeout=60)
+    assert created.returncode == 0, created.stderr
+    assert (venv / "bin" / "pip").is_file()
+
+
 def _offline_venv(root: Path, wheelhouse: Path) -> Path:
     venv = root / "venv"
-    created = _run([_uv(), "venv", str(venv), "--python", sys.executable, "--seed"], timeout=60)
-    assert created.returncode == 0, created.stderr
+    _create_venv(venv)
     _pyyaml_wheel_from_installed(wheelhouse)
     pip = venv / "bin" / "pip"
     installed = _run(
@@ -335,8 +341,7 @@ def test_offline_install_refuses_the_index_when_pyyaml_is_absent(tmp_path: Path)
     wheelhouse.mkdir()
     wheel = _build_wheel(wheelhouse)
     venv = tmp_path / "venv"
-    created = _run([_uv(), "venv", str(venv), "--python", sys.executable, "--seed"], timeout=60)
-    assert created.returncode == 0, created.stderr
+    _create_venv(venv)
     pip = venv / "bin" / "pip"
     failed = _run(
         [str(pip), "install", "--no-index", "--find-links", str(wheelhouse), str(wheel)],

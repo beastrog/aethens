@@ -174,10 +174,12 @@ machine-readable record: `schema`, `tool_version`, `task_ids`, `checks_run`,
 
 ## How this is tested
 
-`tests/test_offline.py` builds a wheel with no index, installs it with
-`pip install --no-index --find-links wheelhouse`, imports a local HumanEval+
-record, loads `python:3.12-slim` from `docker save`, audits, and summarises
-the report. The tests set `PIP_NO_INDEX` and `UV_OFFLINE`. When the kernel
-allows `unshare --net --map-root-user`, those subprocesses run with the
-network namespace disabled. Docker tests skip when the daemon or
-`python:3.12-slim` is missing, unless `AETHENS_REQUIRE_DOCKER=1`.
+`tests/test_offline.py` builds a wheel with no index, creates a virtualenv
+with the stdlib `venv` module (pip comes from `ensurepip`, not a download),
+installs with `pip install --no-index --find-links wheelhouse`, imports a
+local HumanEval+ record, loads `python:3.12-slim` from `docker save`,
+audits, and summarises the report. The tests set `PIP_NO_INDEX` and
+`UV_OFFLINE`. When the kernel allows `unshare --net --map-root-user`, those
+subprocesses run with the network namespace disabled. Docker tests skip
+when the daemon or `python:3.12-slim` is missing, unless
+`AETHENS_REQUIRE_DOCKER=1`.
