@@ -4,6 +4,12 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Fixed
+- Docker runner: `DockerRunner.build_argv` now passes `--entrypoint ""` for the default and harbor profiles so an image `ENTRYPOINT` (for example `bigcodebench/bigcodebench-evaluate`) cannot intercept the verifier command. Isolation flags are unchanged.
+- SWE harness: `swe_verify.sh` resolves Python from `/opt/miniconda3/envs/testbed/bin/python`, `/opt/miniconda3/bin/python`, `python3`, then `python`, instead of hardcoding `/opt/miniconda3/bin/python`. SWE-bench-Live images that only ship `python3` can start the harness.
+- SWE importer and harness: imported tasks keep `test_patch` as `tests/swe_test.patch`. The harness applies it before the test command when the eval script does not already contain that patch, matching SWE-bench-Live evaluation. Official SWE-bench eval scripts that already apply `test_patch` are left unchanged.
+- SWE harness: the patched disposable copy and `copy/src` go first on `PYTHONPATH`, so an editable install of `/testbed` cannot shadow the candidate or gold tree.
+
 ### Added
 - Docs: `docs/proposals/harbor.md` (X3) describes how Aethens checks C001–C007 can sit beside Harbor's LLM-rubric `harbor check`, with a local demo on an original synthetic Harbor-style task. The demo does not add a Harbor importer or change isolation. Contacting Harbor maintainers remains an owner decision.
 - Runner: opt-in `--profile harbor` (D-084 option (a), OD6, approved 2026-12-19). Off by default. Selectable only on the command line; a task file cannot enable it. Harbor runs as root with a writable container layer, keeps `--network none`, and expects dependencies already baked into the image. Use it only on a disposable machine. Default sandbox flags are unchanged. Coverage of Terminal-Bench 2 under this profile is the static/dry-run report in `docs/tb2-harbor-coverage.md`.

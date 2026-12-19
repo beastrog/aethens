@@ -255,6 +255,11 @@ class DockerRunner:
         ]
         for k in sorted(env):
             argv += ["-e", f"{k}={env[k]}"]
+        # Clear the image ENTRYPOINT so the explicit verifier argv runs. Images such as
+        # bigcodebench/bigcodebench-evaluate set ENTRYPOINT to their own evaluator, which
+        # would otherwise intercept the command and crash before tests run. Isolation
+        # flags above are unchanged.
+        argv += ["--entrypoint", ""]
         argv.append(spec.image)
         argv += list(spec.command)
         return argv
