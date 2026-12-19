@@ -1,0 +1,16 @@
+# Field map for nebius/SWE-rebench JSONL exports.
+# Licence: CC-BY-4.0 (dataset card); respect each instance license_name.
+# See bench/LICENSES.md. Do not commit instance files.
+schema: aethens-swe-map/v1
+source: huggingface.co/datasets/nebius/SWE-rebench
+fields:
+  instance_id: instance_id
+  image: docker_image
+  repo: repo
+  patch: patch
+  test_patch: test_patch
+  FAIL_TO_PASS: FAIL_TO_PASS
+  PASS_TO_PASS: PASS_TO_PASS
+  test_command: install_config.test_cmd
+  log_parser: install_config.log_parser
+  problem_statement: problem_statement

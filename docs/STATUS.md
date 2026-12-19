@@ -7,6 +7,15 @@ Tagged and published on 2026-11-30. GitHub Release
 wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
 installs 0.2.0. Do not twine-upload the same files.
 
+## Decisions needed
+
+- X3 Harbor contact (owner): `docs/proposals/harbor.md` is written and the local demo
+  commands were run. Whether and how to contact the Harbor maintainers is still the
+  owner's decision. Agents do not send that contact (AGENTS.md rule 12). Options are
+  listed at the end of the proposal. Recommendation: do not send this public file to
+  Harbor until the owner chooses a contact path.
+- T5: none. OD6 was recorded on 2026-12-19.
+
 ## This session
 - T1 local run (2026-12-19): 25-instance SWE-bench Verified sample imported and audited
   with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
@@ -19,6 +28,11 @@ installs 0.2.0. Do not twine-upload the same files.
   C007 builds no probes when gold is `solution.patch` and the starter has no Python
   files. T1 is not marked complete: two instances did not establish the gold-pass
   baseline, and the official SWE-bench harness was not re-run on those two.
+- X3: wrote `docs/proposals/harbor.md` and the original demo under
+  `docs/proposals/harbor-demo/`. No Harbor importer, runner profile, check, or
+  isolation change. Harbor `harbor check` was not executed.
+- T5: opt-in `--profile harbor` (D-084 option (a), OD6). Off by default, CLI-only, `--network none` kept, documented for disposable machines. Default sandbox tests unchanged. C003 reports the issue-107 decoy calendar on the local fixture `tests/fixtures/issue-107-decoy` when audited with `--profile harbor`. Terminal-Bench 2 coverage is a static/dry-run report (`docs/tb2-harbor-coverage.md`): 86 of 89 tasks can run after dependencies are baked; 3 cannot, with reasons. Live Docker coverage of the 89 tasks was not run: the task images were not pulled. Exact local commands are in that report.
+- L1 ledger page: `website/src/pages/ledger.astro` is generated from `website/data/ledger/*.json`. Those files are produced by `website/scripts/ledger.py` from `website/data/ledger-src/` after cited strings are checked against README, `docs/reproduce-findings.md`, and `docs/DISCLOSURE.md`. Seed entries are Terminal-Bench 2 issue 107 and SWE-bench issue 733. Tasks-audited counts and intervals are recorded as not stated, because the public write-up does not give them. `npm run build` and pytest fail if an entry is not public or the 14-day disclosure wait has not passed, unless the finding is already publicly disclosed. Linked from the site header, README, and findings page. `make check` and `npm run build` passed locally on this branch. Not merged.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
@@ -190,6 +204,26 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
+## T4 generic SWE-style importer (2026-12-19)
+
+Branch `cursor/t4-swe-jsonl-map-21ae`, draft PR #62, now targeting `main` after PR #3 squash-merged
+(`b8a02ea` includes #3, #22, #58, #59, #61 and #60). Not merged.
+`aethens import swe-jsonl SOURCE.jsonl OUT --map MAP.yaml` remaps field names and writes
+aethens-task/v1 directories. Maps: `bench/real/maps/swebench-live.yaml`,
+`swe-rebench.yaml`, `swebench-verified.yaml`. Licences recorded in `bench/LICENSES.md` on
+2026-12-18 before any download. Instance files are not committed. The T4 decision is D-093 because
+D-090 already names the pytest-conftest change.
+
+Not done here: Harbor runner profile (OD6 open), batch KEEP/FIX/DROP (OD7 open), SWE-specific
+probe changes (OD8 open). Audit of imported SWE-bench-Live or SWE-rebench tasks is not claimed:
+a generated eval script runs the mapped test command only.
+
+Opt-in load, not part of `make check`: after the licence record, the pinned Lite split of
+SWE-bench-Live (300 rows) and the filtered split of SWE-rebench (6542 rows) were downloaded into
+gitignored `bench/real/data/` and imported with the map files. `aethens import swe-jsonl` wrote
+300 and 6542 task directories under `/tmp`, and `write_task` re-validated each one with the
+loader. No instance files were committed. Those tasks were not audited.
+
 ## Importer opt-in run (2026-12-18)
 
 Not part of `make check`. No network inside the unit tests. `bench/real/fetch_real.py` downloaded the pinned exports into gitignored `bench/real/data/`: MBPP+ 378 records, SWE-bench Verified 500, BigCodeBench v0.1.4 1140. `aethens import` wrote 378, 500, and 1140 task directories outside the repository, and the loader accepted one task from each set. No instance files were committed. HumanEval+ is an importer format and has no pinned export in `bench/real/fetch_real.py`, so this run did not import it.
@@ -215,7 +249,27 @@ for each of the seven instances named in docs/reproduce-findings.md
 2. The verifier command is `bash tests/swe_verify.sh`, so `_verifier_is_pytest` is
    false even if probes were built.
 
+## X3 Harbor proposal demo (2026-12-19)
+
+Local run on this checkout, branch `cursor/x3-harbor-proposal-0916`, Aethens 0.2.0,
+Docker Engine 29.1.3, image `python:3.12-slim`
+(`sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`).
+Commands are the ones in `docs/proposals/harbor.md`. Observed:
+
+- `sign-harbor` scan: `writes_outside_workdir: true`, `runs_in_aethens_sandbox: false`
+- `tb2-shaped` scan: `tests_need_network: true`, `writes_outside_workdir: true`,
+  `runs_in_aethens_sandbox: false`
+- mapped audit of `/tmp/aethens-sign-demo` with C001 and C003, seed 0, budget smoke:
+  exit 1; C003 error, invalid candidate `no-zero` accepted; C001 coverage named the
+  rejected starter as the do-nothing baseline
+
+`harbor check` was not run. No Terminal-Bench 2 task was converted for this demo.
+X3 stays in review until the owner decides the Harbor contact question. The
+proposal and demo can merge without that contact.
+
 ## Not verified
+- Harbor `harbor check` / Terminal-Bench `/review` on the X3 synthetic task (needs
+  Harbor, a judge agent, and model credentials; not run).
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
   differed for a pulled `python:3.12-slim`; the containerd image store can report them equal.
   Both are in the cache key either way. A `docker load` image with an empty `RepoDigests` is
@@ -236,3 +290,6 @@ for each of the seven instances named in docs/reproduce-findings.md
 - Loader behaviour on case-insensitive filesystems (macOS, Windows); tested on Linux only.
 - T1: official `swebench.harness.run_evaluation` was not re-run on `psf__requests-1724`
   or `django__django-10097` after the gold failed in the Aethens sandbox.
+- Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
+  report is a static/dry-run classification. The task images were not pulled in this session.
+- L1: GitHub Pages has not deployed `/ledger/` from this branch. The original Terminal-Bench 2 and SWE-bench harness commands were not re-run here; the ledger copies the commands already recorded in `docs/reproduce-findings.md`. Private notice dates for those two issues are not in the public docs, so the seed entries rely on `already_publicly_disclosed`.

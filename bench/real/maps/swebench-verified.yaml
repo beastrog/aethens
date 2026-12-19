@@ -1,0 +1,16 @@
+# Field map for SWE-bench/SWE-bench_Verified JSONL exports (canonical names).
+# The dataset card states no licence. See bench/LICENSES.md. Do not commit instance files.
+schema: aethens-swe-map/v1
+source: huggingface.co/datasets/SWE-bench/SWE-bench_Verified
+fields:
+  instance_id: instance_id
+  image: image
+  repo: repo
+  patch: patch
+  test_patch: test_patch
+  FAIL_TO_PASS: FAIL_TO_PASS
+  PASS_TO_PASS: PASS_TO_PASS
+  test_command: eval_script
+  log_parser: log_parser
+  problem_statement: problem_statement
+  eval_type: eval_type

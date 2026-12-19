@@ -75,7 +75,7 @@ owner_decisions:
       Approve option (a): opt-in, off by default, selectable only on the command line and never by a
       task file, documented for disposable machines. Without it 0 of 89 Terminal-Bench 2 tasks can
       run, and Harbor is the task format many environment builders use.
-    status: OPEN
+    status: DECIDED
   - id: OD7
     question: "Approve a new batch summary schema aethens-summary/v1 and its KEEP/FIX/DROP rule, with the report schema aethens-report/v2 unchanged?"
     decide_by: "2026-12-27"
@@ -337,7 +337,7 @@ phases:
           - "two public SWE-style datasets with different field names load through map files (licences checked and recorded in bench/LICENSES.md first)"
           - "a map with a missing or wrong field fails with a typed error that names the field"
           - "the importer never runs code and never uses the network"
-        status: TODO
+        status: IN_PROGRESS (draft PR #62 targets main after #3 merged; acceptance verified locally; not merged)
       - id: T5
         title: "Opt-in harbor profile (only if OD6 is approved)"
         owner: both
@@ -351,7 +351,7 @@ phases:
           - "a coverage report states how many of the 89 Terminal-Bench 2 tasks run under the profile, with reasons for the rest"
           - "in a local run, the issue-107 decoy calendar, given as an owner-reviewed invalid candidate, is reported by C003 as a false accept"
           - "SECURITY.md and docs/SECURITY_MODEL.md describe the profile and say to use it on disposable machines"
-        status: TODO
+        status: IN_PROGRESS
       - id: T6
         title: "Throughput numbers and budget defaults"
         owner: agent
@@ -397,7 +397,7 @@ phases:
           - "the build fails if an entry is not public or its waiting period has not passed (docs/DISCLOSURE.md)"
           - "linked from the site header, the README and the findings page"
         target: "2027-01-11 (the launch post on 2027-01-12 is an owner action in the ops repo)"
-        status: TODO
+        status: IN_PROGRESS (acceptance verified locally; not merged)
       - id: L2
         title: "Audit SWE-bench Verified, stratified 100-instance sample"
         owner: both
@@ -480,7 +480,7 @@ phases:
           whether and how to contact the Harbor maintainers. Agents never do (AGENTS.md rule 12).
         acceptance:
           - "the demo commands run locally, and the proposal states limits honestly"
-        status: TODO
+        status: IN_REVIEW
 
   - id: P
     name: Ready to run on someone else's tasks

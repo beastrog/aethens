@@ -5,12 +5,22 @@ export into task directories that `aethens audit` can run. Importers never run t
 use the network. `bench/real/fetch_real.py` downloads the pinned exports (licences:
 [bench/LICENSES.md](../bench/LICENSES.md)).
 
+`aethens import swe-jsonl SOURCE.jsonl OUT_DIR --map MAP.yaml` reads a SWE-bench-shaped JSONL
+export whose field names differ. The map (`schema: aethens-swe-map/v1`) names the source path of
+each canonical field: `instance_id`, `image`, `repo`, `patch`, `test_patch`, `FAIL_TO_PASS`,
+`PASS_TO_PASS`, `test_command`, `log_parser`. Nested paths such as `install_config.test_cmd` are
+allowed. A missing or wrong field raises `FieldMapError` that names the field. Example maps:
+`bench/real/maps/swebench-live.yaml`, `bench/real/maps/swe-rebench.yaml`,
+`bench/real/maps/swebench-verified.yaml`. `--map` is required for `swe-jsonl` and rejected for
+every other format.
+
 | format | source | gold | verifier | image | status |
 |---|---|---|---|---|---|
 | `mbppplus` | evalplus/mbppplus | reference `code` | EvalPlus `test` code, verbatim, run in one namespace with the solution | `aethens-evalplus:py3.12` (build: `docker build -t aethens-evalplus:py3.12 bench/real/images/evalplus`) | audited, all 378 tasks |
 | `humanevalplus` | evalplus/humanevalplus | prompt + canonical solution | EvalPlus `check(candidate)`, verbatim | same | importer only |
 | `bigcodebench` | bigcode/bigcodebench v0.1.4 | complete prompt + canonical solution | the `TestCases` unittest code, verbatim, in a `__test__` module as BigCodeBench's harness does | official evaluation image, pinned by digest | importer done; audit next |
 | `swebench` | SWE-bench/SWE-bench_Verified (the export with `image`, `eval_script`, `log_parser`) | `solution.patch` = gold patch | the official eval script and swebench 5.0.2's own log parser and grading rules, inside the sandbox (see below) | the official per-instance image | importer done; T1 25-instance sample run recorded in [t1-swebench.md](t1-swebench.md) |
+| `swe-jsonl` | any SWE-bench-shaped JSONL whose field names differ, plus `--map MAP.yaml` | `solution.patch` = mapped gold patch | mapped `eval_script`, or a generated script around the mapped test command, graded by the same SWE harness | mapped image field | loads SWE-bench-Live and SWE-rebench through map files; audit of those harnesses is not claimed |
 | Harbor / Terminal-Bench 2 | task directories | - | - | - | compatibility scan only: 0 of 89 tasks can run in the current sandbox (below) |
 | Prime Intellect `verifiers` environments | - | - | - | - | not built (below) |
 
@@ -35,6 +45,18 @@ skipped reinstall (none observed yet); per-run limits are Aethens' defaults (1 G
 256 pids), stricter than SWE-bench's, so a memory-hungry suite can fail C001 for that reason and
 every such finding is checked against the official harness before it is counted.
 
+## Generic SWE-style field map (`swe-jsonl`)
+
+A team's own SWE-style export can load without new code: write a map from the export's field
+names to the canonical names above. When `test_command` is already a full eval script (it
+contains the SWE-bench test-output markers, or starts with `#!`), it is kept verbatim. When it
+is a command or a list of commands, the importer writes a short script that `cd`s to `/testbed`,
+runs optional mapped `rebuild_cmds`, and wraps the commands in those markers. That generated
+script is enough to load an aethens-task/v1 directory. It does not claim to reproduce
+SWE-bench-Live or SWE-rebench evaluation (Live `rebuild_cmds` may install packages; rebench
+images and parsers are their own). `log_parser_aliases` can rewrite a dataset name such as
+`pytest` to `parse_log_pytest`. The importer still never runs code and never uses the network.
+
 ## Terminal-Bench 2 / Harbor
 
 `aethens.importers.harbor.scan_harbor_task` reads `task.toml`, `tests/test.sh` and
@@ -42,10 +64,11 @@ every such finding is checked against the official harness before it is counted.
 dependencies from the network at test time (82 use `uvx`, most `apt-get install curl` and the uv
 installer); 34 reference solutions also need the network; all 89 read or write absolute paths
 such as `/app`, `/tests`, `/logs/verifier`. None can run under `--network none`, non-root, with a
-read-only root filesystem. Running them needs a separate runner profile (dependencies baked into
-the image at build time, a writable container layer, root inside the container, still no
-network). That changes the Docker isolation settings, so it waits for the owner's decision
-(docs/DECISIONS.md D-084).
+read-only root filesystem. The owner approved D-084 option (a) on 2026-12-19 (OD6):
+`aethens audit --profile harbor` is opt-in, off by default, and cannot be selected by a task
+file. It bakes dependencies at image build, uses a writable container layer, runs as root
+inside the container, and still passes `--network none`. Use it only on a disposable machine.
+Static coverage is in [tb2-harbor-coverage.md](tb2-harbor-coverage.md).
 
 ## Prime Intellect `verifiers` environments
 

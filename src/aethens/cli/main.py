@@ -35,11 +35,19 @@ from aethens.checks import (
     Check,
     CheckContext,
 )
-from aethens.errors import AethensError, DockerUnavailableError, MissingFileError, SchemaError
+from aethens.errors import (
+    AethensError,
+    AuditConfigError,
+    DockerUnavailableError,
+    FieldMapError,
+    MissingFileError,
+    SchemaError,
+)
 from aethens.importers import read_jsonl, write_task
 from aethens.importers.bigcodebench import bigcodebench_drafts
 from aethens.importers.common import TaskDraft
 from aethens.importers.evalplus import humanevalplus_drafts, mbppplus_drafts
+from aethens.importers.swe_jsonl import load_field_map, mapped_instance_id, swe_jsonl_drafts
 from aethens.importers.swebench import swebench_drafts
 from aethens.models import Budget, Report, Severity
 from aethens.probes import one_mutant, partial_gold, read_gold, write_probes
@@ -70,6 +78,7 @@ IMPORT_ID_FIELDS = {
     "humanevalplus": "task_id",
     "bigcodebench": "task_id",
     "swebench": "instance_id",
+    "swe-jsonl": "instance_id",
 }
 
 EXIT_OK, EXIT_FINDINGS, EXIT_TOOL_ERROR, EXIT_TIMEOUT = 0, 1, 2, 3
@@ -78,6 +87,11 @@ GOLD_TIMING_CHECKS = ("C001", "C002")
 UNSAFE_WARNING = (
     "WARNING: --unsafe-local runs task and candidate code on this machine without container "
     "isolation. It can read your files and use your network. Only use it on code you trust."
+)
+HARBOR_WARNING = (
+    "WARNING: --profile harbor runs task code as root in a container with a writable root "
+    "filesystem. Network is still disabled (--network none). Dependencies must already be "
+    "baked into the image. Use this profile only on a disposable machine."
 )
 
 # Shown by `aethens` and `aethens audit --help`. Kept in one place so the two texts cannot drift.
@@ -166,11 +180,21 @@ def build_parser() -> argparse.ArgumentParser:
     imp = sub.add_parser(
         "import", help="convert a public benchmark export (JSONL) into aethens-task/v1 directories"
     )
-    imp.add_argument("format", choices=sorted(IMPORT_FORMATS), help="the benchmark format")
+    imp.add_argument(
+        "format",
+        choices=sorted([*IMPORT_FORMATS, "swe-jsonl"]),
+        help="the benchmark format",
+    )
     imp.add_argument("source", help="a JSONL file, one benchmark record per line")
     imp.add_argument("out", help="directory to write the task directories into")
     imp.add_argument("--only", default="", help="comma-separated upstream ids to import")
     imp.add_argument("--overwrite", action="store_true", help="replace existing task directories")
+    imp.add_argument(
+        "--map",
+        dest="field_map",
+        default="",
+        help="YAML field map for swe-jsonl (required for that format)",
+    )
     audit.add_argument(
         "--jobs",
         type=int,
@@ -194,6 +218,17 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "run task code on this machine with no container isolation. "
             "It can read your files and use your network. Only for code you trust"
+        ),
+    )
+    audit.add_argument(
+        "--profile",
+        choices=["default", "harbor"],
+        default="default",
+        help=(
+            "runner profile (default: %(default)s). harbor is opt-in: root inside the "
+            "container, writable container layer, dependencies baked into the image, "
+            "still --network none. Select it only with this flag, never from a task file. "
+            "Use harbor only on a disposable machine"
         ),
     )
     init = sub.add_parser(
@@ -278,13 +313,22 @@ def run_import(args: argparse.Namespace) -> int:
     only = {s for s in args.only.split(",") if s}
     try:
         rows = read_jsonl(Path(args.source))
-        if only:
-            rows = [r for r in rows if str(r.get(IMPORT_ID_FIELDS[args.format])) in only]
+        if args.format == "swe-jsonl":
+            if not args.field_map:
+                raise FieldMapError("swe-jsonl requires --map MAP.yaml")
+            field_map = load_field_map(Path(args.field_map))
+            if only:
+                rows = [r for r in rows if mapped_instance_id(r, field_map) in only]
+            drafts = swe_jsonl_drafts(rows, field_map)
+        else:
+            if args.field_map:
+                raise FieldMapError("--map is only valid with format swe-jsonl")
+            if only:
+                rows = [r for r in rows if str(r.get(IMPORT_ID_FIELDS[args.format])) in only]
+            drafts = IMPORT_FORMATS[args.format](rows)
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
-        written = [
-            write_task(d, out, overwrite=args.overwrite) for d in IMPORT_FORMATS[args.format](rows)
-        ]
+        written = [write_task(d, out, overwrite=args.overwrite) for d in drafts]
     except AethensError as exc:
         print(f"aethens: error: {type(exc).__name__}: {exc}", file=sys.stderr)
         return EXIT_TOOL_ERROR
@@ -438,20 +482,25 @@ def _main(argv: list[str] | None) -> int:
         runner: Runner
         tasks = load_tasks(args.path)
         docker_bin = "docker"
+        if args.unsafe_local and args.profile != "default":
+            raise AuditConfigError("--profile harbor cannot be combined with --unsafe-local")
         if args.unsafe_local:
             print(UNSAFE_WARNING, file=sys.stderr)
             runner = LocalRunner(allow_unsafe_local=True)
         else:
-            docker = DockerRunner()
+            docker = DockerRunner(profile=args.profile)
             docker.ensure_available()
             docker_bin = docker.docker_bin
             runner = docker
+            if args.profile == "harbor":
+                print(HARBOR_WARNING, file=sys.stderr)
         ids = sorted(set(args.checks or ALL_CHECKS))
         ctx = CheckContext(
             runner=runner,
             seed=args.seed,
             budget=Budget(args.budget),
             unsafe_local=args.unsafe_local,
+            profile=args.profile if not args.unsafe_local else "default",
         )
         jobs = default_jobs() if args.jobs is None else args.jobs
         cache: ResultCache | None = None

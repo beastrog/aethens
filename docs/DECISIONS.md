@@ -451,19 +451,26 @@ branches (D-065 onwards).
   carries `image`, `eval_script` and `log_parser`; it differs from princeton-nlp/SWE-bench_Verified
   only in PASS_TO_PASS for 2 of 500 instances. Vendoring swebench 5.0.2 (MIT) was approved on
   2026-12-18 (OD3): NOTICE kept; instance files are never committed; download scripts stay.
-- D-084 (needs owner decision) Terminal-Bench 2 / Harbor: 0 of 89 tasks can run in the current
-  sandbox (network at test time, root paths). Options: (a) a "harbor" runner profile with
-  dependencies baked at image-build time, writable container layer, root inside the container,
-  still --network none; (b) leave Harbor unsupported. (a) changes the isolation settings and needs
-  the owner's approval. Only the static scan is built; merging the scan is not approval of (a).
-  If (a) is approved it ships in its own PR as an opt-in profile, off by default (selected only
-  per run, never by a task file), and the default sandbox stays unchanged.
+- D-084 (approved by the owner on 2026-12-19, OD6, option (a)) Terminal-Bench 2 / Harbor: 0 of 89
+  tasks can run in the default sandbox (network at test time, root paths). Option (a) is an
+  opt-in `harbor` runner profile: dependencies baked at image-build time, writable container
+  layer, root inside the container, still `--network none`. Off by default. Selected only with
+  `aethens audit --profile harbor`, never by a task file. `DockerRunner.build_argv` omits
+  `--read-only` and sets `--user 0:0` for this profile; the default sandbox argv is unchanged.
+  Use the profile only on a disposable machine.
 - D-085 Prime Intellect `verifiers` environments: no generic importer (each environment's reward
   code would have to run in the sandbox with its dependencies). Not built; noted in docs/IDEAS.md.
 - D-086 Real-world audit runner `bench/real/run_real.py` calls the public CLI once per task so
   every finding's repro command is exactly what a user runs. Results go to `audits/public/<bench>/`
   (committed: our own reports about public data) and manual verification verdicts to
   `audits/public/<bench>/verification.json`.
+- D-093 Generic SWE-style importer `aethens import swe-jsonl --map MAP.yaml`. No new runtime
+  dependency (PyYAML is already used for task.yaml). The map remaps field names, including dotted
+  nested paths. A command-only `test_command` is wrapped with the SWE-bench test-output markers
+  so the existing harness can read the log; that wrap is a load path, not a claim that another
+  dataset's official harness was reproduced. Isolation, check semantics, severities and the
+  report schema are unchanged. Numbered D-093 because D-090 already names the pytest-conftest
+  decision.
 
 ## Owner decisions (roadmap v6)
 
@@ -473,4 +480,5 @@ Recorded as `OD<n> (date): answer`, as ROADMAP.yaml (v6) asks.
 - OD3 (2026-12-18): approved vendoring swebench 5.0.2 (MIT) with NOTICE kept; never commit instance files; keep download scripts. — Ani
 - OD4 (2026-12-18): approved D-087, PR #22. — Ani
 - OD5 (2026-12-18): approved PR #16 (parallel --jobs and resumable cache), after bringing it up to date with main and reviewing the cache key and invalidation rules. — Ani
+- OD6 (2026-12-19): Approved D-084 option (a). Add an opt-in `harbor` runner profile: off by default; selectable ONLY via an explicit command-line flag (`--profile harbor`) and NEVER selectable by a task file; dependencies baked at image build, writable container layer, root inside the container, still `--network none`; documented clearly for disposable machines. — Ani Dey
 

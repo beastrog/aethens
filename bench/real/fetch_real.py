@@ -40,6 +40,18 @@ SOURCES = {
         "d9a4965821c9507ebdfb551c288656b2d5fe553234f5183044333ca8a4018267",
         "bigcodebench-v0.1.4.jsonl",
     ),
+    "swebench-live-lite": (
+        f"{HF}/SWE-bench-Live/SWE-bench-Live/resolve/"
+        "babb27e45e072219195db7a744bbf0d3c1a36e56/data/lite-00000-of-00001.parquet",
+        "a6375fbe7a55cb9630b6c3ceee980d504b9dac9351bd35f5c62cb965ac396ebc",
+        "swebench-live-lite.jsonl",
+    ),
+    "swe-rebench-filtered": (
+        f"{HF}/nebius/SWE-rebench/resolve/"
+        "89cdfbab4ab1bd8f5a658bb212d1b63624f4f881/data/filtered-00000-of-00001.parquet",
+        "b2f037217a849732bf2e9b9d2b59d11561d03b4191a55c3142e1e58248817cfa",
+        "swe-rebench-filtered.jsonl",
+    ),
 }
 
 
@@ -63,7 +75,7 @@ def fetch(name: str) -> Path:
     out = DATA / out_name
     with out.open("w", encoding="utf-8") as fh:
         for row in rows:
-            fh.write(json.dumps(row) + "\n")
+            fh.write(json.dumps(row, default=str) + "\n")
     print(f"fetch_real: {name}: {len(rows)} records -> {out}")
     return out
 

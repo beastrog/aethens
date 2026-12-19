@@ -77,3 +77,7 @@ class CacheError(AethensError):
 
 class ImporterError(AethensError):
     """A benchmark record could not be converted into an aethens-task/v1 directory."""
+
+
+class FieldMapError(ImporterError):
+    """A SWE-style field map is missing a field, names the wrong source field, or is invalid."""
