@@ -32,7 +32,9 @@ my-task/
 | `gold` | yes | path | directory |
 
 Unknown keys and duplicate keys are errors. Paths must be relative, must not contain `..`, and must
-resolve inside the task directory.
+resolve inside the task directory. The runner profile is not a task.yaml field: `profile`,
+`runner`, `runner_profile`, and `harbor` are rejected. Select the opt-in harbor profile only
+with `aethens audit --profile harbor`.
 
 ## How a run is assembled
 

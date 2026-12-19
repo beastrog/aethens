@@ -237,7 +237,7 @@ def task_environment(
     ``task.image``; the key uses the runner mode and the host interpreter instead, and a
     docker entry is never reused for them.
     """
-    if ctx.runner.mode == "docker":
+    if ctx.runner.mode in ("docker", "docker-harbor"):
         if image_fingerprint is None:
             raise AuditConfigError(
                 "caching a docker audit needs an image fingerprint "
