@@ -1,0 +1,228 @@
+"""Public ledger entries, disclosure gate, and site links (ROADMAP L1)."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+from datetime import date, timedelta
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+LEDGER_DIR = REPO / "website" / "data" / "ledger"
+LEDGER_SRC = REPO / "website" / "data" / "ledger-src"
+SCRIPT = REPO / "website" / "scripts" / "ledger.py"
+PAGE = REPO / "website" / "src" / "pages" / "ledger.astro"
+HEADER = REPO / "website" / "src" / "components" / "Header.astro"
+FINDINGS = REPO / "website" / "src" / "pages" / "findings.astro"
+README = REPO / "README.md"
+REPRODUCE = REPO / "docs" / "reproduce-findings.md"
+
+TB2_ISSUE = "https://github.com/harbor-framework/terminal-bench-2/issues/107"
+SWE_ISSUE = "https://github.com/SWE-bench/SWE-bench/issues/733"
+TB2_COMMIT = "2fd12b88aafdd04a52c298e3940bcb189f9766d6"
+SWE_COMMIT = "78f471bf655a3137b2e8a75af1501690ec009ec3"
+PRIVATE_MARKERS = ("39/40", "73%", "F01", "F10")
+
+REQUIRED_FIELDS = (
+    "benchmark",
+    "version_or_commit",
+    "audit_date",
+    "tasks_audited",
+    "findings",
+    "disclosure",
+    "tool_version",
+    "known_misses",
+    "reproduce",
+)
+
+
+def _load_ledger() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("aethens_ledger", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _entries() -> list[dict[str, object]]:
+    paths = sorted(LEDGER_DIR.glob("*.json"))
+    assert paths, f"no ledger JSON in {LEDGER_DIR}"
+    loaded: list[dict[str, object]] = []
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert isinstance(data, dict)
+        loaded.append(data)
+    return loaded
+
+
+def test_ledger_script_and_page_exist() -> None:
+    assert SCRIPT.is_file()
+    assert PAGE.is_file()
+    assert LEDGER_SRC.is_dir()
+    assert (LEDGER_DIR / "terminal-bench-2-issue-107.json").is_file()
+    assert (LEDGER_DIR / "swe-bench-issue-733.json").is_file()
+
+
+def test_committed_json_matches_generator_output(tmp_path: Path) -> None:
+    ledger = _load_ledger()
+    out = tmp_path / "ledger"
+    ledger.generate(src_dir=LEDGER_SRC, out_dir=out, repo=REPO)
+    generated = {path.name: path.read_text(encoding="utf-8") for path in sorted(out.glob("*.json"))}
+    committed = {
+        path.name: path.read_text(encoding="utf-8") for path in sorted(LEDGER_DIR.glob("*.json"))
+    }
+    assert generated == committed
+
+
+def test_each_entry_has_required_fields_and_public_disclosure() -> None:
+    for entry in _entries():
+        for field in REQUIRED_FIELDS:
+            assert field in entry, field
+        disclosure = entry["disclosure"]
+        assert isinstance(disclosure, dict)
+        assert disclosure["status"] == "public"
+        findings = entry["findings"]
+        assert isinstance(findings, list) and findings
+        for finding in findings:
+            assert isinstance(finding, dict)
+            assert "class" in finding
+            assert "count" in finding
+            assert "interval" in finding
+            # No published interval exists for these two notices.
+            assert finding["interval"] is None
+
+
+def test_seed_entries_use_only_verified_repo_facts() -> None:
+    reproduce = REPRODUCE.read_text(encoding="utf-8")
+    readme = README.read_text(encoding="utf-8")
+    by_id = {str(entry["id"]): entry for entry in _entries()}
+    tb2 = by_id["terminal-bench-2-issue-107"]
+    swe = by_id["swe-bench-issue-733"]
+
+    assert tb2["benchmark"] == "Terminal-Bench 2"
+    assert tb2["version_or_commit"] == TB2_COMMIT
+    assert TB2_COMMIT in reproduce
+    assert tb2["audit_date"] == "2026-11-27"
+    assert "27 Nov 2026" in reproduce
+    tb2_disclosure = tb2["disclosure"]
+    assert isinstance(tb2_disclosure, dict)
+    assert tb2_disclosure["public_url"] == TB2_ISSUE
+    assert tb2_disclosure["already_publicly_disclosed"] is True
+    # The write-up names one task and does not state a Terminal-Bench 2 audit size.
+    assert tb2["tasks_audited"] is None
+    tb2_findings = tb2["findings"]
+    assert isinstance(tb2_findings, list)
+    first_tb2 = tb2_findings[0]
+    assert isinstance(first_tb2, dict)
+    assert first_tb2["count"] == 1
+    assert "3 of 3 tests passed, reward 1" in readme
+
+    assert swe["benchmark"] == "SWE-bench Verified"
+    assert swe["version_or_commit"] == SWE_COMMIT
+    assert SWE_COMMIT in reproduce
+    assert swe["audit_date"] == "2026-11-27"
+    swe_disclosure = swe["disclosure"]
+    assert isinstance(swe_disclosure, dict)
+    assert swe_disclosure["public_url"] == SWE_ISSUE
+    # Sample size is not stated; do not invent a tasks-audited count.
+    assert swe["tasks_audited"] is None
+    assert "No precision or recall for that sample is stated here" in reproduce
+    swe_findings_raw = swe["findings"]
+    assert isinstance(swe_findings_raw, list)
+    swe_findings: dict[str, dict[str, object]] = {}
+    for item in swe_findings_raw:
+        assert isinstance(item, dict)
+        swe_findings[str(item["class"])] = item
+    assert swe_findings["fail-to-pass-gap"]["count"] == 8
+    assert swe_findings["log-parser"]["count"] == 1
+    assert swe_findings["pytest-conftest"]["count"] == 7
+    assert "8 test gaps" in readme
+    assert "sympy__sympy-14248" in readme
+    for instance in (
+        "sphinx-doc__sphinx-8035",
+        "pytest-dev__pytest-10051",
+        "matplotlib__matplotlib-23299",
+    ):
+        assert instance in reproduce
+
+
+def test_page_reads_json_and_does_not_hardcode_finding_counts() -> None:
+    text = PAGE.read_text(encoding="utf-8")
+    assert "data/ledger" in text or "ledger/" in text
+    # Counts belong in the JSON, not in the page source.
+    for hardcoded in ("8 test gaps", "3 of 3", "reward 1", "9 instances"):
+        assert hardcoded not in text
+    for marker in PRIVATE_MARKERS:
+        assert marker not in text
+        for path in LEDGER_DIR.glob("*.json"):
+            assert marker not in path.read_text(encoding="utf-8")
+
+
+def test_ledger_is_linked_from_header_readme_and_findings() -> None:
+    header = HEADER.read_text(encoding="utf-8")
+    findings = FINDINGS.read_text(encoding="utf-8")
+    readme = README.read_text(encoding="utf-8")
+    assert "ledger/" in header
+    assert "ledger/" in findings or "/ledger/" in findings
+    assert "beastrog.github.io/aethens/ledger/" in readme or "/ledger/" in readme
+
+
+def test_validate_accepts_the_committed_public_entries() -> None:
+    ledger = _load_ledger()
+    ledger.validate(ledger_dir=LEDGER_DIR, today=date(2026, 12, 19))
+
+
+def test_validate_fails_when_an_entry_is_not_public(tmp_path: Path) -> None:
+    ledger = _load_ledger()
+    dest = tmp_path / "ledger"
+    shutil.copytree(LEDGER_DIR, dest)
+    path = dest / "terminal-bench-2-issue-107.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    entry["disclosure"]["status"] = "private"
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ledger.LedgerError, match="not public"):
+        ledger.validate(ledger_dir=dest, today=date(2026, 12, 19))
+
+
+def test_validate_fails_when_waiting_period_has_not_passed(tmp_path: Path) -> None:
+    ledger = _load_ledger()
+    dest = tmp_path / "ledger"
+    shutil.copytree(LEDGER_DIR, dest)
+    path = dest / "swe-bench-issue-733.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    notice = date(2026, 12, 10)
+    entry["disclosure"]["already_publicly_disclosed"] = False
+    entry["disclosure"]["private_notice_date"] = notice.isoformat()
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    too_soon = notice + timedelta(days=13)
+    with pytest.raises(ledger.LedgerError, match="waiting period"):
+        ledger.validate(ledger_dir=dest, today=too_soon)
+    ledger.validate(ledger_dir=dest, today=notice + timedelta(days=14))
+
+
+def test_validate_allows_already_public_entries_inside_the_window(tmp_path: Path) -> None:
+    ledger = _load_ledger()
+    dest = tmp_path / "ledger"
+    shutil.copytree(LEDGER_DIR, dest)
+    path = dest / "terminal-bench-2-issue-107.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    entry["disclosure"]["already_publicly_disclosed"] = True
+    entry["disclosure"]["private_notice_date"] = "2026-12-18"
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    ledger.validate(ledger_dir=dest, today=date(2026, 12, 19))
+
+
+def test_cli_validate_exits_nonzero_for_a_private_entry(tmp_path: Path) -> None:
+    ledger = _load_ledger()
+    dest = tmp_path / "ledger"
+    shutil.copytree(LEDGER_DIR, dest)
+    path = dest / "swe-bench-issue-733.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    entry["disclosure"]["status"] = "embargoed"
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    code = ledger.main(["validate", "--ledger-dir", str(dest), "--today", "2026-12-19"])
+    assert code == 1

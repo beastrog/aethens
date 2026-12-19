@@ -1,6 +1,6 @@
 # Reproducing the findings
 
-Two findings about other people's benchmarks are public, because the maintainer filed them on 27 Nov 2026. The short notes are the [README Findings section](https://github.com/beastrog/aethens/blob/main/README.md#findings) and the site [Findings](https://beastrog.github.io/aethens/findings/) page. This page says what was probed, where the steps live, and which harness confirmed each result. It does not add a finding that is not already in those issues.
+Two findings about other people's benchmarks are public, because the maintainer filed them on 27 Nov 2026. The short notes are the [README Findings section](https://github.com/beastrog/aethens/blob/main/README.md#findings), the site [Findings](https://beastrog.github.io/aethens/findings/) page, and the generated [Ledger](https://beastrog.github.io/aethens/ledger/). This page says what was probed, where the steps live, and which harness confirmed each result. It does not add a finding that is not already in those issues.
 
 `aethens` 0.1.0 did not contain these commands. The CLI now writes two unreviewed candidate overlays (`aethens probes`) and can convert a local Terminal-Bench 2 checkout (`aethens convert-tb2`). Those commands do not grade Terminal-Bench 2 or SWE-bench. The grades below were confirmed with each benchmark's own harness. Built-in benchmark layouts (LW-02) and RL adapters (LW-01) are designed and not implemented. The accuracy tables in the README are this repository's own bench. They are not a measurement of Terminal-Bench 2 or SWE-bench.
 
@@ -63,4 +63,4 @@ The dataset JSON, the prediction file, and the official `report.json` are not in
 
 ## What this page does not say
 
-A clean `aethens` report does not mean a verifier is sound. These two write-ups do not mean either benchmark has no other defects, and they do not mean v0.1.0 would have printed these findings. The short public notes are the [README Findings section](https://github.com/beastrog/aethens/blob/main/README.md#findings) and the site [Findings](https://beastrog.github.io/aethens/findings/) page.
+A clean `aethens` report does not mean a verifier is sound. These two write-ups do not mean either benchmark has no other defects, and they do not mean v0.1.0 would have printed these findings. The short public notes are the [README Findings section](https://github.com/beastrog/aethens/blob/main/README.md#findings), the site [Findings](https://beastrog.github.io/aethens/findings/) page, and the generated [Ledger](https://beastrog.github.io/aethens/ledger/).
