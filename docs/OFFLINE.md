@@ -183,6 +183,9 @@ installs with `pip install --no-index --find-links wheelhouse`, imports a
 local HumanEval+ record, loads `python:3.12-slim` from `docker save`,
 audits, and summarises the report. The tests set `PIP_NO_INDEX` and
 `UV_OFFLINE`. When the kernel allows `unshare --net --map-root-user`, those
-subprocesses run with the network namespace disabled. Docker tests skip
+subprocesses run with the network namespace disabled. Hosted CI currently
+cannot create that namespace, so the CI run relies on the index flags and
+`--pull never`. The acceptance run with the host network disabled is the
+`unshare` session recorded in [STATUS.md](STATUS.md). Docker tests skip
 when the daemon or `python:3.12-slim` is missing, unless
 `AETHENS_REQUIRE_DOCKER=1`.

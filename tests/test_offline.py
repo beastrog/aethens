@@ -9,6 +9,7 @@ inside one so a hidden download fails. Docker tests skip when the daemon or
 from __future__ import annotations
 
 import base64
+import functools
 import hashlib
 import json
 import os
@@ -74,11 +75,21 @@ def _uv() -> str:
     return found
 
 
-def _unshare_prefix() -> list[str]:
-    """Return an unshare prefix that drops the network, or [] if that is unavailable."""
+@functools.cache
+def _unshare_prefix() -> tuple[str, ...]:
+    """Return an unshare prefix that drops the network, or () if that is unavailable."""
     unshare = shutil.which("unshare")
     if unshare is None:
-        return []
+        return ()
+    started = subprocess.run(
+        [unshare, "--net", "--map-root-user", sys.executable, "-c", "print('unshare-ok')"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    if started.returncode != 0 or "unshare-ok" not in started.stdout:
+        return ()
     probe = subprocess.run(
         [
             unshare,
@@ -96,11 +107,8 @@ def _unshare_prefix() -> list[str]:
     # A usable namespace makes the TCP probe fail. Success would mean the
     # namespace did not actually disable the network.
     if probe.returncode == 0:
-        return []
-    err = (probe.stderr + probe.stdout).lower()
-    if "operation not permitted" in err or "unshare failed" in err:
-        return []
-    return [unshare, "--net", "--map-root-user"]
+        return ()
+    return (unshare, "--net", "--map-root-user")
 
 
 def _run(
@@ -333,6 +341,9 @@ def test_offline_load_audit_and_summarize(tmp_path: Path) -> None:
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert report["task_ids"] == ["heplus-7"]
     assert "C001" in report["checks_run"]
+    c001_coverage = [row for row in report["coverage"] if row["check_id"] == "C001"]
+    c001_findings = [row for row in report["findings"] if row["check_id"] == "C001"]
+    assert c001_coverage or c001_findings
 
 
 def test_offline_install_refuses_the_index_when_pyyaml_is_absent(tmp_path: Path) -> None:
@@ -343,6 +354,8 @@ def test_offline_install_refuses_the_index_when_pyyaml_is_absent(tmp_path: Path)
     venv = tmp_path / "venv"
     _create_venv(venv)
     pip = venv / "bin" / "pip"
+    # Install the wheel path, not the name `aethens`, so pip cannot satisfy the
+    # request from a local name lookup that skips the missing PyYAML dependency.
     failed = _run(
         [str(pip), "install", "--no-index", "--find-links", str(wheelhouse), str(wheel)],
         timeout=60,
