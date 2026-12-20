@@ -36,10 +36,10 @@ It does not mean the verifier is sound.
   still uses `--network none`, but it expects dependencies already baked into
   the image and is documented for disposable machines. This offline page covers
   the default sandbox path.
-- There is no `aethens summarize` command and no `aethens-summary/v1` batch
-  file on this tree. Summarising means reading the `aethens-report/v2` JSON
-  or Markdown that `aethens audit` already writes. A later batch summary, if
-  it ships, is a separate change.
+- There is no `aethens summarize` command. `aethens audit --summary-out DIR`
+  writes `summary.json` and `summary.md` (`aethens-summary/v1`). Without that
+  flag, summarising means reading the `aethens-report/v2` JSON or Markdown
+  that `aethens audit` already writes.
 - `--unsafe-local` is not a sandbox. Do not use it to avoid loading images.
 
 ## Prep (connected machine)

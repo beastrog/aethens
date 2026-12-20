@@ -4,9 +4,10 @@
 writes the same report as Markdown. The schema is
 [report-schema.json](../report-schema.json).
 
-A batch summary (`aethens-summary/v1`, KEEP/FIX/DROP) is milestone T3. It has
-not shipped. This page covers the per-run report that `aethens audit` writes
-today.
+`aethens audit --summary-out DIR` also writes `summary.json` and `summary.md`
+(`aethens-summary/v1`, KEEP/FIX/DROP). The schema is
+[summary-schema.json](../summary-schema.json). Without `--summary-out`, no
+summary files are written. This page covers the per-run report.
 
 ## Produce a report
 
