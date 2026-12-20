@@ -1,11 +1,13 @@
 # Status
 
-Last updated: 2026-12-20. Package version 0.2.0 is the current release.
+Last updated: 2026-12-20. Package version in this tree is 0.3.0. Not tagged and
+not published in this change. The current published release is still 0.2.0.
 Tagged and published on 2026-11-30. GitHub Release
 [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published_at
 2026-11-30T09:44:52Z, target `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0
-wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. `pip install aethens`
-installs 0.2.0. Do not twine-upload the same files.
+wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. Until `v0.3.0` is
+published, `pip install aethens` installs 0.2.0. Do not twine-upload. The owner
+tags and publishes after this release PR is approved.
 
 ## Decisions needed
 
@@ -17,6 +19,22 @@ installs 0.2.0. Do not twine-upload the same files.
 - T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
+- Release PR for 0.3.0. Package version is 0.3.0 in `pyproject.toml`,
+  `src/aethens/__init__.py`, and `uv.lock`. CHANGELOG has `[0.3.0] - 2026-12-20`.
+  README and Action examples pin `v0.3.0` and say PyPI still serves 0.2.0 until
+  the owner publishes. `DOMAIN_LIVE` stays false. This change does not create
+  the tag, the GitHub Release, or a PyPI upload. T7 stays open until the owner
+  tags and publishes. Local verification on 2026-12-20, Python 3.12.3, Docker
+  29.1.3: `make check` green (ruff, `mypy --strict`, 564 tests, bench 39 tasks,
+  core precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130).
+  `bench/results.json` and `bench/external/sample-results.json` now record
+  `tool_version` 0.3.0; finding counts are unchanged. `python3
+  website/scripts/ledger.py check` passed. `cd website && npm run build`
+  produced a site whose displayed version is 0.3.0 and whose canonical URL
+  stays `https://beastrog.github.io/aethens/`. `python3 -m build` wrote
+  `aethens-0.3.0.tar.gz` and `aethens-0.3.0-py3-none-any.whl`; `twine check
+  --strict` passed; a fresh venv installed the wheel and `aethens --version`
+  printed `aethens 0.3.0`.
 - SWE-bench Verified `django__django-10097` publication. Confirmed, live-verified official-harness gold-fail published under D-097. Write-up: `docs/swebench-verified-django-10097.md`. The instance was already publicly reported in SWE-bench #267 (opened 2024-11-30; 2025-05-18 `TemplateDoesNotExist` comment), #487 (2025-10-19, `--predictions_path gold` resolved 0), and #496 (2025-11-07, `no such table: main.django_site__old`). #267 and #487 were closed on 2026-08-14 with comments that Verified gold now passes 500 of 500. Official `swebench==5.0.2` `--predictions_path gold` on the current `:latest` image created 2026-08-13, digest `sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a`: `resolved: false`, FAIL_TO_PASS 431 success and 7 failure (`AuthTemplateTests`), PASS_TO_PASS 1427 success and 0 failure. Root cause recorded from that check: current official image SQLite 3.45.3 versus Django 2.2-dev with no `legacy_alter_table` workaround. Ledger entry: `website/data/ledger/swebench-verified-django-10097.json` with `already_publicly_disclosed: true`. This publication session did not re-run the official harness; the numbers are the 2026-12-20 official check. The other T1 sampled gold-fail remains withheld. `AGENTS.md` was not edited.
 - Disclosure and DeepSWE publication (branch `cursor/deepswe-disclosure-ledger-8da2`). `docs/DISCLOSURE.md` now publishes confirmed, manually and live-verified benchmark QA true positives first, then notifies maintainers. Unverified findings stay private. `docs/deepswe-audit.md` records two confirmed DeepSWE true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`. The Ledger entry is `website/data/ledger/deepswe-audit.json`. The ledger gate now requires a verification block. Impact wording now states the measured result: the reference patch minus its test hunks scored 0. Live-audited count is 16 (14 Python and 2 Go); 97 of 113 tasks were not live-audited. This session did not re-run the live DeepSWE Docker confirmations; the reward.json numbers are the maintainer-supplied verified facts. `https://github.com/datacurve/deep-swe` returned HTTP 404 on 2026-12-20; the same commit is on `https://github.com/datacurve-ai/deep-swe`. Merged `main` after P2 (`0860f47`), T3 (`a60d4ed`), T2 (`d2ad591`), the Docker/SWE harness fixes (`c10e61e`), and T1 (`3c25729`) to clear the PR conflicts. `AGENTS.md` still tells agents to keep third-party findings in `audits/private/`; that file is the owner's and was not edited here. The disclosure decision is D-097 so it does not reuse T2's D-095.
 - Q5 / PR #23: merged `origin/main` into `docs/real-world-results`. Re-ran MBPP+ (378) and HumanEval+ (164) at seed 0, standard, C001 C002 C004 C006. `tally_results.py` regenerated finding counts: MBPP+ C001 1, C004 17 reported / 57 filtered / 74 unfiltered; HumanEval+ C001 1, C004 5 reported / 54 filtered / 59 unfiltered; C002 0 findings, 542 golds at 11/11; C006 0; tool errors 0. MBPP+ C001 gold passed at 4 GiB; HumanEval+ C001 gold still failed at 4 GiB. Per-finding verdicts remain in gitignored `audits/private/` and were not in this checkout, so the 27 Nov TP/FP tallies were not re-summed from `verdicts.json`. Benchmark names stay on `docs/REAL_WORLD_RESULTS.md` (owner-approved). On 2026-12-20 this branch published 19 confirmed, live-verified EvalPlus true positives under D-097: 16 MBPP+ and 3 HumanEval+. 14 of those surviving mutants also passed official `evalplus==0.3.1` base and plus. 4 MBPP+ defects are Hugging Face export-only. HumanEval/32 failed on the export and, on this run, on official `evalplus==0.3.1`; it was already public upstream. Ledger entries: `website/data/ledger/evalplus-mbppplus.json` and `evalplus-humanevalplus.json`. DeepSWE publication from #74 is unchanged. `AGENTS.md` was not edited. Notices to EvalPlus maintainers have not been sent. Review follow-up: `docs/REAL_WORLD_RESULTS.md` now notes that Mbpp/760, like Mbpp/787, overlaps evalplus/evalplus#336 for a different plus-suite defect, and that `reproduce_verdicts.py` reruns only findings still present in post-filter reports. The 19 named findings were live-verified separately on 2026-12-20. Ledger `already_publicly_disclosed` stays false because each entry covers a whole audit. Review follow-up: `docs/STATUS.md` no longer names untriaged official-harness gold-fails; those stay private under D-097. Merged `origin/main` after #75 (`5a80a1d`) so the confirmed `django__django-10097` publication stays intact beside the EvalPlus write-up.

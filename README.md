@@ -50,7 +50,7 @@ Real report from <code>aethens audit bench/tasks/order-alphabetical --check C005
 
 </div>
 
-Status: `0.2.0`, Python tasks only. Licence: Apache-2.0. No LLMs, no network access for task code, no telemetry, no hosted service yet. `pip install aethens` installs 0.2.0 from [PyPI](https://pypi.org/project/aethens/0.2.0/). The Git tag is [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published 2026-11-30).
+Status: `0.3.0`, Python tasks only. Licence: Apache-2.0. No LLMs, no network access for task code, no telemetry, no hosted service yet. PyPI and the `v0.3.0` tag update when the maintainer publishes this release. Until then, `pip install aethens` still serves 0.2.0.
 
 Use it before you train or evaluate on a set of coding tasks, to find tests that accept wrong solutions, reject right ones, or give different answers on different runs.
 
@@ -63,7 +63,7 @@ pipx install aethens
 docker pull python:3.12-slim
 ```
 
-`uv tool install aethens` and `pip install aethens` install the same release, 0.2.0. From a clone, `python -m pip install .` installs that checkout instead. The example tasks are in the repository:
+`uv tool install aethens` and `pip install aethens` install the same release. After `v0.3.0` is published they install 0.3.0. From a clone, `python -m pip install .` installs that checkout instead. The example tasks are in the repository:
 
 ```sh
 git clone https://github.com/beastrog/aethens.git
@@ -92,10 +92,10 @@ everything. Details: [docs/cache.md](docs/cache.md).
 
 `--unsafe-local` runs task code directly on your machine without container isolation, with a scrubbed environment and timeouts. Only use it on code you trust.
 
-GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audit)), tag [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0):
+GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audit)), tag `v0.3.0` (the pin resolves after that tag exists):
 
 ```yaml
-- uses: beastrog/aethens@v0.2.0
+- uses: beastrog/aethens@v0.3.0
   with:
     path: path/to/tasks
     budget: standard
@@ -156,10 +156,10 @@ Seven checks, each with a stated limit. Expand a row in [the full table](#check-
 
 The bench is **self-authored**: small original tasks written for this project, with defects planted on purpose (task list and expected findings: [bench/manifest.yaml](bench/manifest.yaml)). Its numbers show whether Aethens catches the defects that were planted. They do not measure real-world recall on other people's benchmarks.
 
-The tables below are generated from [`bench/results.json`](bench/results.json) in this repository, never typed by hand (aethens 0.2.0, seed 0, budget standard; local bench, 19 Dec 2026: 39 tasks, C007 130/130). They are not the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (`4d75c86`, 27 Nov 2026; 34 tasks, C007 116/116, tool 0.1.0.dev0). Core precision and recall were 1.0 on both runs.
+The tables below are generated from [`bench/results.json`](bench/results.json) in this repository, never typed by hand (aethens 0.3.0, seed 0, budget standard; local bench, 20 Dec 2026: 39 tasks, C007 130/130). They are not the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (`4d75c86`, 27 Nov 2026; 34 tasks, C007 116/116, tool 0.1.0.dev0). Core precision and recall were 1.0 on both runs.
 
 <!-- bench:start -->
-Generated from `bench/results.json` (aethens 0.2.0, seed 0, budget standard) by `bench/render_readme.py`.
+Generated from `bench/results.json` (aethens 0.3.0, seed 0, budget standard) by `bench/render_readme.py`.
 
 Bench: 39 self-authored tasks, 19 clean controls and 20 with planted defects.
 
@@ -243,7 +243,7 @@ Capabilities below are taken from [docs/COMPETITIVE.md](docs/COMPETITIVE.md), re
 
 Aethens does not claim to have more probe families than these tools. Several already ship reward-hacking probes. The difference we put a number on is published, reproducible accuracy — including C004 precision on public data, with and without the equivalent-mutant filter.
 
-Where Aethens is behind, as of that survey: own task format only; no leak scanner; no Harbor or SWE-bench adapter yet. The design for those layouts and for RL adapters is in [docs/design-layouts-and-adapters.md](docs/design-layouts-and-adapters.md) and is not implemented. `pip install aethens` installs [0.2.0](https://pypi.org/project/aethens/0.2.0/).
+Where Aethens is behind, as of that survey: own task format only; no leak scanner; no Harbor or SWE-bench adapter yet. The design for those layouts and for RL adapters is in [docs/design-layouts-and-adapters.md](docs/design-layouts-and-adapters.md) and is not implemented. 0.2.0 is the latest package on PyPI until v0.3.0 is published.
 
 <details>
 <summary>Known misses and limits</summary>

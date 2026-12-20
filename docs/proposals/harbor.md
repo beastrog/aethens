@@ -186,7 +186,7 @@ is not a general Harbor importer.
 ### 2. CI check on a task repository
 
 A repository that already stores `aethens-task/v1` directories can run the
-Aethens GitHub Action (`beastrog/aethens@v0.2.0`) on pull requests. The
+Aethens GitHub Action (`beastrog/aethens@v0.3.0`) on pull requests. The
 Action stays read-only (AGENTS.md rule 13). Harbor's own workflows can keep
 lint and rubric review. X1 (Action v0.3 for task repositories) is a later
 milestone.

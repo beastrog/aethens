@@ -9,7 +9,7 @@
     "label": "local bench, 19 Dec 2026",
     "note": "Self-authored bench, regenerated 19 Dec 2026 (seed 0, budget standard) after adding T2 patch-hunk and wrapped-pytest tasks. Core precision 1.0, recall 1.0 (21/21), 0 false positives. Info findings on controls 15. C007 130/130. The previous hosted run 45969249199 (4d75c86, 27 Nov 2026) was 34 tasks, info on controls 6, C007 116/116; those core precision and recall figures did not change.",
     "schema": "aethens-bench-results/v1",
-    "tool_version": "0.2.0",
+    "tool_version": "0.3.0",
     "seed": 0,
     "budget": "standard",
     "tasks": 39,

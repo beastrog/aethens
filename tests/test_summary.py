@@ -10,6 +10,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+from aethens import __version__
 from aethens.adapters import load_tasks
 from aethens.audit import run_audit
 from aethens.checks import C001GoldSanity, C004MutationProbes, CheckContext
@@ -76,7 +77,7 @@ def _report(
     budget: Budget = Budget.SMOKE,
 ) -> Report:
     return Report(
-        tool_version="0.2.0",
+        tool_version=__version__,
         task_ids=task_ids,
         checks_run=checks,
         budget=budget,
@@ -144,7 +145,7 @@ def test_summary_counts_interval_and_skipped() -> None:
     data = json.loads(render_summary_json(summary))
     jsonschema.validate(data, SCHEMA)
     assert data["schema"] == SUMMARY_SCHEMA
-    assert data["tool_version"] == "0.2.0"
+    assert data["tool_version"] == __version__
     assert data["seed"] == 0
     assert data["budget"] == "smoke"
     assert data["limits"] == LIMITS_NOTE

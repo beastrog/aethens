@@ -1,6 +1,6 @@
 {
   "schema": "aethens-bench-results/v1",
-  "tool_version": "0.2.0",
+  "tool_version": "0.3.0",
   "seed": 0,
   "budget": "standard",
   "tasks": 39,
