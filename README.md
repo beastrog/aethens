@@ -31,6 +31,8 @@ These notes name defects in other people's benchmarks. They were not part of the
 
 **Datacurve DeepSWE.** Two confirmed true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`: `onedump-dump-encryption-pipeline` and `expr-try-catch-errors`. In both tasks the gold patch updated existing tests that `tests/test.patch` omitted, and the reference patch minus those test hunks scored `0`. Details, image digests, and live `reward.json` results: [docs/deepswe-audit.md](docs/deepswe-audit.md).
 
+**SWE-bench Verified, `django__django-10097`.** This gold-fail was already reported in [SWE-bench #267](https://github.com/SWE-bench/SWE-bench/issues/267), [#487](https://github.com/SWE-bench/SWE-bench/issues/487), and [#496](https://github.com/SWE-bench/SWE-bench/issues/496). Official `swebench==5.0.2` with `--predictions_path gold` still does not resolve this instance on the current `:latest` image created 2026-08-13, digest `sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a`. FAIL_TO_PASS: 431 success, 7 failure (`AuthTemplateTests`). PASS_TO_PASS: 1427 success, 0 failure. Prior reports, root cause, image digest, and the official harness command: [docs/swebench-verified-django-10097.md](docs/swebench-verified-django-10097.md).
+
 The self-authored bench and its report image are below. Those numbers measure planted defects in this repository. They are not a measurement of Terminal-Bench 2 or SWE-bench.
 
 <br>

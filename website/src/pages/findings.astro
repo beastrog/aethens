@@ -62,9 +62,26 @@ const base = import.meta.env.BASE_URL;
       <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md">docs/deepswe-audit.md</a>.
     </p>
     <p class="mt-4 text-sm text-muted">
-      The same page on the repository README is the text source for this note.
+      The Findings notes above are the same text as the repository README.
       Bench precision and recall, which measure Aethens itself, are on the
       <a class="prose-link" href={`${base}accuracy/`}>accuracy page</a>.
+    </p>
+
+    <h2 id="swe-bench-django-10097" class="mt-14 font-serif italic text-3xl">SWE-bench Verified, django__django-10097</h2>
+    <p class="mt-4 text-paper/90">
+      This gold-fail was already reported in
+      <a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/issues/267">SWE-bench #267</a>,
+      <a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/issues/487">#487</a>,
+      and
+      <a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/issues/496">#496</a>.
+      Official <code class="text-gold">swebench==5.0.2</code> with
+      <code class="text-gold">--predictions_path gold</code> still does not resolve
+      <code class="text-gold">django__django-10097</code> on the current <code class="text-gold">:latest</code>
+      image created 2026-08-13, digest
+      <code class="text-gold">sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a</code>.
+      FAIL_TO_PASS: 431 success, 7 failure. PASS_TO_PASS: 1427 success, 0 failure.
+      Prior reports, root cause, image digest, and the official harness command are in
+      <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md">docs/swebench-verified-django-10097.md</a>.
     </p>
   </article>
 </Page>

@@ -1,0 +1,118 @@
+{
+  "id": "swebench-verified-django-10097",
+  "benchmark": "SWE-bench Verified",
+  "version_or_commit": "78f471bf655a3137b2e8a75af1501690ec009ec3",
+  "version_source": "docs/swebench-verified-django-10097.md",
+  "audit_date": "2026-12-20",
+  "audit_date_source": "docs/swebench-verified-django-10097.md",
+  "audit_date_source_text": "Public write-up date: 2026-12-20.",
+  "tasks_audited": 1,
+  "tasks_audited_source": "docs/swebench-verified-django-10097.md",
+  "tasks_audited_source_text": "Official evaluation instances: 1 (`django__django-10097`).",
+  "tasks_audited_note": "Official evaluation instances: 1 (`django__django-10097`). This entry is the official gold evaluation of that instance, not a pass over every Verified instance.",
+  "findings": [
+    {
+      "class": "gold-unresolved",
+      "interval": null,
+      "interval_note": "No precision, recall, or interval for SWE-bench Verified is stated on this write-up.",
+      "summary": "Already publicly reported. Official swebench==5.0.2 with --predictions_path gold still does not resolve django__django-10097 on the current :latest image created 2026-08-13. FAIL_TO_PASS: 431 success, 7 failure. PASS_TO_PASS: 1427 success, 0 failure.",
+      "source": "docs/swebench-verified-django-10097.md",
+      "instances": [
+        "django__django-10097"
+      ],
+      "evidence": [
+        "sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a",
+        "FAIL_TO_PASS`: 431 success, 7 failure",
+        "PASS_TO_PASS`: 1427 success, 0 failure",
+        "legacy_alter_table",
+        "SQLite 3.45.3",
+        "--predictions_path gold",
+        "https://github.com/SWE-bench/SWE-bench/issues/267",
+        "https://github.com/SWE-bench/SWE-bench/issues/487",
+        "https://github.com/SWE-bench/SWE-bench/issues/496"
+      ]
+    }
+  ],
+  "disclosure": {
+    "status": "public",
+    "already_publicly_disclosed": true,
+    "private_notice_date": null,
+    "public_date": "2026-12-20",
+    "public_url": "https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md"
+  },
+  "public_url_source": "docs/swebench-verified-django-10097.md",
+  "verification": {
+    "live_verified": true,
+    "verified_on": "2026-12-20",
+    "verified_on_source": "docs/swebench-verified-django-10097.md",
+    "verified_on_source_text": "Verification recorded for publication: 2026-12-20.",
+    "commit_sha": "78f471bf655a3137b2e8a75af1501690ec009ec3",
+    "harness": "upstream",
+    "image_digest_source": "docs/swebench-verified-django-10097.md",
+    "image_digests": {
+      "django__django-10097": "sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a"
+    }
+  },
+  "tool_version": "Official grade: swebench==5.0.2, swebench.harness.run_evaluation --predictions_path gold. Aethens 0.2.0 T1 observation on 2026-12-19 matched the same 7 FAIL_TO_PASS failures.",
+  "tool_version_source": "docs/swebench-verified-django-10097.md",
+  "tool_version_evidence": [
+    "swebench==5.0.2",
+    "swebench.harness.run_evaluation --predictions_path gold --instance_ids django__django-10097",
+    "Aethens 0.2.0 T1"
+  ],
+  "known_misses": [
+    "This check used the current :latest image digest recorded above. The image was created 2026-08-13T00:39:08Z. It did not rebuild an older image with SQLite < 3.26.",
+    "SWE-bench/SWE-bench#267 and #487 were closed on 2026-08-14 with comments that Verified gold now passes 500 of 500, including django__django-10097. The 2026-12-20 official swebench 5.0.2 run on this image digest does not resolve django__django-10097. That 500/500 claim was not re-tested here beyond this instance.",
+    "Reproduction needs bench/real/fetch_real.py swebench-verified, then docker pull by digest and docker tag of that digest as :latest.",
+    "A clean gold pass on a hypothetical older SQLite image is not claimed.",
+    "This page does not claim that SWE-bench Verified has no other defects.",
+    "A clean Aethens report is not a proof that a verifier is sound."
+  ],
+  "reproduce": {
+    "doc": "docs/swebench-verified-django-10097.md",
+    "commands": "uv run --with pyarrow python bench/real/fetch_real.py swebench-verified\nmkdir -p /tmp/django-10097-check\npython3 - <<'PY'\nimport json\nfrom pathlib import Path\nsrc = Path(\"bench/real/data/swebench-verified.jsonl\")\nout = Path(\"/tmp/django-10097-check/dataset.json\")\nrows = [json.loads(line) for line in src.read_text(encoding=\"utf-8\").splitlines() if line.strip()]\nmatch = [row for row in rows if row.get(\"instance_id\") == \"django__django-10097\"]\nif len(match) != 1:\n    raise SystemExit(f\"expected one django__django-10097 row, got {len(match)}\")\nout.write_text(json.dumps(match, indent=2) + \"\\n\", encoding=\"utf-8\")\nPY\ndocker pull swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a\ndocker tag swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a swebench/sweb.eval.x86_64.django_1776_django-10097:latest\npython -m swebench.harness.run_evaluation \\\n  --dataset_name /tmp/django-10097-check/dataset.json \\\n  --split test \\\n  --predictions_path gold \\\n  --instance_ids django__django-10097 \\\n  --max_workers 1 \\\n  --run_id django10097_gold_official \\\n  --timeout 1800"
+  },
+  "sources": [
+    "docs/swebench-verified-django-10097.md",
+    "docs/DISCLOSURE.md",
+    "docs/t1-swebench.md"
+  ],
+  "must_contain": [
+    {
+      "file": "docs/swebench-verified-django-10097.md",
+      "text": "78f471bf655a3137b2e8a75af1501690ec009ec3"
+    },
+    {
+      "file": "docs/swebench-verified-django-10097.md",
+      "text": "django__django-10097"
+    },
+    {
+      "file": "docs/swebench-verified-django-10097.md",
+      "text": "https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md"
+    },
+    {
+      "file": "docs/swebench-verified-django-10097.md",
+      "text": "sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a"
+    },
+    {
+      "file": "docs/t1-swebench.md",
+      "text": "django__django-10097"
+    },
+    {
+      "file": "docs/swebench-verified-django-10097.md",
+      "text": "https://github.com/SWE-bench/SWE-bench/issues/267"
+    },
+    {
+      "file": "docs/swebench-verified-django-10097.md",
+      "text": "https://github.com/SWE-bench/SWE-bench/issues/487"
+    },
+    {
+      "file": "docs/swebench-verified-django-10097.md",
+      "text": "https://github.com/SWE-bench/SWE-bench/issues/496"
+    },
+    {
+      "file": "docs/DISCLOSURE.md",
+      "text": "A clean Aethens report is not a proof that a verifier is sound"
+    }
+  ]
+}
