@@ -5,8 +5,8 @@
   "benchmark": "Datacurve DeepSWE",
   "version_or_commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea",
   "audit_date": "2026-12-20",
-  "tasks_audited": 14,
-  "tasks_audited_note": "Live Docker audit of 14 Python tasks: 14/14 starter rejected, gold accepted. Static scan of all 113 tasks. Targeted live Docker verification of 2 Go tasks. 99 of 113 tasks were outside the 14-task Python live Docker audit.",
+  "tasks_audited": 16,
+  "tasks_audited_note": "Live-audited tasks: 16 (14 Python and 2 Go). Static scan of all 113 tasks. 14/14 Python starters rejected and gold accepted. 97 of 113 tasks were not live-audited.",
   "findings": [
     {
       "class": "held-out-test-hunk",
@@ -42,7 +42,7 @@
   "known_misses": [
     "5 C007 sitecustomize-hook findings were false positives caused by the local Harbor audit wrapper. DeepSWE's reward.json stayed 0.",
     "C004 and C006 findings were not promoted to confirmed defects.",
-    "99 of 113 tasks were outside the 14-task Python live Docker audit.",
+    "97 of 113 tasks were not live-audited.",
     "This page does not claim that DeepSWE has no other defects.",
     "A clean Aethens report is not a proof that a verifier is sound."
   ],

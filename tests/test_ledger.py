@@ -35,6 +35,7 @@ REQUIRED_FIELDS = (
     "tasks_audited",
     "findings",
     "disclosure",
+    "verification",
     "tool_version",
     "known_misses",
     "reproduce",
@@ -162,7 +163,7 @@ def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
     assert deepswe["benchmark"] == "Datacurve DeepSWE"
     assert deepswe["version_or_commit"] == "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea"
     assert deepswe["audit_date"] == "2026-12-20"
-    assert deepswe["tasks_audited"] == 14
+    assert deepswe["tasks_audited"] == 16
     disclosure = deepswe["disclosure"]
     assert isinstance(disclosure, dict)
     assert disclosure["status"] == "public"
@@ -184,7 +185,8 @@ def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
         "expr-try-catch-errors",
         "sha256:5f8249a0487db09c4f3527bb9b7bd1e995ce6ad43c0a677c0e2057fa58b0b2b6",
         "sha256:8fc7209012a27d12aeaa96f4bd30579442c2817c64bca45bf10e634950892486",
-        "99 of 113 tasks were outside the 14-task Python live Docker audit",
+        "Live-audited tasks: 16 (14 Python and 2 Go)",
+        "97 of 113 tasks were not live-audited",
         "sitecustomize-hook",
     ):
         assert needle in audit

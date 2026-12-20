@@ -29,6 +29,7 @@ The generated Ledger is <https://beastrog.github.io/aethens/ledger/>.
 - Live Docker audit of 14 Python tasks: 14/14 starter rejected, gold accepted.
 - Targeted live Docker verification of 2 Go tasks where `solution/solution.patch` edited tests
   omitted by `tests/test.patch`.
+- Live-audited tasks: 16 (14 Python and 2 Go). 97 of 113 tasks were not live-audited.
 
 No precision, recall, or interval for DeepSWE is stated here.
 
@@ -150,8 +151,6 @@ task files are not committed in this repository.
 - 5 C007 `sitecustomize-hook` findings were false positives caused by the local Harbor audit
   wrapper. DeepSWE's `reward.json` stayed `0`.
 - C004 and C006 findings were not promoted to confirmed defects.
-- 99 of 113 tasks were outside the 14-task Python live Docker audit. The 2 Go tasks were
-  live-verified separately, so 97 of 113 tasks had neither that live audit nor the targeted Go
-  checks.
+- 16 of 113 tasks were live-audited (14 Python and 2 Go). 97 of 113 tasks were not live-audited.
 - This page does not claim that DeepSWE has no other defects.
 - A clean Aethens report is not a proof that a verifier is sound.
