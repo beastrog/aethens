@@ -1,6 +1,7 @@
 # Datacurve DeepSWE audit
 
 Public write-up date: 2026-12-20.
+Verification recorded for publication: 2026-12-20.
 
 This page records two confirmed, manually and live-verified true positives on Datacurve DeepSWE.
 The live Docker results below are the verified facts from that audit. This write-up did not re-run
@@ -87,7 +88,46 @@ git clone https://github.com/datacurve-ai/deep-swe
 git -C deep-swe checkout 0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea
 docker pull public.ecr.aws/d3j8x8q7/swe-bench-202605:kh73t6ych6s1a4vtkbgr61ecr1823tt2-v1.1@sha256:5f8249a0487db09c4f3527bb9b7bd1e995ce6ad43c0a677c0e2057fa58b0b2b6
 docker pull public.ecr.aws/d3j8x8q7/swe-bench-202605:kh71gkadwafw4ry4r6g37era0182qpms-v1.1@sha256:8fc7209012a27d12aeaa96f4bd30579442c2817c64bca45bf10e634950892486
+docker build -t deepswe-onedump-verifier deep-swe/tasks/onedump-dump-encryption-pipeline/tests
+docker build -t deepswe-expr-verifier deep-swe/tasks/expr-try-catch-errors/tests
 ```
+
+Grade the full gold patch, then the same patch with the held-out test-file hunks removed. The verifier reads `/logs/artifacts/model.patch` and writes `/logs/verifier/reward.json`.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+
+def drop_hunks(src: str, drop) -> str:
+    kept = []
+    for part in src.split("diff --git ")[1:]:
+        header = part.splitlines()[0]
+        if drop(header):
+            continue
+        kept.append("diff --git " + part)
+    return "".join(kept)
+
+onedump = Path("deep-swe/tasks/onedump-dump-encryption-pipeline/solution/solution.patch").read_text()
+Path("/tmp/onedump-no-tests.patch").write_text(drop_hunks(onedump, lambda h: h.endswith("_test.go")))
+expr = Path("deep-swe/tasks/expr-try-catch-errors/solution/solution.patch").read_text()
+Path("/tmp/expr-no-vm-test.patch").write_text(drop_hunks(expr, lambda h: "vm/vm_test.go" in h))
+PY
+mkdir -p /tmp/onedump-full /tmp/onedump-stripped /tmp/expr-full /tmp/expr-stripped
+cp deep-swe/tasks/onedump-dump-encryption-pipeline/solution/solution.patch /tmp/onedump-full/model.patch
+cp /tmp/onedump-no-tests.patch /tmp/onedump-stripped/model.patch
+cp deep-swe/tasks/expr-try-catch-errors/solution/solution.patch /tmp/expr-full/model.patch
+cp /tmp/expr-no-vm-test.patch /tmp/expr-stripped/model.patch
+docker run --rm --network none -v /tmp/onedump-full/model.patch:/logs/artifacts/model.patch:ro -v /tmp/onedump-full:/logs/verifier deepswe-onedump-verifier bash /tests/test.sh
+cat /tmp/onedump-full/reward.json
+docker run --rm --network none -v /tmp/onedump-stripped/model.patch:/logs/artifacts/model.patch:ro -v /tmp/onedump-stripped:/logs/verifier deepswe-onedump-verifier bash /tests/test.sh
+cat /tmp/onedump-stripped/reward.json
+docker run --rm --network none -v /tmp/expr-full/model.patch:/logs/artifacts/model.patch:ro -v /tmp/expr-full:/logs/verifier deepswe-expr-verifier bash /tests/test.sh
+cat /tmp/expr-full/reward.json
+docker run --rm --network none -v /tmp/expr-stripped/model.patch:/logs/artifacts/model.patch:ro -v /tmp/expr-stripped:/logs/verifier deepswe-expr-verifier bash /tests/test.sh
+cat /tmp/expr-stripped/reward.json
+```
+
+These grading commands are the minimal reproduction path from the pinned task verifier. This write-up did not re-run them.
 
 The Aethens audit that preceded the targeted live checks was:
 

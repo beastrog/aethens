@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 from datetime import date
 from pathlib import Path
@@ -86,6 +87,9 @@ def test_each_entry_has_required_fields_and_public_disclosure() -> None:
         disclosure = entry["disclosure"]
         assert isinstance(disclosure, dict)
         assert disclosure["status"] == "public"
+        verification = entry["verification"]
+        assert isinstance(verification, dict)
+        assert verification["live_verified"] is True
         findings = entry["findings"]
         assert isinstance(findings, list) and findings
         for finding in findings:
@@ -165,6 +169,7 @@ def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
     assert disclosure["public_url"] == (
         "https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md"
     )
+    assert disclosure["already_publicly_disclosed"] is False
     findings = deepswe["findings"]
     assert isinstance(findings, list) and len(findings) == 1
     finding = findings[0]
@@ -183,9 +188,21 @@ def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
         "sitecustomize-hook",
     ):
         assert needle in audit
-    for banned in ("psf__requests-1724", "django__django-10097"):
-        assert banned not in audit
-        assert banned not in (LEDGER_DIR / "deepswe-audit.json").read_text(encoding="utf-8")
+    swe_instance = re.compile(r"[A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+-\d+")
+    assert swe_instance.search(audit) is None
+    assert (
+        swe_instance.search((LEDGER_DIR / "deepswe-audit.json").read_text(encoding="utf-8")) is None
+    )
+    verification = deepswe["verification"]
+    assert isinstance(verification, dict)
+    assert verification["live_verified"] is True
+    assert verification["harness"] == "upstream"
+    assert verification["commit_sha"] == "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea"
+    digests = verification["image_digests"]
+    assert isinstance(digests, dict)
+    for instance in finding["instances"]:
+        assert instance in digests
+        assert str(digests[instance]).startswith("sha256:")
 
 
 def test_page_reads_json_and_does_not_hardcode_finding_counts() -> None:
@@ -236,6 +253,39 @@ def test_validate_accepts_a_public_entry_without_a_waiting_period(tmp_path: Path
     entry["disclosure"]["private_notice_date"] = None
     path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
     ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
+
+
+def test_validate_fails_when_verification_is_missing_or_false(tmp_path: Path) -> None:
+    ledger = _load_ledger()
+    dest = tmp_path / "ledger"
+    shutil.copytree(LEDGER_DIR, dest)
+    path = dest / "deepswe-audit.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    del entry["verification"]
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ledger.LedgerError, match="verification"):
+        ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
+
+    shutil.copytree(LEDGER_DIR, dest, dirs_exist_ok=True)
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    entry["verification"]["live_verified"] = False
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ledger.LedgerError, match="live_verified"):
+        ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
+
+    shutil.copytree(LEDGER_DIR, dest, dirs_exist_ok=True)
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    entry["verification"]["commit_sha"] = "not-a-sha"
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ledger.LedgerError, match="commit_sha"):
+        ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
+
+    shutil.copytree(LEDGER_DIR, dest, dirs_exist_ok=True)
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    entry["verification"]["image_digests"].pop("expr-try-catch-errors")
+    path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ledger.LedgerError, match="image_digests"):
+        ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
 
 
 def test_validate_fails_when_a_public_entry_has_no_public_url(tmp_path: Path) -> None:

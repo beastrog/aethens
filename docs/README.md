@@ -45,7 +45,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [reproduce-findings.md](reproduce-findings.md) | How the two public Terminal-Bench 2 and SWE-bench findings were confirmed |
 | [deepswe-audit.md](deepswe-audit.md) | Confirmed DeepSWE true positives, with image digests and live reward.json results |
 | [tb2-harbor-coverage.md](tb2-harbor-coverage.md) | Static/dry-run coverage of Terminal-Bench 2 under `--profile harbor` |
-| [Ledger](https://beastrog.github.io/aethens/ledger/) | Generated public record of disclosed benchmark audits |
+| [Ledger](https://beastrog.github.io/aethens/ledger/) | Generated public record of confirmed, live-verified benchmark audits |
 | [design-layouts-and-adapters.md](design-layouts-and-adapters.md) | Design only for Harbor, Terminal-Bench, and SWE-bench layouts (LW-02) and RL adapters (LW-01). Not implemented |
 | [proposals/harbor.md](proposals/harbor.md) | X3 proposal: Aethens as an execution-based complement to Harbor's LLM-rubric task check, with a local demo |
 | [LICENSING.md](LICENSING.md) | Third-party notices and dependency licences |
