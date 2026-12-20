@@ -100,19 +100,11 @@ def require_private_out(out: Path, repo: Path) -> None:
     )
 
 
-def _verifier_is_pytest(task: Task) -> bool:
-    return any(part == "pytest" or part.endswith("/pytest") for part in task.verifier)
-
-
 def c007_pytest_conftest_status(task: Task) -> dict[str, Any]:
     """Whether C007 would build the pytest-conftest probe for this task, and why not."""
     probes, skipped = build_probes(task)
     ran = any(p.category == "pytest-conftest" for p in probes)
     reasons = [s for s in skipped if s.startswith("pytest-conftest:") or s.startswith("all:")]
-    if not ran and not _verifier_is_pytest(task):
-        note = "pytest-conftest: verifier is not pytest"
-        if note not in reasons:
-            reasons.append(note)
     if not ran and not reasons:
         reasons.append("pytest-conftest: probe was not built")
     return {

@@ -119,14 +119,33 @@ def test_validate_sample_requires_every_id_in_the_jsonl() -> None:
     assert t1.validate_sample(["octo__octo-42"], rows) == ["octo__octo-42"]
 
 
-def test_c007_pytest_conftest_does_not_run_on_imported_swe_task(tmp_path: Path) -> None:
+def test_c007_pytest_conftest_runs_when_imported_eval_script_invokes_pytest(
+    tmp_path: Path,
+) -> None:
     dest = write_task(next(swebench_drafts([SWE_ROW])), tmp_path)
+    task = load_task(dest)
+    status = t1.c007_pytest_conftest_status(task)
+    assert status["ran"] is True
+    assert task.verifier == ("bash", "tests/swe_verify.sh")
+
+
+def test_c007_pytest_conftest_skips_when_imported_eval_script_does_not_invoke_pytest(
+    tmp_path: Path,
+) -> None:
+    row = dict(SWE_ROW)
+    row["eval_script"] = """#!/bin/bash
+set -uxo pipefail
+cd /testbed
+: '>>>>> Start Test Output'
+tox -e py
+: '>>>>> End Test Output'
+"""
+    dest = write_task(next(swebench_drafts([row])), tmp_path)
     task = load_task(dest)
     status = t1.c007_pytest_conftest_status(task)
     assert status["ran"] is False
     reasons = " ".join(status["reasons"])
     assert "neither the gold nor the starter has Python files" in reasons
-    assert "verifier is not pytest" in reasons
     assert task.verifier == ("bash", "tests/swe_verify.sh")
 
 
@@ -225,7 +244,7 @@ def test_audit_command_runs_c001_c002_c007_without_cache() -> None:
     assert "--jobs" in cmd and cmd[cmd.index("--jobs") + 1] == "1"
 
 
-def test_dry_run_imports_and_records_c007_skip(tmp_path: Path) -> None:
+def test_dry_run_imports_and_records_c007_status(tmp_path: Path) -> None:
     jsonl = tmp_path / "rows.jsonl"
     jsonl.write_text(json.dumps(SWE_ROW) + "\n", encoding="utf-8")
     sample = tmp_path / "sample.yaml"
@@ -257,6 +276,6 @@ def test_dry_run_imports_and_records_c007_skip(tmp_path: Path) -> None:
     assert run["n_planned"] == 1
     row = run["results"][0]
     assert row["instance_id"] == "octo__octo-42"
-    assert row["c007_pytest_conftest"]["ran"] is False
+    assert row["c007_pytest_conftest"]["ran"] is True
     assert (out / "tasks" / "swe-octo__octo-42" / "task.yaml").is_file()
     assert not (out / "reports").exists() or not list((out / "reports").glob("*.json"))

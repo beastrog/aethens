@@ -38,8 +38,10 @@ withheld pending `docs/DISCLOSURE.md`. The runner exits 0 after writing `run.jso
 even when some instances miss that baseline.
 
 C007 `pytest-conftest` did not run on any of the 25. On each of the seven named
-instances the imported verifier is `bash tests/swe_verify.sh`, and C007 builds no
-probes because neither the gold (`solution.patch`) nor the empty starter has Python
-files to replace. T2 is the milestone that would run that probe on SWE-style tasks.
+instances the imported verifier is `bash tests/swe_verify.sh`, and C007 then built
+no probes because neither the gold (`solution.patch`) nor the empty starter has
+Python files to replace. T2 later changed that trigger: on current `main`, C007
+builds `pytest-conftest` when the imported eval script invokes pytest, even if the
+gold is a patch. This page records the 2026-12-19 run, which used the pre-T2 check.
 
 A clean C001 baseline is not a proof that a verifier is sound.

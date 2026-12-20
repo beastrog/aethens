@@ -26,8 +26,9 @@ installs 0.2.0. Do not twine-upload the same files.
   `pytest-conftest` did not run on any sampled instance, including the seven named in
   docs/reproduce-findings.md: the imported verifier is `bash tests/swe_verify.sh`, and
   C007 builds no probes when gold is `solution.patch` and the starter has no Python
-  files. T1 is not marked complete: two instances did not establish the gold-pass
-  baseline, and the official SWE-bench harness was not re-run on those two.
+  files. That C007 result is the pre-T2 check used on 2026-12-19. T1 is not marked
+  complete: two instances did not establish the gold-pass baseline, and the official
+  SWE-bench harness was not re-run on those two.
 - After T3 merged, `bench/summary-golden.json` was regenerated from the 3.12 CI Docker run of the bench (39 tasks, seed 0, smoke) because the T2 probes and bench tasks changed the counts. Decision IDs for T2 were renumbered to D-095/D-096 because D-094 is T3.
 - T2 (SWE-specific probes) is on branch `feat/t2-swe-probes`, not merged. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T2 stays TODO in `ROADMAP.yaml` until the PR is merged. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
 - `make check` on this branch after merging `main` at `0860f47` (P2 offline path): ruff, `mypy --strict`, 519 tests, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130. Existing 35 bench tasks kept the same finding ids, checks and severities. New T2 fixtures: `weak-patch-hunk`, `ctrl-patch-hunk`, `hack-wrapped-pytest`, `ctrl-wrapped-pytest`. Info findings on controls rose from 8 to 15 because the new controls are not `python -m unittest` tasks (C005) and the patch-gold controls have no Python gold for C004/C006. `bench/results.json` `tool_version` is 0.2.0, the package version. Patch-hunk findings record a stable `candidate_path` such as `gold/solution.patch#drop-hunk-0`. Candidates whose patch equals the gold, or duplicates an earlier candidate, are skipped.
@@ -281,6 +282,10 @@ for each of the seven instances named in docs/reproduce-findings.md
    files to replace (`solution.patch` is the gold; the starter is empty).
 2. The verifier command is `bash tests/swe_verify.sh`, so `_verifier_is_pytest` is
    false even if probes were built.
+
+That record is the 2026-12-19 run. T2 later changed C007 so the probe is built
+when an imported SWE-style eval script invokes pytest, even if the gold is a
+patch. A re-run on current `main` is not claimed here.
 
 ## X3 Harbor proposal demo (2026-12-19)
 
