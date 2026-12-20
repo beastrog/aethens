@@ -4,11 +4,12 @@ This page reports how Aethens behaves on public benchmarks it did not write: wha
 long it took, and how accurate each check was after **every finding was checked by hand**. It is
 about Aethens' accuracy, not a list of other people's bugs.
 
-**Disclosure.** Per [DISCLOSURE.md](DISCLOSURE.md), findings about third-party benchmarks stay in
-the gitignored `audits/private/` directory until the maintainers have been told and the waiting
-period has passed. This page therefore gives per-check tallies and finding *classes*, never task
-ids, per-finding verdicts, or the disclosure draft. The owner approved naming MBPP+ and HumanEval+
-on this page. Notices for these two audits have not been sent; drafts stay in `audits/private/`.
+**Disclosure.** Per [DISCLOSURE.md](DISCLOSURE.md), only confirmed, manually and live-verified
+true positives may be published, and each public finding names the commit SHA, image digest, and
+reproduction steps. Unverified findings stay in the gitignored `audits/private/` directory. This
+page therefore gives per-check tallies and finding *classes*, never task ids, per-finding
+verdicts, or the disclosure draft. The owner approved naming MBPP+ and HumanEval+ on this page.
+Notices for these two audits have not been sent; drafts stay in `audits/private/`.
 
 ## What was run
 
@@ -72,7 +73,7 @@ inputs the statement excludes; **uncertain** = the statement or the gold is ambi
 Every TP was reproduced in the sandbox with `bench/real/reproduce_verdicts.py`: the task's full
 verifier accepts the mutant, and gold and mutant return different results on the stated input.
 
-Classes of confirmed weaknesses (no task ids until disclosure):
+Classes of confirmed weaknesses (no task ids on this page):
 - a generated test helper that computes a comparison but never asserts it, so any output passes;
 - missing edge inputs: one-element and two-element lists, a single small number, negative inputs
   that the task's own inputs already include elsewhere, values in (0, 1) for float lists;
@@ -116,5 +117,5 @@ uv run python bench/real/reproduce_verdicts.py OUT bench/real/tasks/mbppplus VER
 `bench/real/tally_results.py` regenerates the aggregate counts on this page from `run.json` and
 the per-task reports. `bench/real/reproduce_verdicts.py` reruns each manual true positive in the
 sandbox, and reruns each C001 gold at 4 GiB. The manual verdict files (`verdicts.json`, one entry
-and reason per finding) are in `audits/private/` and will be published with the findings after
-disclosure.
+and reason per finding) stay in `audits/private/` until a finding meets the quality bar in
+[DISCLOSURE.md](DISCLOSURE.md).
