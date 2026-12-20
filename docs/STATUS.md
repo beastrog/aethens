@@ -17,6 +17,11 @@ installs 0.2.0. Do not twine-upload the same files.
 - T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
+- X2 quickstarts (branch `feat/x2-quickstarts`). Commands below were run from this clone on 2026-12-19, Docker Engine 29.1.3, Linux x86_64. `pip install aethens` is still 0.2.0 and has no `aethens import`; the pages install from the clone. Instance files stayed in gitignored download dirs and `/tmp`. Harbor quickstart skipped in this change: T5 has since shipped `--profile harbor` (#69); this merge keeps that profile and does not add a Harbor quickstart page. Batch summary T3 has not shipped; the reports page covers `aethens-report/v2`.
+- SWE C001 smoke on `django__django-11099` after `aethens import swebench` and after `aethens import swe-jsonl --map bench/real/maps/swebench-verified.yaml`: exit 0, gold passed, starter failed, about 9 s each. Full smoke C001–C007 on the `swebench` import: exit 0, 3 info (C004 no Python gold files, C005 verifier is not unittest, C006 no rewrite), 34.8 s. Image `swebench/sweb.eval.x86_64.django_1776_django-11099:latest` pulled (4.19GB). SWE-bench-Live Lite instance `aws-cloudformation__cfn-lint-3798` imported through `swebench-live.yaml`; not audited.
+- MBPP+ `mbpp-2` and HumanEval+ `heplus-0` C001 smoke: exit 0. Full smoke on `mbpp-2`: exit 1, C007 errors exit-zero, framework-patch, atexit-override. Image `aethens-evalplus:py3.12` built from `bench/real/images/evalplus`.
+- BigCodeBench `bcb-0` imported. Pull of the pinned official image succeeded (24.8GB). C001 audit exited 1: image ENTRYPOINT is `python3 -m bigcodebench.evaluate`, and `DockerRunner.build_argv` does not pass `--entrypoint`, so the imported unittest command never ran. Documented on the EvalPlus-style page. Not fixed here (would change the Docker invocation).
+- Report examples: `examples/add-two` exit 0; `bench/tasks/brokengold-offbyone --check C001` exit 1; `weak-sign --check C003` exit 1 (`label_source: human`, confirmed); `weak-llm --check C003` exit 0 at default `--fail-on error` (warning, `llm-unreviewed`, needs-review).
 - X3: wrote `docs/proposals/harbor.md` and the original demo under
   `docs/proposals/harbor-demo/`. No Harbor importer, runner profile, check, or
   isolation change. Harbor `harbor check` was not executed.

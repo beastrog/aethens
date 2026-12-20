@@ -20,6 +20,10 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | Document | What it is |
 |---|---|
 | [../README.md](../README.md) | Product overview, quickstart, published accuracy, comparison |
+| [quickstarts/swe-style.md](quickstarts/swe-style.md) | Import and audit SWE-style tasks (`swebench` and `swe-jsonl`) |
+| [quickstarts/evalplus-style.md](quickstarts/evalplus-style.md) | Import and audit MBPP+, HumanEval+, and BigCodeBench |
+| [quickstarts/reading-reports.md](quickstarts/reading-reports.md) | How to read an `aethens-report/v2` report |
+| [quickstarts/faq-data-privacy.md](quickstarts/faq-data-privacy.md) | Whether any data leaves the machine |
 | [task-format.md](task-format.md) | The `aethens-task/v1` directory layout Aethens reads |
 | [report-schema.json](report-schema.json) | The `aethens-report/v2` report schema |
 | [EXTERNAL_BENCH.md](EXTERNAL_BENCH.md) | External-bench method, ground truth, and generated results (HumanEval / HumanEval+) |
