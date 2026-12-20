@@ -100,6 +100,7 @@
   ],
   "known_misses": [
     "4 of the 16 confirmed MBPP+ findings are Hugging Face export-only; official evalplus==0.3.1 rejects those mutants.",
+    "Mbpp/760 and Mbpp/787 overlap upstream evalplus/evalplus#336, which reports plus suites passed by a constant function. The confirmed findings named here are different defects.",
     "C004 with the D-065 + D-087 filter reported 17 MBPP+ survivors and kept 8 of 16 hand-checked true positives.",
     "This page does not claim that MBPP+ has no other defects.",
     "A clean Aethens report is not a proof that a verifier is sound."
