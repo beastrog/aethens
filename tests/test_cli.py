@@ -140,7 +140,7 @@ def test_every_finding_in_a_sample_report_reproduces() -> None:
 def test_audit_help_lists_jobs_and_cache() -> None:
     r = aethens("audit", "--help")
     assert r.returncode == 0
-    for flag in ("--jobs", "--no-cache", "--cache-dir"):
+    for flag in ("--jobs", "--no-cache", "--cache-dir", "--summary-out"):
         assert flag in r.stdout
 
 
@@ -182,6 +182,8 @@ def test_jobs_keeps_task_order(tmp_path: Path) -> None:
         "2",
         "--cache-dir",
         str(tmp_path / "cache"),
+        "--summary-out",
+        str(tmp_path / "summary"),
     )
     assert r.returncode == 0, r.stderr
     data = json.loads(r.stdout)
