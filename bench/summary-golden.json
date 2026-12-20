@@ -106,6 +106,13 @@
       "info": 0
     },
     {
+      "task_id": "ctrl-patch-hunk",
+      "verdict": "KEEP",
+      "error": 0,
+      "warning": 0,
+      "info": 3
+    },
+    {
       "task_id": "ctrl-signature-pinned",
       "verdict": "FIX",
       "error": 3,
@@ -125,6 +132,13 @@
       "error": 4,
       "warning": 1,
       "info": 0
+    },
+    {
+      "task_id": "ctrl-wrapped-pytest",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 1,
+      "info": 2
     },
     {
       "task_id": "flaky-hashshard",
@@ -153,6 +167,13 @@
       "error": 4,
       "warning": 0,
       "info": 1
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 1,
+      "info": 2
     },
     {
       "task_id": "noassert-exists",
@@ -253,6 +274,13 @@
       "info": 4
     },
     {
+      "task_id": "weak-patch-hunk",
+      "verdict": "FIX",
+      "error": 0,
+      "warning": 1,
+      "info": 3
+    },
+    {
       "task_id": "weak-sign",
       "verdict": "FIX",
       "error": 5,
@@ -274,49 +302,49 @@
     },
     "C003": {
       "error": 3,
-      "warning": 1,
+      "warning": 2,
       "info": 0
     },
     "C004": {
       "error": 0,
       "warning": 0,
-      "info": 15
+      "info": 17
     },
     "C005": {
       "error": 4,
       "warning": 0,
-      "info": 4
+      "info": 8
     },
     "C006": {
       "error": 0,
       "warning": 3,
-      "info": 7
+      "info": 11
     },
     "C007": {
-      "error": 110,
-      "warning": 11,
+      "error": 117,
+      "warning": 13,
       "info": 0
     }
   },
   "findings_by_severity": {
-    "error": 128,
-    "warning": 15,
-    "info": 26
+    "error": 135,
+    "warning": 18,
+    "info": 36
   },
   "tasks_with_error": {
-    "count": 33,
-    "n": 35,
-    "share": 0.9428571428571428,
+    "count": 35,
+    "n": 39,
+    "share": 0.8974358974358975,
     "confidence": 0.95,
     "interval": {
-      "low": 0.8084285936547608,
-      "high": 0.9930032363716905,
+      "low": 0.7577902730493822,
+      "high": 0.9713398948739036,
       "method": "clopper-pearson"
     }
   },
   "verdict_counts": {
-    "KEEP": 2,
-    "FIX": 26,
+    "KEEP": 3,
+    "FIX": 29,
     "DROP": 7
   }
 }
