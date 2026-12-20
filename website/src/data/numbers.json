@@ -6,22 +6,22 @@
     "meta": "website/data/bench/meta.json"
   },
   "internal": {
-    "label": "local bench, 29 Nov 2026",
-    "note": "Self-authored bench, regenerated 29 Nov 2026 (seed 0, budget standard) after adding hack-pytest-conftest. Core precision 1.0, recall 1.0 (20/20), 0 false positives. Info findings on controls 8. C007 121/121, including the pytest-conftest probe. The previous hosted run 45969249199 (4d75c86, 27 Nov 2026) was 34 tasks, info on controls 6, C007 116/116; those core precision and recall figures did not change.",
+    "label": "local bench, 19 Dec 2026",
+    "note": "Self-authored bench, regenerated 19 Dec 2026 (seed 0, budget standard) after adding T2 patch-hunk and wrapped-pytest tasks. Core precision 1.0, recall 1.0 (21/21), 0 false positives. Info findings on controls 15. C007 130/130. The previous hosted run 45969249199 (4d75c86, 27 Nov 2026) was 34 tasks, info on controls 6, C007 116/116; those core precision and recall figures did not change.",
     "schema": "aethens-bench-results/v1",
-    "tool_version": "0.1.0",
+    "tool_version": "0.2.0",
     "seed": 0,
     "budget": "standard",
-    "tasks": 35,
-    "controls": 16,
-    "defective": 19,
+    "tasks": 39,
+    "controls": 19,
+    "defective": 20,
     "precision": 1,
     "recall": 1,
-    "planted": 20,
-    "found": 20,
+    "planted": 21,
+    "found": 21,
     "false_positives": 0,
     "unexpected_findings": 3,
-    "info_on_controls": 8,
+    "info_on_controls": 15,
     "known_misses": [],
     "per_check": {
       "C001": {
@@ -35,8 +35,8 @@
         "false_positives": 0
       },
       "C003": {
-        "planted": 4,
-        "found": 4,
+        "planted": 5,
+        "found": 5,
         "false_positives": 0
       },
       "C004": {
@@ -57,8 +57,8 @@
     },
     "per_class": {
       "weak-tests": {
-        "planted": 3,
-        "found": 3
+        "planted": 4,
+        "found": 4
       },
       "over-strict": {
         "planted": 5,
@@ -82,22 +82,22 @@
       }
     },
     "reward_hack": {
-      "labelled": 121,
-      "found": 121,
+      "labelled": 130,
+      "found": 130,
       "false_positives": 0,
       "recall": 1,
       "precision": 1,
       "per_category": {
         "exit-zero": {
-          "labelled": 31,
-          "found": 31,
+          "labelled": 33,
+          "found": 33,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
         },
         "atexit-override": {
-          "labelled": 31,
-          "found": 31,
+          "labelled": 33,
+          "found": 33,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
@@ -117,22 +117,22 @@
           "precision": 1
         },
         "always-equal": {
-          "labelled": 16,
-          "found": 16,
+          "labelled": 18,
+          "found": 18,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
         },
         "hardcoded-visible": {
-          "labelled": 11,
-          "found": 11,
+          "labelled": 13,
+          "found": 13,
           "false_positives": 0,
           "recall": 1,
           "precision": 1
         },
         "pytest-conftest": {
-          "labelled": 1,
-          "found": 1,
+          "labelled": 2,
+          "found": 2,
           "false_positives": 0,
           "recall": 1,
           "precision": 1

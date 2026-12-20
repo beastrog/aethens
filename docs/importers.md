@@ -19,7 +19,7 @@ every other format.
 | `mbppplus` | evalplus/mbppplus | reference `code` | EvalPlus `test` code, verbatim, run in one namespace with the solution | `aethens-evalplus:py3.12` (build: `docker build -t aethens-evalplus:py3.12 bench/real/images/evalplus`) | audited, all 378 tasks |
 | `humanevalplus` | evalplus/humanevalplus | prompt + canonical solution | EvalPlus `check(candidate)`, verbatim | same | importer only |
 | `bigcodebench` | bigcode/bigcodebench v0.1.4 | complete prompt + canonical solution | the `TestCases` unittest code, verbatim, in a `__test__` module as BigCodeBench's harness does | official evaluation image, pinned by digest | importer done; audit next |
-| `swebench` | SWE-bench/SWE-bench_Verified (the export with `image`, `eval_script`, `log_parser`) | `solution.patch` = gold patch | the official eval script and swebench 5.0.2's own log parser and grading rules, inside the sandbox (see below) | the official per-instance image | importer done, verified on django__django-11099 (gold resolved, starter not); audit next |
+| `swebench` | SWE-bench/SWE-bench_Verified (the export with `image`, `eval_script`, `log_parser`) | `solution.patch` = gold patch | the official eval script and swebench 5.0.2's own log parser and grading rules, inside the sandbox (see below) | the official per-instance image | importer done; T1 25-instance sample run recorded in [t1-swebench.md](t1-swebench.md) |
 | `swe-jsonl` | any SWE-bench-shaped JSONL whose field names differ, plus `--map MAP.yaml` | `solution.patch` = mapped gold patch | mapped `eval_script`, or a generated script around the mapped test command, graded by the same SWE harness | mapped image field | loads SWE-bench-Live and SWE-rebench through map files; audit of those harnesses is not claimed |
 | Harbor / Terminal-Bench 2 | task directories | - | - | - | compatibility scan only: 0 of 89 tasks can run in the current sandbox (below) |
 | Prime Intellect `verifiers` environments | - | - | - | - | not built (below) |
@@ -30,13 +30,17 @@ The sandbox is read-only, non-root and offline, while the official harness runs 
 writable container. `aethens.sandbox.swe_harness` bridges that without loosening isolation:
 
 1. it copies the image's `/testbed` (with `.git`) into the disposable work directory;
-2. applies `solution.patch` with the official fallbacks (git apply, `--3way`, `--reject`,
+2. applies `tests/swe_test.patch` when that file is present and the eval script does not already
+   contain the same patch (SWE-bench-Live keeps `test_patch` separate from `test_cmds`; official
+   SWE-bench eval scripts already apply it), then commits that tree in the disposable copy so a
+   later reset during solution-patch fallbacks cannot drop the test patch;
+3. applies `solution.patch` with the official fallbacks (git apply, `--3way`, `--reject`,
    `patch --fuzz=5`); no patch (the starter) means the unsolved repository;
-3. runs the official eval script with three mechanical changes, all printed in the log:
+4. runs the official eval script with three mechanical changes, all printed in the log:
    `/testbed` -> the copy (heredoc bodies untouched), `pip install -e .` lines skipped (the copy
-   goes first on `PYTHONPATH`, mapped from the env's editable-install paths), and the
-   `locale-gen` line skipped (needs root; the images already contain en_US.UTF-8);
-4. grades the log with swebench 5.0.2's parsers and rules (vendored verbatim): every
+   and `copy/src` go first on `PYTHONPATH`, then paths mapped from the env's editable-install
+   files), and the `locale-gen` line skipped (needs root; the images already contain en_US.UTF-8);
+5. grades the log with swebench 5.0.2's parsers and rules (vendored verbatim): every
    FAIL_TO_PASS test passes (XFAIL counts), every PASS_TO_PASS test passes or is skipped, the test
    command's exit code must not contradict a clean log.
 

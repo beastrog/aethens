@@ -50,11 +50,11 @@ relative path. Candidates are overlays of whole files; patch files are not suppo
 Every candidate directory needs a sidecar `<name>.label.yaml` next to it:
 
 ```yaml
-label_source: human   # human | oracle | llm-unreviewed
+label_source: human   # human | oracle | llm-unreviewed | probe-unreviewed
 note: optional free text
 ```
 
-`llm-unreviewed` labels only ever produce `needs-review` findings, never `confirmed` ones.
+`llm-unreviewed` and `probe-unreviewed` labels only ever produce `needs-review` findings, never `confirmed` ones.
 
 ## Validation errors
 

@@ -140,6 +140,7 @@ def test_unreviewed_label_cannot_be_confirmed() -> None:
     from aethens.models import confidence_for
 
     assert confidence_for(LabelSource.LLM_UNREVIEWED) is Confidence.NEEDS_REVIEW
+    assert confidence_for(LabelSource.PROBE_UNREVIEWED) is Confidence.NEEDS_REVIEW
     assert confidence_for(LabelSource.HUMAN) is Confidence.CONFIRMED
     assert confidence_for(LabelSource.ORACLE) is Confidence.CONFIRMED
 

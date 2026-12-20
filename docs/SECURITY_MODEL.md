@@ -51,6 +51,7 @@ docker run
   -e PYTHONDONTWRITEBYTECODE=1
   -e PYTHONUNBUFFERED=1
   -e <each name from the run's own env, sorted>
+  --entrypoint ""
   <image>
   <command...>
 ```
@@ -79,6 +80,10 @@ checks these strings. Details that match the function:
   an image only if it matches `^[a-z0-9][A-Za-z0-9._/:@-]{0,254}$`.
 - `--pull never` means this command does not download an image. A missing
   image raises `ContainerStartError` from `DockerRunner._execute`.
+- `--entrypoint ""` clears the image ENTRYPOINT so the explicit verifier
+  command runs. Images such as `bigcodebench/bigcodebench-evaluate` otherwise
+  intercept that command. An ENTRYPOINT that only prepared the environment is
+  also skipped. Isolation flags are unchanged.
 
 ## Harbor profile (`--profile harbor`)
 

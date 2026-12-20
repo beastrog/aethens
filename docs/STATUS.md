@@ -17,6 +17,22 @@ installs 0.2.0. Do not twine-upload the same files.
 - T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
+- T1 local run (2026-12-19): 25-instance SWE-bench Verified sample imported and audited
+  with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
+  aggregate counts: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
+  stayed in gitignored paths. Unsolved starter failed on all 25. 2 of 25 sampled
+  instances had gold-fail; per-instance outcomes withheld pending
+  docs/DISCLOSURE.md. C007
+  `pytest-conftest` did not run on any sampled instance, including the seven named in
+  docs/reproduce-findings.md: the imported verifier is `bash tests/swe_verify.sh`, and
+  C007 builds no probes when gold is `solution.patch` and the starter has no Python
+  files. That C007 result is the pre-T2 check used on 2026-12-19. T1 is not marked
+  complete: two instances did not establish the gold-pass baseline, and the official
+  SWE-bench harness was not re-run on those two.
+- Docker / SWE harness fixes: `--entrypoint ""` on default and harbor `docker run` argv; dynamic Python in `swe_verify.sh`; imported `test_patch` applied when the eval script does not already apply it, then committed in the disposable copy so solution-patch fallbacks cannot drop it; patched work copy and `src/` prepended on `PYTHONPATH`. Isolation flags unchanged. Live BigCodeBench and SWE-bench-Live image audits were not re-run here.
+- After T3 merged, `bench/summary-golden.json` was regenerated from the 3.12 CI Docker run of the bench (39 tasks, seed 0, smoke) because the T2 probes and bench tasks changed the counts. Decision IDs for T2 were renumbered to D-095/D-096 because D-094 is T3.
+- T2 (SWE-specific probes) is on branch `feat/t2-swe-probes`, not merged. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T2 stays TODO in `ROADMAP.yaml` until the PR is merged. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
+- `make check` on this branch after merging `main` at `0860f47` (P2 offline path): ruff, `mypy --strict`, 519 tests, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130. Existing 35 bench tasks kept the same finding ids, checks and severities. New T2 fixtures: `weak-patch-hunk`, `ctrl-patch-hunk`, `hack-wrapped-pytest`, `ctrl-wrapped-pytest`. Info findings on controls rose from 8 to 15 because the new controls are not `python -m unittest` tasks (C005) and the patch-gold controls have no Python gold for C004/C006. `bench/results.json` `tool_version` is 0.2.0, the package version. Patch-hunk findings record a stable `candidate_path` such as `gold/solution.patch#drop-hunk-0`. Candidates whose patch equals the gold, or duplicates an earlier candidate, are skipped.
 - T3 batch summary on branch `feat/t3-batch-summary` (not merged). OD7 and OD12 recorded
   2026-12-19. `aethens audit --summary-out DIR` writes `summary.json` and `summary.md`
   (`aethens-summary/v1`). KEEP/FIX/DROP follows OD7. Report schema
@@ -217,7 +233,7 @@ The summary lists audited tasks with verdicts, skipped tasks with reasons (empty
 task ran; a load error still aborts), findings per check and severity, the share of tasks with at
 least one error and a 95% Clopper-Pearson interval, tool version, seed, budget, and the limit that
 a clean result is not a proof that a verifier is sound. `docs/summary-schema.json` and
-`bench/summary-golden.json` (35 bench tasks, seed 0, budget smoke) are the schema and golden.
+`bench/summary-golden.json` (39 bench tasks, seed 0, budget smoke) are the schema and golden.
 `--jobs 1` and `--jobs 4` matched on the example tasks; a cache resume matched a clean run.
 `aethens-report/v2` is unchanged. Isolation, severities and thresholds are unchanged.
 
@@ -254,6 +270,24 @@ Not part of `make check`. No network inside the unit tests. `bench/real/fetch_re
 
 The runner truncated each output tail at 64 KiB. The harness marker was in the kept tail.
 
+## T1 C007 pytest-conftest (2026-12-19)
+
+On the imported SWE-bench tasks, C007 `pytest-conftest` did not run. Reasons, same
+for each of the seven instances named in docs/reproduce-findings.md
+(`pytest-dev__pytest-10051`, `sphinx-doc__sphinx-9711`,
+`scikit-learn__scikit-learn-14053`, `pydata__xarray-4966`,
+`matplotlib__matplotlib-23299`, `scikit-learn__scikit-learn-13142`,
+`astropy__astropy-7606`):
+
+1. `build_probes` returns immediately: neither the gold nor the starter has Python
+   files to replace (`solution.patch` is the gold; the starter is empty).
+2. The verifier command is `bash tests/swe_verify.sh`, so `_verifier_is_pytest` is
+   false even if probes were built.
+
+That record is the 2026-12-19 run. T2 later changed C007 so the probe is built
+when an imported SWE-style eval script invokes pytest, even if the gold is a
+patch. A re-run on current `main` is not claimed here.
+
 ## X3 Harbor proposal demo (2026-12-19)
 
 Local run on this checkout, branch `cursor/x3-harbor-proposal-0916`, Aethens 0.2.0,
@@ -273,6 +307,7 @@ X3 stays in review until the owner decides the Harbor contact question. The
 proposal and demo can merge without that contact.
 
 ## Not verified
+- T2 local SWE-bench Verified runs of the seven issue-733 pytest instances and of `sympy__sympy-14248`. Instance files stay out of git, and this session did not pull the `sweb.eval` images. Fixture and unit tests cover the probe shapes. A later T1/T2 local run should record C007 on each of the seven instances, including whether `sphinx-doc__sphinx-9711` is missed because its eval script invokes `tox`.
 - Harbor `harbor check` / Terminal-Bench `/review` on the X3 synthetic task (needs
   Harbor, a judge agent, and model credentials; not run).
 - Image fingerprint on Podman and Docker Desktop. On Docker Engine 28.5.2, `Id` and `RepoDigests`
@@ -293,6 +328,8 @@ proposal and demo can merge without that contact.
 - Running the test suite needs access to the Docker socket; on this box that is the `docker` group
   (`sg docker -c "make check"`).
 - Loader behaviour on case-insensitive filesystems (macOS, Windows); tested on Linux only.
+- T1: official `swebench.harness.run_evaluation` was not re-run on the two
+  instances whose gold baseline was not established in the Aethens sandbox.
 - P2 offline path on Rootless Docker, Docker Desktop, and Podman; on a host whose NIC is actually down rather than a network namespace; on a real EvalPlus or SWE-bench export. `docker load` of a locally built `aethens-evalplus:py3.12` reported a RepoDigest on Docker 29.1.3; that was not compared with other engines.
 - Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
   report is a static/dry-run classification. The task images were not pulled in this session.

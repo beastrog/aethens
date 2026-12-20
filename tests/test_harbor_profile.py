@@ -33,6 +33,10 @@ def test_default_profile_argv_is_unchanged(tmp_path: Path) -> None:
     assert "--read-only" in joined
     assert "--user" in argv
     assert argv[argv.index("--user") + 1] != "0:0"
+    assert "--cap-drop ALL" in joined
+    assert "--security-opt no-new-privileges" in joined
+    assert "--entrypoint" in argv
+    assert argv[argv.index("--entrypoint") + 1] == ""
     assert DockerRunner().mode == "docker"
     assert DockerRunner().profile == "default"
 
@@ -55,6 +59,8 @@ def test_harbor_profile_argv_root_writable_still_no_network(tmp_path: Path) -> N
     assert "--read-only" not in argv
     assert argv[argv.index("--user") + 1] == "0:0"
     assert "--workdir /work" in joined
+    assert "--entrypoint" in argv
+    assert argv[argv.index("--entrypoint") + 1] == ""
     assert "--rm" not in argv
 
 

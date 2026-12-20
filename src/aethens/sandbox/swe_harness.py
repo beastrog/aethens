@@ -7,14 +7,18 @@ instance's eval_script) under Aethens' sandbox, which is read-only, non-root and
 
 1. copy the image's /testbed (including .git) into the disposable work directory, because the
    root filesystem is read-only;
-2. if the work directory holds ``solution.patch`` (the gold overlay or a candidate), apply it with
+2. if ``tests/swe_test.patch`` is present and the eval script does not already apply that patch
+   (SWE-bench-Live keeps ``test_patch`` separate from ``test_cmds``), apply it with the same
+   fallbacks as the official harness, then commit that tree in the disposable copy so a later
+   ``git checkout -- .`` during solution-patch fallbacks cannot drop the test patch;
+3. if the work directory holds ``solution.patch`` (the gold overlay or a candidate), apply it with
    the same fallbacks as the official harness (git apply, --3way, --reject, patch --fuzz=5);
-3. run the instance's official eval script with three mechanical changes, each printed in the log:
+4. run the instance's official eval script with three mechanical changes, each printed in the log:
    ``/testbed`` -> the copy, ``pip install -e .`` lines -> skipped (site-packages is read-only; the
-   copy is put first on PYTHONPATH instead, using the editable-install paths found in the env),
+   copy and ``copy/src`` go first on PYTHONPATH, then the editable-install paths found in the env),
    and the ``locale-gen`` line -> skipped (needs root; the images already ship en_US.UTF-8);
    the test command's exit code is recorded after the end marker, as swebench 5.0.2 does;
-4. grade the log with swebench's own parser and rules (vendored in swebench_grading.py):
+5. grade the log with swebench's own parser and rules (vendored in swebench_grading.py):
    resolved means every FAIL_TO_PASS test passes and every PASS_TO_PASS test is maintained.
 
 Exit code 0 = resolved, 1 = not resolved (the summary on stderr names the failing tests).
@@ -47,11 +51,23 @@ APPLY_CMDS = (
 _HEREDOC = re.compile(r"<<-?\s*'?\"?(\w+)'?\"?")
 
 
+_SITE_PACKAGES = (
+    "/opt/miniconda3/envs/testbed/lib/python*/site-packages",
+    "/opt/miniconda3/lib/python*/site-packages",
+    "/usr/local/lib/python*/site-packages",
+    "/usr/lib/python*/site-packages",
+    "/usr/lib/python3/dist-packages",
+)
+
+
 def editable_paths(copy: str) -> list[str]:
     """Paths under /testbed that the env's editable installs point at, mapped to the copy."""
     found: list[str] = []
     patterns = ("*.egg-link", "*.pth", "__editable__*finder.py")
-    for sp in glob.glob("/opt/miniconda3/envs/testbed/lib/python*/site-packages"):
+    site_packages: list[str] = []
+    for pattern in _SITE_PACKAGES:
+        site_packages.extend(glob.glob(pattern))
+    for sp in site_packages:
         for pat in patterns:
             for f in glob.glob(os.path.join(sp, pat)):
                 try:
@@ -68,6 +84,18 @@ def editable_paths(copy: str) -> list[str]:
     out = [copy + p[len(TESTBED) :] for p in found if p == TESTBED or p.startswith(TESTBED + "/")]
     if copy not in out:
         out.append(copy)
+    return out
+
+
+def pythonpath_entries(copy: str) -> list[str]:
+    """Import paths for the patched copy. The copy (and ``src/``) precede shadowed base dirs."""
+    out: list[str] = [copy]
+    src = os.path.join(copy, "src")
+    if os.path.isdir(src):
+        out.append(src)
+    for path in editable_paths(copy):
+        if path not in out:
+            out.append(path)
     return out
 
 
@@ -125,6 +153,41 @@ def apply_patch(copy: str, patch: str) -> tuple[bool, str]:
     return False, "\n".join(log)
 
 
+def commit_copy(copy: str, message: str) -> tuple[bool, str]:
+    """Record the current tree as HEAD in the disposable copy.
+
+    ``apply_patch`` resets tracked files to HEAD after a failed attempt. Committing the
+    test patch first keeps that reset from dropping it when the solution patch needs a
+    fallback apply method.
+    """
+    add = subprocess.run(
+        ["git", "add", "-A"],
+        cwd=copy,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        check=False,
+    )
+    commit = subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=aethens",
+            "-c",
+            "user.email=aethens@localhost",
+            "commit",
+            "--no-gpg-sign",
+            "-m",
+            message,
+        ],
+        cwd=copy,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        check=False,
+    )
+    log = (add.stdout + commit.stdout).decode("utf-8", "replace")
+    return add.returncode == 0 and commit.returncode == 0, log
+
+
 def grade(content: str, spec: dict[str, Any]) -> tuple[bool, dict[str, object]]:
     """swebench 5.0.2 get_logs_eval + get_eval_tests_report + get_resolution_status (FULL only)."""
     parser = g.PARSER_REGISTRY[str(spec["log_parser"])]
@@ -177,6 +240,29 @@ def main() -> int:
         spec = json.load(fh)
     copy = os.path.join(work, ".swe_testbed")
     shutil.copytree(TESTBED, copy, symlinks=True)
+    with open(os.path.join(HERE, "swe_eval.sh"), encoding="utf-8") as fh:
+        eval_script = fh.read()
+    test_patch_path = os.path.join(HERE, "swe_test.patch")
+    if os.path.exists(test_patch_path) and os.path.getsize(test_patch_path) > 0:
+        with open(test_patch_path, encoding="utf-8") as fh:
+            test_patch = fh.read()
+        # Official SWE-bench eval scripts already embed and apply test_patch. SWE-bench-Live
+        # keeps it as a separate field, so apply it here unless the script already contains it.
+        if test_patch.strip() and test_patch not in eval_script:
+            ok, log = apply_patch(copy, test_patch_path)
+            sys.stdout.write(log + "\n")
+            if not ok:
+                sys.stderr.write(
+                    f"aethens-swe: {g.APPLY_PATCH_FAIL}: swe_test.patch did not apply\n"
+                )
+                return 1
+            committed, commit_log = commit_copy(copy, "aethens: apply swe_test.patch")
+            sys.stdout.write(commit_log + "\n")
+            if not committed:
+                sys.stderr.write(
+                    "aethens-swe: could not commit swe_test.patch in the disposable copy\n"
+                )
+                return 1
     patch = os.path.join(work, "solution.patch")
     if os.path.exists(patch) and os.path.getsize(patch) > 0:
         ok, log = apply_patch(copy, patch)
@@ -184,8 +270,7 @@ def main() -> int:
         if not ok:
             sys.stderr.write(f"aethens-swe: {g.APPLY_PATCH_FAIL}: solution.patch did not apply\n")
             return 1
-    with open(os.path.join(HERE, "swe_eval.sh"), encoding="utf-8") as fh:
-        script, notes = transform(fh.read(), copy)
+    script, notes = transform(eval_script, copy)
     for n in notes:
         sys.stdout.write(f"aethens-swe: {n}\n")
     script_path = os.path.join(work, ".swe_eval_sandbox.sh")
@@ -193,7 +278,7 @@ def main() -> int:
         fh.write(script)
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(
-        editable_paths(copy) + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else [])
+        pythonpath_entries(copy) + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else [])
     )
     r = subprocess.run(
         ["bash", script_path],
