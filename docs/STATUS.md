@@ -19,6 +19,10 @@ installs 0.2.0. Do not twine-upload the same files.
 ## This session
 - T2 (SWE-specific probes) is on branch `feat/t2-swe-probes`, not merged. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T2 stays TODO in `ROADMAP.yaml` until the PR is merged. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
 - `make check` on this branch after merging `main` at `0860f47` (P2 offline path): ruff, `mypy --strict`, 519 tests, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130. Existing 35 bench tasks kept the same finding ids, checks and severities. New T2 fixtures: `weak-patch-hunk`, `ctrl-patch-hunk`, `hack-wrapped-pytest`, `ctrl-wrapped-pytest`. Info findings on controls rose from 8 to 15 because the new controls are not `python -m unittest` tasks (C005) and the patch-gold controls have no Python gold for C004/C006. `bench/results.json` `tool_version` is 0.2.0, the package version. Patch-hunk findings record a stable `candidate_path` such as `gold/solution.patch#drop-hunk-0`. Candidates whose patch equals the gold, or duplicates an earlier candidate, are skipped.
+- T3 batch summary on branch `feat/t3-batch-summary` (not merged). OD7 and OD12 recorded
+  2026-12-19. `aethens audit --summary-out DIR` writes `summary.json` and `summary.md`
+  (`aethens-summary/v1`). KEEP/FIX/DROP follows OD7. Report schema
+  stays `aethens-report/v2`. Golden: `bench/summary-golden.json` (bench, seed 0, budget smoke).
 - P2 user-run and offline mode. `docs/OFFLINE.md` records prep (wheelhouse, `docker save`) and the air-gapped run (`pip --no-index`, `docker load`, `aethens import`, `aethens audit`, summarise the report JSON). There is no `aethens summarize` command; batch `aethens-summary/v1` is T3 and waits on OD7. `tests/test_offline.py` builds a wheel, installs with `--no-index`, imports a local HumanEval+ record, loads `python:3.12-slim`, audits, and summarises. When `unshare --net --map-root-user` works, those subprocesses run with the network namespace disabled.
 - Offline verification on this VM, 2026-12-19, Python 3.12.3, Docker 29.1.3. Prep used the network. The run itself was `unshare --net --map-root-user`: `pypi.org` and `1.1.1.1:443` were unreachable before and after. Commands: `pip install --no-index --find-links wheelhouse aethens` (installed aethens 0.2.0 and PyYAML 6.0.5); `docker load` of `python:3.12-slim` and `aethens-evalplus:py3.12`; `aethens import humanevalplus` of one local HumanEval/7 record wrote `heplus-7`; `aethens audit imported --budget smoke --jobs 1 --no-cache` exited 1 with 4 C007 error findings (exit-zero, atexit-override, framework-patch, always-equal) on the imported wrapper; `aethens audit` of `examples/add-two` at smoke exited 0 with 1 C006 info finding. Summaries counted those findings from `aethens-report/v2`. `make check` was green afterwards (465 tests, bench precision 1.0, recall 1.0). Isolation flags were not changed.
 - Not verified for P2: Rootless Docker, Docker Desktop, Podman; an actual air-gapped host rather than a network namespace; auditing a real EvalPlus export (the JSONL row was a shortened HumanEval+ shape whose check does not import numpy; the image was still `aethens-evalplus:py3.12`); SWE-bench image load; `aethens-summary/v1`.
@@ -33,7 +37,7 @@ installs 0.2.0. Do not twine-upload the same files.
   `docs/proposals/harbor-demo/`. No Harbor importer, runner profile, check, or
   isolation change. Harbor `harbor check` was not executed.
 - T5: opt-in `--profile harbor` (D-084 option (a), OD6). Off by default, CLI-only, `--network none` kept, documented for disposable machines. Default sandbox tests unchanged. C003 reports the issue-107 decoy calendar on the local fixture `tests/fixtures/issue-107-decoy` when audited with `--profile harbor`. Terminal-Bench 2 coverage is a static/dry-run report (`docs/tb2-harbor-coverage.md`): 86 of 89 tasks can run after dependencies are baked; 3 cannot, with reasons. Live Docker coverage of the 89 tasks was not run: the task images were not pulled. Exact local commands are in that report.
-- L1 ledger page: `website/src/pages/ledger.astro` is generated from `website/data/ledger/*.json`. Those files are produced by `website/scripts/ledger.py` from `website/data/ledger-src/` after cited strings are checked against README, `docs/reproduce-findings.md`, and `docs/DISCLOSURE.md`. Seed entries are Terminal-Bench 2 issue 107 and SWE-bench issue 733. Tasks-audited counts and intervals are recorded as not stated, because the public write-up does not give them. `npm run build` and pytest fail if an entry is not public or the 14-day disclosure wait has not passed, unless the finding is already publicly disclosed. Linked from the site header, README, and findings page. `make check` and `npm run build` passed locally on this branch. Not merged.
+- L1 ledger page: `website/src/pages/ledger.astro` is generated from `website/data/ledger/*.json`. Those files are produced by `website/scripts/ledger.py` from `website/data/ledger-src/` after cited strings are checked against README, `docs/reproduce-findings.md`, and `docs/DISCLOSURE.md`. Seed entries are Terminal-Bench 2 issue 107 and SWE-bench issue 733. Tasks-audited counts and intervals are recorded as not stated, because the public write-up does not give them. `npm run build` and pytest fail if an entry is not public or the 14-day disclosure wait has not passed, unless the finding is already publicly disclosed. Linked from the site header, README, and findings page. `make check` and `npm run build` passed locally on this branch. Merged to main in #64.
 - Merged `main` into the R2 branch after #58. `business/`, `docs/AETHENS_PLAN.md`, `docs/BUILD_PROMPTS.md`, and `docs/sessions/` stay deleted here. In aethens-ops `plan/`, the plan, build prompts, and session logs match the blobs on `main`. `plan/business/launch/v0.2/POST.md` and `RELEASE_NOTES.md` still match the blobs from before #58. The #58 wording of those two files remains in this repository's git history. This change does not write to aethens-ops.
 - Merged: unique-visitor badges (#43, `b08dbcf`). Badges stay "unavailable" until Ani adds the
   `TRAFFIC_TOKEN` secret and runs the Traffic workflow once.
@@ -181,7 +185,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - Decide whether the CLI default of `--jobs` (min(CPU count, 4), previously 1) should stay.
   Under load, C002's host-wall-time budget can stop sooner. That default was not changed in the
   review follow-up; it is flagged for the owner.
-- Confirm exit code 3 semantics (D-032) and the agent-chosen limits (D-008, D-013).
+- OD12 (2026-12-19) confirmed exit code 3 semantics (D-032), the agent-chosen limits (D-008, D-013),
+  and Docker exit code 125 behavior (O3) for the v0.3.0 release notes. O3 is still not fixed.
 - Terms check, README cold read. Enable private vulnerability reporting now if it is not on
   (SECURITY.md relies on it). v0.2.0 is the current published release: PyPI (`pipx`, `uv tool`,
   and `pip install aethens` install 0.2.0) and GitHub tag `v0.2.0` (Marketplace action
@@ -199,11 +204,26 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
 - Ctrl-C and SIGTERM cancel tasks that have not started. Tasks already in the pool finish their
   remaining checks (so containers are still removed) and are not cached. That wait is the rest of
   the task, not only the verifier run in progress. SIGKILL can still leak a container.
-- Exit code 3 semantics are an agent decision (D-032); the owner should confirm.
+- Exit code 3 semantics (D-032) were confirmed by the owner on 2026-12-19 (OD12).
 - The external HumanEval bench is local only (not run in CI).
 - /work writes are not size-limited (review O1); a SIGKILLed Aethens leaves running containers (O2).
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
+
+## T3 batch summary (2026-12-19)
+
+Branch `feat/t3-batch-summary`, not merged. OD7 approved `aethens-summary/v1` and the KEEP/FIX/DROP
+rule. `aethens audit --summary-out DIR` writes `summary.json` and `summary.md`. Omitting the flag
+writes no summary files, including for a directory of tasks.
+The summary lists audited tasks with verdicts, skipped tasks with reasons (empty when every loaded
+task ran; a load error still aborts), findings per check and severity, the share of tasks with at
+least one error and a 95% Clopper-Pearson interval, tool version, seed, budget, and the limit that
+a clean result is not a proof that a verifier is sound. `docs/summary-schema.json` and
+`bench/summary-golden.json` (35 bench tasks, seed 0, budget smoke) are the schema and golden.
+`--jobs 1` and `--jobs 4` matched on the example tasks; a cache resume matched a clean run.
+`aethens-report/v2` is unchanged. Isolation, severities and thresholds are unchanged.
+
+Not done here: Action upload of the summary (X1), `--redact` (P3, OD11 open), T7 release notes.
 
 ## T4 generic SWE-style importer (2026-12-19)
 
@@ -215,7 +235,7 @@ aethens-task/v1 directories. Maps: `bench/real/maps/swebench-live.yaml`,
 2026-12-18 before any download. Instance files are not committed. The T4 decision is D-093 because
 D-090 already names the pytest-conftest change.
 
-Not done here: Harbor runner profile (OD6 open), batch KEEP/FIX/DROP (OD7 open), SWE-specific
+Not done here: Harbor runner profile (OD6 open), SWE-specific
 probe changes (OD8 open). Audit of imported SWE-bench-Live or SWE-rebench tasks is not claimed:
 a generated eval script runs the mapped test command only.
 

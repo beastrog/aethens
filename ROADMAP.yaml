@@ -84,7 +84,7 @@ owner_decisions:
       Approve with this rule. DROP when C001 has an error (the gold fails, or the unsolved starter
       passes). FIX when any other finding is error or warning. KEEP otherwise. Info findings never
       change the verdict.
-    status: OPEN
+    status: DECIDED
   - id: OD8
     question: "Approve two SWE-specific probe changes: (a) patch-hunk probes for golds that are patches, and (b) running the C007 pytest-conftest probe when an imported SWE-style test command invokes pytest, not only when the verifier command itself is pytest?"
     decide_by: "2026-12-27"
@@ -125,7 +125,7 @@ owner_decisions:
     decide_by: "2027-01-10"
     blocks: [T7]
     recommendation: "Decide before v0.3.0 so the release notes can state the answers."
-    status: OPEN
+    status: DECIDED
 
 phases:
   - id: Q
@@ -323,7 +323,7 @@ phases:
           - "a run resumed from the cache produces the same summary as a clean run"
           - "a schema file docs/summary-schema.json and a golden test on the bench"
           - "the summary repeats the limit that a clean result is not a proof that a verifier is sound"
-        status: TODO
+        status: IN_PROGRESS (branch feat/t3-batch-summary; acceptance verified locally; not merged)
       - id: T4
         title: "Generic SWE-style importer with a field map"
         owner: agent
