@@ -29,6 +29,8 @@ These notes name defects in other people's benchmarks. They were not part of the
 
 `django__django-16631` is one of those test gaps. The instance tests do not check that a password change logs the user out, so a patch that leaves the session authenticated is graded resolved. That is a gap in the instance tests, not a Django security issue. The instance is named in [issue #733](https://github.com/SWE-bench/SWE-bench/issues/733).
 
+**Datacurve DeepSWE.** Two confirmed true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`: `onedump-dump-encryption-pipeline` and `expr-try-catch-errors`. In both tasks the gold patch updated existing tests that `tests/test.patch` omitted, and the reference patch minus those test hunks scored `0`. Details, image digests, and live `reward.json` results: [docs/deepswe-audit.md](docs/deepswe-audit.md).
+
 The self-authored bench and its report image are below. Those numbers measure planted defects in this repository. They are not a measurement of Terminal-Bench 2 or SWE-bench.
 
 <br>

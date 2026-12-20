@@ -62,6 +62,14 @@
     "public_date": "2026-11-27",
     "public_url": "https://github.com/SWE-bench/SWE-bench/issues/733"
   },
+  "verification": {
+    "live_verified": true,
+    "verified_on": "2026-11-27",
+    "commit_sha": "78f471bf655a3137b2e8a75af1501690ec009ec3",
+    "harness": "upstream",
+    "image_digests": {},
+    "image_digests_note": "Per-instance image digests for the SWE-bench sample are not recorded on this page."
+  },
   "tool_version": "Candidate patches were produced while auditing with Aethens at d6817cd. Every grade is from swebench.harness.run_evaluation, swebench 5.0.2.",
   "known_misses": [
     "This is a sample, not a pass over every Verified instance.",

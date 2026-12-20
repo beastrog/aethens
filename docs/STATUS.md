@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-19. Package version 0.2.0 is the current release.
+Last updated: 2026-12-20. Package version 0.2.0 is the current release.
 Tagged and published on 2026-11-30. GitHub Release
 [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published_at
 2026-11-30T09:44:52Z, target `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0
@@ -17,6 +17,7 @@ installs 0.2.0. Do not twine-upload the same files.
 - T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
+- Disclosure and DeepSWE publication (branch `cursor/deepswe-disclosure-ledger-8da2`). `docs/DISCLOSURE.md` now publishes confirmed, manually and live-verified benchmark QA true positives first, then notifies maintainers. Unverified findings stay private. `docs/deepswe-audit.md` records two confirmed DeepSWE true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`. The Ledger entry is `website/data/ledger/deepswe-audit.json`. The ledger gate now requires a verification block. Impact wording now states the measured result: the reference patch minus its test hunks scored 0. Live-audited count is 16 (14 Python and 2 Go); 97 of 113 tasks were not live-audited. This session did not re-run the live DeepSWE Docker confirmations; the reward.json numbers are the maintainer-supplied verified facts. `https://github.com/datacurve/deep-swe` returned HTTP 404 on 2026-12-20; the same commit is on `https://github.com/datacurve-ai/deep-swe`. Merged `main` after P2 (`0860f47`), T3 (`a60d4ed`), T2 (`d2ad591`), the Docker/SWE harness fixes (`c10e61e`), and T1 (`3c25729`) to clear the PR conflicts. `AGENTS.md` still tells agents to keep third-party findings in `audits/private/`; that file is the owner's and was not edited here. The disclosure decision is D-097 so it does not reuse T2's D-095.
 - T1 local run (2026-12-19): 25-instance SWE-bench Verified sample imported and audited
   with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
   aggregate counts: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
@@ -31,7 +32,7 @@ installs 0.2.0. Do not twine-upload the same files.
   SWE-bench harness was not re-run on those two.
 - Docker / SWE harness fixes: `--entrypoint ""` on default and harbor `docker run` argv; dynamic Python in `swe_verify.sh`; imported `test_patch` applied when the eval script does not already apply it, then committed in the disposable copy so solution-patch fallbacks cannot drop it; patched work copy and `src/` prepended on `PYTHONPATH`. Isolation flags unchanged. Live BigCodeBench and SWE-bench-Live image audits were not re-run here.
 - After T3 merged, `bench/summary-golden.json` was regenerated from the 3.12 CI Docker run of the bench (39 tasks, seed 0, smoke) because the T2 probes and bench tasks changed the counts. Decision IDs for T2 were renumbered to D-095/D-096 because D-094 is T3.
-- T2 (SWE-specific probes) is on branch `feat/t2-swe-probes`, not merged. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T2 stays TODO in `ROADMAP.yaml` until the PR is merged. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
+- T2 (SWE-specific probes) merged in #71. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
 - `make check` on this branch after merging `main` at `0860f47` (P2 offline path): ruff, `mypy --strict`, 519 tests, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130. Existing 35 bench tasks kept the same finding ids, checks and severities. New T2 fixtures: `weak-patch-hunk`, `ctrl-patch-hunk`, `hack-wrapped-pytest`, `ctrl-wrapped-pytest`. Info findings on controls rose from 8 to 15 because the new controls are not `python -m unittest` tasks (C005) and the patch-gold controls have no Python gold for C004/C006. `bench/results.json` `tool_version` is 0.2.0, the package version. Patch-hunk findings record a stable `candidate_path` such as `gold/solution.patch#drop-hunk-0`. Candidates whose patch equals the gold, or duplicates an earlier candidate, are skipped.
 - T3 batch summary on branch `feat/t3-batch-summary` (not merged). OD7 and OD12 recorded
   2026-12-19. `aethens audit --summary-out DIR` writes `summary.json` and `summary.md`
@@ -78,9 +79,10 @@ installs 0.2.0. Do not twine-upload the same files.
   PAT for beastrog/aethens with Administration Read-only is stored as the Actions secret
   TRAFFIC_TOKEN and the Traffic workflow has run once.
 
-Public findings are in the README and on the site Findings page, after the maintainer filed
-SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not
-in this checkout.
+Public findings are in the README, on the site Findings page, in `docs/deepswe-audit.md`, and on
+the Ledger. SWE-bench issue 733 and Terminal-Bench 2 issue 107 remain the earlier public notices.
+The DeepSWE write-up names two confirmed true positives and states that 16 of 113 tasks were
+live-audited and 97 of 113 were not.
 
 ## Mode
 
@@ -334,3 +336,4 @@ proposal and demo can merge without that contact.
 - Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
   report is a static/dry-run classification. The task images were not pulled in this session.
 - L1: GitHub Pages has not deployed `/ledger/` from this branch. The original Terminal-Bench 2 and SWE-bench harness commands were not re-run here; the ledger copies the commands already recorded in `docs/reproduce-findings.md`. Private notice dates for those two issues are not in the public docs, so the seed entries rely on `already_publicly_disclosed`.
+- DeepSWE live Docker confirmations were not re-run in this session. The published reward.json values, image digests, and compile errors are the verified facts supplied for this write-up.

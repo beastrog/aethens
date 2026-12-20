@@ -27,7 +27,7 @@ how_agents_use_this_file:
   - "When you hit an undecided item, write the question, the options and your recommendation under 'Decisions needed' at the top of docs/STATUS.md, then move to the next unblocked milestone in the current phases."
   - "One milestone per branch (feat/<id>-<slug>), tests first, make check green, PR, CI green, squash-merge (AGENTS.md protocol)."
   - "After each milestone, update its status here and in docs/STATUS.md. A fresh session must be able to resume from these two files alone."
-  - "Findings about other people's benchmarks go only to audits/private/ (docs/DISCLOSURE.md). Never contact anyone."
+  - "Unverified findings about other people's benchmarks stay in audits/private/. Confirmed, live-verified true positives follow docs/DISCLOSURE.md. Agents never contact anyone."
 
 owner_decisions:
   - id: OD1
@@ -191,7 +191,7 @@ phases:
         description: "Rebase on main after Q4. Keep only numbers that scripts regenerate."
         acceptance:
           - "every number in the doc is produced by reproduce_verdicts.py or the bench scripts"
-          - "any finding about a third-party benchmark that is not yet disclosed stays out of public files and goes to audits/private/"
+          - "any unverified finding about a third-party benchmark stays out of public files and goes to audits/private/"
         status: TODO
       - id: Q6
         title: "Reconcile the release records"
@@ -394,7 +394,7 @@ phases:
           it with the two public entries (Terminal-Bench 2 issue 107, SWE-bench issue 733).
         acceptance:
           - "every number on the page comes from a JSON file produced by a script (AGENTS.md rule 6)"
-          - "the build fails if an entry is not public or its waiting period has not passed (docs/DISCLOSURE.md)"
+          - "the build fails if an entry is not public or lacks a live-verification block (docs/DISCLOSURE.md)"
           - "linked from the site header, the README and the findings page"
         target: "2027-01-11 (the launch post on 2027-01-12 is an owner action in the ops repo)"
         status: IN_PROGRESS (acceptance verified locally; not merged)
@@ -403,9 +403,9 @@ phases:
         owner: both
         depends_on: [T1, T2, T3]
         description: >
-          Run with the summary. Findings go only to audits/private/. The agent drafts per-instance
-          evidence and the private notice. The owner verifies every finding by hand and sends the
-          notice. The Ledger entry goes public only after 2 to 4 weeks (docs/DISCLOSURE.md).
+          Run with the summary. Unverified findings go only to audits/private/. The agent drafts
+          per-instance evidence. The owner verifies every finding by hand. Confirmed, live-verified
+          true positives may be published, then the owner notifies maintainers (docs/DISCLOSURE.md).
         acceptance:
           - "audits/private/swebench-verified/ holds the summary, the evidence and a notice draft"
           - "the owner's verification is recorded per finding (verified, rejected or unsure)"

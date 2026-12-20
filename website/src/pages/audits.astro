@@ -46,9 +46,11 @@ const base = import.meta.env.BASE_URL;
           Check limits:{' '}
           <a class="prose-link" href={`${base}docs/checks/`}>C001–C007</a>.
           Published findings:{' '}
-          <a class="prose-link" href={findings.terminalBench2.href}>{findings.terminalBench2.issueLabel}</a>
+          <a class="prose-link" href={findings.terminalBench2.href}>{findings.terminalBench2.issueLabel}</a>,
+          {' '}
+          <a class="prose-link" href={findings.sweBench.href}>{findings.sweBench.issueLabel}</a>,
           {' '}and{' '}
-          <a class="prose-link" href={findings.sweBench.href}>{findings.sweBench.issueLabel}</a>.
+          <a class="prose-link" href={findings.deepSwe.href}>{findings.deepSwe.issueLabel}</a>.
         </p>
 
         <h2 id="local" class="sec-h2" style="margin-top:36px;">It can run entirely on your own machines</h2>

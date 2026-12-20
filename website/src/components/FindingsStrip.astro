@@ -36,5 +36,22 @@ import { findings } from "../config/site";
         <span>Terminal-Bench 2 official harness</span>
       </div>
     </article>
+    <article class="ev-card">
+      <div class="ev-top">
+        <span class="ev-bench">{findings.deepSwe.title}</span>
+        <a class="ev-issue" href={findings.deepSwe.href}>docs/deepswe-audit.md</a>
+      </div>
+      <h2 class="ev-title">Two tasks where omitted test hunks scored 0.</h2>
+      <p class="ev-body">
+        Two confirmed true positives: <code>onedump-dump-encryption-pipeline</code> and
+        <code>expr-try-catch-errors</code>. In both tasks the gold patch updated existing tests
+        that <code>tests/test.patch</code> omitted, and the reference patch minus those test hunks
+        scored 0. The commit, image digests, and live results are in the linked write-up.
+      </p>
+      <div class="ev-foot">
+        <span class="status-pill status-pill--fail">Confirmed · live harness</span>
+        <span>DeepSWE Harbor tasks</span>
+      </div>
+    </article>
   </div>
 </section>

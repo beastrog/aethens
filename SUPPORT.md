@@ -19,7 +19,7 @@ A Discord server may be added later. There is no invite yet; do not look for sup
 
 - Read the [README](README.md), [task format](docs/task-format.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 - Include `aethens --version` (or the commit), your OS, Python and Docker versions, the command you ran, and a minimal task directory if you can share one. Do not paste secrets.
-- Please do not name defects in other people's benchmarks in a public thread before their maintainers have been told privately; see [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
+- Please do not name unverified defects in other people's benchmarks in a public thread. Confirmed, live-verified true positives follow [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
 
 ## Private or commercial questions
 
