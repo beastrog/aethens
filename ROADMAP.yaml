@@ -94,7 +94,7 @@ owner_decisions:
       Candidates carry label_source probe-unreviewed, so they produce needs-review findings, never
       confirmed ones. (b) is the conftest.py hook from the same issue, which the current trigger can
       miss when the harness wraps pytest in an eval script.
-    status: OPEN
+    status: DECIDED
   - id: OD9
     question: "Compute budget for SWE-bench Verified audits?"
     decide_by: "2027-01-10"
