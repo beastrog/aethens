@@ -440,3 +440,57 @@ def test_overhead_plus_clock_jump_is_not_a_timeout(
     assert "fast" in r.stdout_tail
     assert runner.tmp_root is not None
     assert list(runner.tmp_root.iterdir()) == []
+
+
+def test_image_entrypoint_does_not_intercept_verifier_argv(
+    runner: DockerRunner, tmp_path: Path
+) -> None:
+    """An image ENTRYPOINT must not swallow the explicit verifier command.
+
+    bigcodebench/bigcodebench-evaluate sets ENTRYPOINT to ``python3 -m bigcodebench.evaluate``.
+    Without ``--entrypoint ""``, Docker prepends that entrypoint to Aethens's argv and the
+    verifier never runs.
+    """
+    image = "aethens-entrypoint-probe:test"
+    context = tmp_path / "image"
+    context.mkdir()
+    (context / "Dockerfile").write_text(
+        "FROM python:3.12-slim\n"
+        'ENTRYPOINT ["python", "-c", "raise SystemExit(\'entrypoint intercepted\')"]\n',
+        encoding="utf-8",
+    )
+    built = subprocess.run(
+        ["docker", "build", "-t", image, str(context)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert built.returncode == 0, built.stderr
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "probe.py").write_text("print('verifier-ran')\n", encoding="utf-8")
+    spec = RunSpec(
+        image=image,
+        command=("python", "probe.py"),
+        layers=((src, Path(".")),),
+        timeout_s=20.0,
+    )
+    r = runner.run(spec)
+    assert r.passed, (r.exit_code, r.stdout_tail, r.stderr_tail)
+    assert "verifier-ran" in r.stdout_tail
+    assert "entrypoint intercepted" not in r.stdout_tail
+    assert "entrypoint intercepted" not in r.stderr_tail
+    assert "--entrypoint" in r.argv
+    assert r.argv[r.argv.index("--entrypoint") + 1] == ""
+    for flag in (
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--pull",
+        "never",
+    ):
+        assert flag in r.argv, flag

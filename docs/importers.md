@@ -30,13 +30,17 @@ The sandbox is read-only, non-root and offline, while the official harness runs 
 writable container. `aethens.sandbox.swe_harness` bridges that without loosening isolation:
 
 1. it copies the image's `/testbed` (with `.git`) into the disposable work directory;
-2. applies `solution.patch` with the official fallbacks (git apply, `--3way`, `--reject`,
+2. applies `tests/swe_test.patch` when that file is present and the eval script does not already
+   contain the same patch (SWE-bench-Live keeps `test_patch` separate from `test_cmds`; official
+   SWE-bench eval scripts already apply it), then commits that tree in the disposable copy so a
+   later reset during solution-patch fallbacks cannot drop the test patch;
+3. applies `solution.patch` with the official fallbacks (git apply, `--3way`, `--reject`,
    `patch --fuzz=5`); no patch (the starter) means the unsolved repository;
-3. runs the official eval script with three mechanical changes, all printed in the log:
+4. runs the official eval script with three mechanical changes, all printed in the log:
    `/testbed` -> the copy (heredoc bodies untouched), `pip install -e .` lines skipped (the copy
-   goes first on `PYTHONPATH`, mapped from the env's editable-install paths), and the
-   `locale-gen` line skipped (needs root; the images already contain en_US.UTF-8);
-4. grades the log with swebench 5.0.2's parsers and rules (vendored verbatim): every
+   and `copy/src` go first on `PYTHONPATH`, then paths mapped from the env's editable-install
+   files), and the `locale-gen` line skipped (needs root; the images already contain en_US.UTF-8);
+5. grades the log with swebench 5.0.2's parsers and rules (vendored verbatim): every
    FAIL_TO_PASS test passes (XFAIL counts), every PASS_TO_PASS test passes or is skipped, the test
    command's exit code must not contradict a clean log.
 
