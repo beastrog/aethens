@@ -1,3 +1,7 @@
+---
+import { packageVersion } from "../config/site";
+---
+
 <section id="open-source" class="border-t border-line py-20 sm:py-28" aria-labelledby="oss-heading">
   <div class="wrap">
     <p class="kicker mb-5"><span class="num">07</span> Open source</p>
@@ -6,7 +10,7 @@
     </h2>
     <p class="mt-6 max-w-2xl text-paper/90">
       The code, benches, check definitions and this website’s number-generation script are public.
-      Status today: 0.2.0 on PyPI, Python tasks only. <code class="text-gold">pip install aethens</code> installs 0.2.0. Rootless Docker, Docker Desktop and
+      Status today: {packageVersion}, Python tasks only. <code class="text-gold">pip install aethens</code> installs {packageVersion}. Rootless Docker, Docker Desktop and
       Podman are untested. Aethens is not a sandbox product and does not decide whether a solution
       is correct.
     </p>

@@ -1,5 +1,6 @@
 ---
 import BrandMark from "./BrandMark.astro";
+import { packageTag } from "../config/site";
 
 const base = import.meta.env.BASE_URL;
 const here = Astro.url.pathname;
@@ -22,7 +23,7 @@ const current = (href: string) => {
     <a href={base} class="brand">
       <BrandMark />
       <span>Aethens</span>
-      <span class="brand-ver">v0.2.0</span>
+      <span class="brand-ver">{packageTag}</span>
     </a>
     <nav id="primary-nav" aria-label="Primary" class="nav-panel">
       {

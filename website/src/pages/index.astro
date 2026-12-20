@@ -9,6 +9,7 @@ import Security from "../components/Security.astro";
 import SectionLinks from "../components/SectionLinks.astro";
 import numbers from "../data/numbers.json";
 import { fmtScore, frac } from "../lib/format";
+import { packageTag } from "../config/site";
 
 const m = numbers.internal;
 const x = numbers.external;
@@ -56,8 +57,8 @@ const base = import.meta.env.BASE_URL;
         <pre class="cmd" style="margin-top:18px;" tabindex="0"><code>pip install aethens
 aethens audit ./tasks/my-task --budget standard --fail-on error
 
-# GitHub Action (composite, v0.2.0)
-- uses: beastrog/aethens@v0.2.0</code></pre>
+# GitHub Action (composite, {packageTag})
+- uses: beastrog/aethens@{packageTag}</code></pre>
       </div>
     </div>
   </section>

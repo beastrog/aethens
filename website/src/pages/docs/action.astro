@@ -1,7 +1,8 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { packageTag } from "../../config/site";
 const base = import.meta.env.BASE_URL;
-const example = `- uses: beastrog/aethens@v0.2.0
+const example = `- uses: beastrog/aethens@${packageTag}
   with:
     path: path/to/tasks
     budget: standard
@@ -12,7 +13,7 @@ const example = `- uses: beastrog/aethens@v0.2.0
 <Docs
   current="action"
   title="GitHub Action"
-  description="Inputs, outputs, and example workflow YAML for the Aethens GitHub Action, pinned to beastrog/aethens@v0.2.0."
+  description={`Inputs, outputs, and example workflow YAML for the Aethens GitHub Action, pinned to beastrog/aethens@${packageTag}.`}
 >
   <p class="kicker mb-5"><span>Docs</span><span class="num" aria-hidden="true">/</span><span>Action</span></p>
   <h1 class="font-serif italic font-semibold text-section leading-[1.1]">GitHub Action</h1>
@@ -24,8 +25,8 @@ const example = `- uses: beastrog/aethens@v0.2.0
     needs no secrets.
   </p>
   <p class="mt-4 text-paper/90">
-    The example pins <code class="text-gold">beastrog/aethens@v0.2.0</code>.
-    That tag was published on 2026-11-30. It is also listed on the{' '}
+    The example pins <code class="text-gold">beastrog/aethens@{packageTag}</code>.
+    The Action is also listed on the{' '}
     <a class="prose-link" href="https://github.com/marketplace/actions/aethens-audit">GitHub Marketplace</a>.
     The Action installs Aethens from its own checkout, so the ref you pin is the
     version that runs. The <code class="text-gold">path</code> input is relative

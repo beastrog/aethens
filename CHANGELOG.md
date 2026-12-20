@@ -11,7 +11,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - SWE harness: the patched disposable copy and `copy/src` go first on `PYTHONPATH`, so an editable install of `/testbed` cannot shadow the candidate or gold tree.
 
 ### Added
-- Site: home page leads with the public findings and lists checks C001–C007, importers, the 0.2.0 quickstart, and local-execution notes from `docs/SECURITY_MODEL.md`. New `/audits/` page. Canonical URL and contact email live in `website/src/config/site.ts` until `aethens.dev` is verified.
+- Site: home page leads with the public findings and lists checks C001–C007, importers, the quickstart, and local-execution notes from `docs/SECURITY_MODEL.md`. New `/audits/` page. Canonical URL stays on GitHub Pages until `aethens.dev` is verified. Displayed package version is read from `pyproject.toml`. The audit mailbox is shown only after the domain is live; until then `/audits/` points at GitHub Discussions.
 - Site: Precision Instrument theme for `aethens.dev` (Carbon-Slate, Signal Cyan, Inter and JetBrains Mono, 1180px rails). Bench figures on the home page still come from `website/src/data/numbers.json`.
 - Site: Split Gate is the brand mark in the navbar, footer, and favicon. Accent, light, and monochrome SVG files live in `website/public/brand/`.
 - Docs: `docs/DISCLOSURE.md` now publishes confirmed, manually and live-verified benchmark QA true positives first, then notifies maintainers. Unverified findings stay private. The ledger gate no longer waits 14 days after a private notice.

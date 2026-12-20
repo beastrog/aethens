@@ -1,5 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { packageVersion } from "../../config/site";
 const base = import.meta.env.BASE_URL;
 const helpTop = `usage: aethens [-h] [--version] {audit,init,probes,convert-tb2} ...
 
@@ -62,7 +63,7 @@ options:
   <p class="mt-4 text-sm text-muted">
     With no subcommand, Aethens prints this help and exits 0.
     <code class="text-gold">aethens --version</code> prints
-    <code class="text-gold">aethens 0.2.0</code> on this release.
+    <code class="text-gold">aethens {packageVersion}</code> on this tree.
   </p>
 
   <h2 id="audit" class="mt-12 font-serif italic text-2xl">aethens audit</h2>

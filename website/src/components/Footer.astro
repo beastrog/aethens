@@ -1,6 +1,6 @@
 ---
 import BrandMark from "./BrandMark.astro";
-import { discussionsUrl, repoUrl } from "../config/site";
+import { discussionsUrl, packageTag, repoUrl } from "../config/site";
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -10,7 +10,7 @@ const base = import.meta.env.BASE_URL;
       <div class="brand">
         <BrandMark />
         <span>Aethens</span>
-        <span class="brand-ver">v0.2.0</span>
+        <span class="brand-ver">{packageTag}</span>
       </div>
       <p style="margin-top:12px;font-size:13px;color:var(--ink-muted);max-width:34ch;">
         Apache-2.0 open-source verifier auditor.

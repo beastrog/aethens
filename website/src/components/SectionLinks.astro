@@ -1,4 +1,6 @@
 ---
+import { packageTag, packageVersion } from "../config/site";
+
 const base = import.meta.env.BASE_URL;
 const links = [
   { href: `${base}how-it-works/`, title: "How it works", text: "The problem, checks C001–C007, and a real report." },
@@ -6,8 +8,8 @@ const links = [
   { href: `${base}accuracy/`, title: "Accuracy", text: "Planted-defect bench, HumanEval, and the comparison table." },
   { href: `${base}docs/`, title: "Docs", text: "Install, first audit, importers, and the task format." },
   { href: `${base}audits/`, title: "Audits", text: "What an audit covers, local execution, and how to get in touch." },
-  { href: `${base}docs/action/`, title: "GitHub Action", text: "beastrog/aethens@v0.2.0, inputs, and a workflow example." },
-  { href: `${base}roadmap/`, title: "Roadmap", text: "What 0.2.0 is, and what is not available yet." },
+  { href: `${base}docs/action/`, title: "GitHub Action", text: `beastrog/aethens@${packageTag}, inputs, and a workflow example.` },
+  { href: `${base}roadmap/`, title: "Roadmap", text: `What ${packageVersion} is, and what is not available yet.` },
   { href: `${base}docs/faq/`, title: "FAQ", text: "Isolation, limits, and what a clean report does not mean." },
 ];
 ---

@@ -1,6 +1,7 @@
 ---
 import Page from "../layouts/Page.astro";
 import {
+  DOMAIN_LIVE,
   contactEmail,
   discussionsUrl,
   findings,
@@ -72,17 +73,24 @@ const base = import.meta.env.BASE_URL;
 
         <h2 id="contact" class="sec-h2" style="margin-top:36px;">How to get in touch</h2>
         <p class="page-sub">
-          Write to{' '}
-          <a class="prose-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>
-          <!-- TODO(domain, 2026-12-20): verify this mailbox after aethens.dev is purchased. -->
-          {' '}or open a{' '}
-          <a class="prose-link" href={discussionsUrl}>GitHub Discussion</a>.
-          Until the mailbox is confirmed after the domain purchase, Discussions are the working public
-          contact.
+          {DOMAIN_LIVE ? (
+            <>
+              Write to{' '}
+              <a class="prose-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+              {' '}or open a{' '}
+              <a class="prose-link" href={discussionsUrl}>GitHub Discussion</a>.
+            </>
+          ) : (
+            <>
+              Open a{' '}
+              <a class="prose-link" href={discussionsUrl}>GitHub Discussion</a>.
+              The audit mailbox is published after the custom domain and email are registered.
+            </>
+          )}
         </p>
         <p class="page-sub" style="font-size:13px;color:var(--ink-muted);">
-          Site URL used on this page: {siteUrl}. Do not name defects in other people’s benchmarks in a
-          public thread before their maintainers have been told privately; see{' '}
+          Site URL used on this page: {siteUrl}. Unverified findings about other people’s
+          benchmarks stay private. Confirmed, live-verified findings follow{' '}
           <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>.
         </p>
       </div>

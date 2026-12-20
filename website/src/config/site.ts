@@ -1,15 +1,18 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 /**
  * Public site constants.
  *
- * Domain swap is one line after aethens.dev is bought and verified.
+ * Domain and mailbox swap happen after aethens.dev is registered and verified.
+ * Until then the live site stays on GitHub Pages.
  *
- * TODO(domain, 2026-12-20): the owner is purchasing aethens.dev. Until DNS and
- * GitHub Pages custom-domain verification succeed, keep DOMAIN_LIVE false so
- * canonical links stay on the current Pages URL. After verification:
+ * TODO(domain): after DNS and GitHub Pages custom-domain verification succeed:
  *   1. set DOMAIN_LIVE to true
  *   2. set astro.config.mjs `site` to "https://aethens.dev" and `base` to "/"
  *   3. confirm contactEmail delivers
  */
+
 export const DOMAIN_LIVE = false;
 
 /** Intended production origin once the domain is verified. */
@@ -22,13 +25,39 @@ export const pagesSiteUrl = "https://beastrog.github.io/aethens";
 export const siteUrl = DOMAIN_LIVE ? intendedSiteUrl : pagesSiteUrl;
 
 /**
- * Audit contact mailbox.
- *
- * TODO(domain, 2026-12-20): verify this address after aethens.dev is purchased.
- * Until the mailbox is confirmed, GitHub Discussions remain the working public
- * contact on the /audits/ page.
+ * Audit contact mailbox. Shown only after DOMAIN_LIVE is true and the mailbox
+ * is confirmed. Until then /audits/ points at GitHub Discussions.
  */
 export const contactEmail = "audits@aethens.dev";
+
+function findPyproject(): string {
+  let dir = process.cwd();
+  for (let i = 0; i < 6; i += 1) {
+    const candidate = resolve(dir, "pyproject.toml");
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+    const parent = resolve(dir, "..");
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
+  }
+  throw new Error("pyproject.toml was not found above the website build directory");
+}
+
+function readPackageVersion(): string {
+  const text = readFileSync(findPyproject(), "utf8");
+  const match = text.match(/^version\s*=\s*"([^"]+)"/m);
+  if (!match) {
+    throw new Error("pyproject.toml is missing a project version");
+  }
+  return match[1];
+}
+
+/** Package version from pyproject.toml. The release PR bumps that file. */
+export const packageVersion = readPackageVersion();
+export const packageTag = `v${packageVersion}`;
 
 export const discussionsUrl = "https://github.com/beastrog/aethens/discussions";
 export const repoUrl = "https://github.com/beastrog/aethens";

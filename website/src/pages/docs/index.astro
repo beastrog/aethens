@@ -1,5 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { packageTag, packageVersion } from "../../config/site";
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -22,9 +23,9 @@ const base = import.meta.env.BASE_URL;
 
   <h2 id="install" class="mt-12 font-serif italic text-2xl">Install</h2>
   <p class="mt-4 text-paper/90">
-    <code class="text-gold">pip install aethens</code> installs 0.2.0, the current PyPI release
-    (uploaded 2026-11-30). The same release is git tag
-    <a class="prose-link" href="https://github.com/beastrog/aethens/releases/tag/v0.2.0">v0.2.0</a>.
+    <code class="text-gold">pip install aethens</code> installs {packageVersion}, the version in
+    this repository’s <code class="text-gold">pyproject.toml</code>. The matching git tag is
+    <a class="prose-link" href={`https://github.com/beastrog/aethens/releases/tag/${packageTag}`}>{packageTag}</a>.
     Install it with:
   </p>
   <pre class="cmd mt-4" tabindex="0"><code>pipx install aethens</code></pre>
@@ -88,7 +89,7 @@ python -m pip install .</code></pre>
     <li><a class="prose-link" href={`${base}findings/`}>Findings</a> — Terminal-Bench 2, SWE-bench Verified, and DeepSWE.</li>
     <li><a class="prose-link" href={`${base}audits/`}>Audits</a> — what an audit covers, local execution, and how to get in touch.</li>
     <li><a class="prose-link" href={`${base}accuracy/`}>Accuracy</a> — planted-defect bench, HumanEval, comparison.</li>
-    <li><a class="prose-link" href={`${base}roadmap/`}>Roadmap</a> — what 0.2.0 is not, and hosted CI.</li>
+    <li><a class="prose-link" href={`${base}roadmap/`}>Roadmap</a> — what {packageVersion} is not, and hosted CI.</li>
   </ul>
   <p class="mt-8 text-sm text-muted">
     Questions: <a class="prose-link" href="https://github.com/beastrog/aethens/discussions">GitHub Discussions</a>.
