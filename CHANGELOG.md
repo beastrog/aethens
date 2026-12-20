@@ -4,6 +4,9 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Changed
+- Docs: GitHub README and `docs/README.md` lead with the Split Gate mark, the 22 live-verified Public Findings Ledger findings, a 0.3.0 quickstart, and the `beastrog/aethens@v0.3.0` Action pin. View and visitor badges are removed. Bench and external-bench tables stay generated.
+
 ## [0.3.0] - 2026-12-20
 
 Package version 0.3.0. Not tagged and not published in this change. Until the maintainer publishes `v0.3.0`, `pip install aethens` still serves 0.2.0. OD12 (2026-12-19) confirmed exit code 3 semantics (D-032), the agent-chosen default limits (D-008, D-013), and Docker exit code 125 behaviour (O3). O3 is still not fixed.

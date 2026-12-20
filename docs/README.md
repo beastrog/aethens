@@ -1,17 +1,15 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-  <img src="assets/wordmark-light.svg" alt="Aethens" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/split-gate-dark.svg">
+  <img src="assets/split-gate-light.svg" alt="Aethens Split Gate" width="56" height="56">
 </picture>
 
 # Documentation
 
-Guides and generated records for [Aethens](https://github.com/beastrog/aethens), the open-source verifier auditor.
+Guides for [Aethens](https://github.com/beastrog/aethens): execution-based QA for eval verifiers and RL environments.
 
-[![CI](https://github.com/beastrog/aethens/actions/workflows/ci.yml/badge.svg)](https://github.com/beastrog/aethens/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-1f6feb.svg)](../LICENSE)
-[![Python](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](../pyproject.toml)
+[Site](https://beastrog.github.io/aethens/) · [Ledger](https://beastrog.github.io/aethens/ledger/) · [README](../README.md)
 
 </div>
 
@@ -19,7 +17,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 
 | Document | What it is |
 |---|---|
-| [../README.md](../README.md) | Product overview, quickstart, published accuracy, comparison |
+| [../README.md](../README.md) | Product overview, 22 live-verified Ledger findings, quickstart, checks |
 | [quickstarts/swe-style.md](quickstarts/swe-style.md) | Import and audit SWE-style tasks (`swebench` and `swe-jsonl`) |
 | [quickstarts/evalplus-style.md](quickstarts/evalplus-style.md) | Import and audit MBPP+, HumanEval+, and BigCodeBench |
 | [quickstarts/reading-reports.md](quickstarts/reading-reports.md) | How to read an `aethens-report/v2` report |
@@ -28,7 +26,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [report-schema.json](report-schema.json) | The `aethens-report/v2` report schema |
 | [summary-schema.json](summary-schema.json) | The `aethens-summary/v1` batch summary schema |
 | [EXTERNAL_BENCH.md](EXTERNAL_BENCH.md) | External-bench method, ground truth, and generated results (HumanEval / HumanEval+) |
-| [REAL_WORLD_RESULTS.md](REAL_WORLD_RESULTS.md) | Audits of public benchmarks (MBPP+, HumanEval+) with every finding checked by hand; per-check TP/FP tallies |
+| [REAL_WORLD_RESULTS.md](REAL_WORLD_RESULTS.md) | Confirmed MBPP+ and HumanEval+ findings, with per-check TP/FP tallies |
 | [../bench/external/README.md](../bench/external/README.md) | How to fetch, convert, and rerun the external bench |
 
 ## Run and report it
@@ -42,21 +40,21 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [OFFLINE.md](OFFLINE.md) | Install from a wheel, load saved images, import, audit, and summarise with no internet |
 | [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant |
 | [../GOVERNANCE.md](../GOVERNANCE.md) | How the project is maintained |
-| [DISCLOSURE.md](DISCLOSURE.md) | How findings about other people's benchmarks are handled |
+| [DISCLOSURE.md](DISCLOSURE.md) | How findings about other people's benchmarks are handled (D-097) |
 | [reproduce-findings.md](reproduce-findings.md) | How the two public Terminal-Bench 2 and SWE-bench findings were confirmed |
 | [deepswe-audit.md](deepswe-audit.md) | Confirmed DeepSWE true positives, with image digests and live reward.json results |
-| [swebench-verified-django-10097.md](swebench-verified-django-10097.md) | Confirmed SWE-bench Verified gold-fail on `django__django-10097`, with official harness result, image digest, and root cause |
+| [swebench-verified-django-10097.md](swebench-verified-django-10097.md) | Confirmed SWE-bench Verified gold-fail on `django__django-10097` |
 | [t1-swebench.md](t1-swebench.md) | T1 opt-in SWE-bench Verified sample: commands, wall times, C007 skip reasons |
 | [tb2-harbor-coverage.md](tb2-harbor-coverage.md) | Static/dry-run coverage of Terminal-Bench 2 under `--profile harbor` |
 | [Ledger](https://beastrog.github.io/aethens/ledger/) | Generated public record of confirmed, live-verified benchmark audits |
 | [design-layouts-and-adapters.md](design-layouts-and-adapters.md) | Design only for Harbor, Terminal-Bench, and SWE-bench layouts (LW-02) and RL adapters (LW-01). Not implemented |
-| [proposals/harbor.md](proposals/harbor.md) | X3 proposal: Aethens as an execution-based complement to Harbor's LLM-rubric task check, with a local demo |
+| [proposals/harbor.md](proposals/harbor.md) | X3 proposal: Aethens as an execution-based complement to Harbor's LLM-rubric task check |
 | [LICENSING.md](LICENSING.md) | Third-party notices and dependency licences |
 | [../NOTICE](../NOTICE) | Apache-2.0 NOTICE shipped in the sdist |
 
 ## Design record
 
-These files are the project's working notes. Numbers in [EXTERNAL_BENCH.md](EXTERNAL_BENCH.md) are generated from JSON; do not edit them by hand.
+Numbers in [EXTERNAL_BENCH.md](EXTERNAL_BENCH.md) are generated from JSON. Do not edit them by hand.
 
 | Document | What it is |
 |---|---|
@@ -66,4 +64,4 @@ These files are the project's working notes. Numbers in [EXTERNAL_BENCH.md](EXTE
 | [IDEAS.md](IDEAS.md) | Ideas not scheduled to build |
 | [PRODUCT.md](PRODUCT.md) | Positioning, scope, architecture, and limits |
 
-The marketing site, which reads `bench/results.json` and `bench/external/results.json` at build time, is at [beastrog.github.io/aethens](https://beastrog.github.io/aethens/). Questions and audit enquiries: [GitHub Discussions](https://github.com/beastrog/aethens/discussions). Founder: [Ani Dey](https://linkedin.com/in/aniruddha-dey-887b26312/).
+Site: [beastrog.github.io/aethens](https://beastrog.github.io/aethens/). Custom audits: [Audits](https://beastrog.github.io/aethens/audits/). Questions: [GitHub Discussions](https://github.com/beastrog/aethens/discussions). Founder: [Ani Dey](https://linkedin.com/in/aniruddha-dey-887b26312/).

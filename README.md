@@ -1,98 +1,95 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg">
-  <img src="docs/assets/wordmark-light.svg" alt="Aethens" width="420">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/split-gate-dark.svg">
+  <img src="docs/assets/split-gate-light.svg" alt="Aethens Split Gate" width="72" height="72">
 </picture>
 
 # Aethens
 
-**Audit the tests that score your agents.**
+Execution-based QA for AI eval verifiers and RL environments: it runs the tests and reports weak checks, broken gold solutions, and reward hacks before training or dataset delivery.
 
 [![CI](https://github.com/beastrog/aethens/actions/workflows/ci.yml/badge.svg)](https://github.com/beastrog/aethens/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/aethens)](https://pypi.org/project/aethens/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1f6feb.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](pyproject.toml)
-[![Views](https://hits.sh/github.com/beastrog/aethens.svg?label=views&color=555555)](https://hits.sh/github.com/beastrog/aethens/)
-[![Unique visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/beastrog/aethens/stats/unique-visitors.json)](https://github.com/beastrog/aethens/blob/stats/traffic-history.json)
-[![14d uniques](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/beastrog/aethens/stats/uniques-14d.json)](https://github.com/beastrog/aethens/blob/stats/traffic-history.json)
 
-An open-source Python CLI and GitHub Action that audits the verifiers of RL environments and code-task benchmarks by running them in a Docker sandbox. Every finding comes with evidence and a one-line repro command. The checks themselves have published precision and recall you can reproduce.
-
-## Findings
-
-These notes name defects in other people's benchmarks. They were not part of the v0.1.0 release. The CLI can now write unreviewed partial-gold and mutant overlays (`aethens probes`) and convert a local Terminal-Bench 2 checkout (`aethens convert-tb2`). Those commands do not grade either benchmark. Each published result was confirmed with that benchmark's own harness, not with Aethens' grader. Policy for findings that are not yet public: [docs/DISCLOSURE.md](docs/DISCLOSURE.md). The same text is on the site: [Findings](https://beastrog.github.io/aethens/findings/). The generated public record is the [Ledger](https://beastrog.github.io/aethens/ledger/). Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md).
-
-**Terminal-Bench 2.** A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench's own harness. Public report: [terminal-bench-2 issue #107](https://github.com/harbor-framework/terminal-bench-2/issues/107).
-
-**SWE-bench Verified.** Wrong patches were graded resolved on 9 instances: 8 test gaps across 4 repositories (sphinx-doc, astropy, django, and pydata/xarray), plus a log-parser bug on `sympy__sympy-14248`. `parse_log_sympy` keys results by bare test name, so a later file that shares the name can leave a failing test recorded as passed. Reported to the SWE-bench maintainers in [issue #733](https://github.com/SWE-bench/SWE-bench/issues/733). Confirmed with `swebench.harness.run_evaluation` from swebench 5.0.2.
-
-`django__django-16631` is one of those test gaps. The instance tests do not check that a password change logs the user out, so a patch that leaves the session authenticated is graded resolved. That is a gap in the instance tests, not a Django security issue. The instance is named in [issue #733](https://github.com/SWE-bench/SWE-bench/issues/733).
-
-**Datacurve DeepSWE.** Two confirmed true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`: `onedump-dump-encryption-pipeline` and `expr-try-catch-errors`. In both tasks the gold patch updated existing tests that `tests/test.patch` omitted, and the reference patch minus those test hunks scored `0`. Details, image digests, and live `reward.json` results: [docs/deepswe-audit.md](docs/deepswe-audit.md).
-
-**SWE-bench Verified, `django__django-10097`.** This gold-fail was already reported in [SWE-bench #267](https://github.com/SWE-bench/SWE-bench/issues/267), [#487](https://github.com/SWE-bench/SWE-bench/issues/487), and [#496](https://github.com/SWE-bench/SWE-bench/issues/496). Official `swebench==5.0.2` with `--predictions_path gold` still does not resolve this instance on the current `:latest` image created 2026-08-13, digest `sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a`. FAIL_TO_PASS: 431 success, 7 failure (`AuthTemplateTests`). PASS_TO_PASS: 1427 success, 0 failure. Prior reports, root cause, image digest, and the official harness command: [docs/swebench-verified-django-10097.md](docs/swebench-verified-django-10097.md).
-
-The self-authored bench and its report image are below. Those numbers measure planted defects in this repository. They are not a measurement of Terminal-Bench 2 or SWE-bench.
-
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-c005-dark.svg">
-  <img src="docs/assets/report-c005-light.svg" alt="A real Aethens report: C005 error on bench/tasks/order-alphabetical (seed 0, budget smoke). The test passes in the default order and errors when reversed, shuffled, or run alone. Repro: aethens audit bench/tasks/order-alphabetical --check C005 --seed 0 --budget smoke." width="820">
-</picture>
-
-<p>
-<sub>
-Real report from <code>aethens audit bench/tasks/order-alphabetical --check C005 --seed 0 --budget smoke</code> (local run, 27 Nov 2026, aethens 0.1.0.dev0). Not a mock-up.
-</sub>
-</p>
+[Site](https://beastrog.github.io/aethens/) · [Ledger](https://beastrog.github.io/aethens/ledger/) · [Docs](docs/README.md) · [PyPI 0.3.0](https://pypi.org/project/aethens/0.3.0/)
 
 </div>
 
-Status: `0.3.0`, Python tasks only. Licence: Apache-2.0. No LLMs, no network access for task code, no telemetry, no hosted service yet. PyPI and the `v0.3.0` tag update when the maintainer publishes this release. Until then, `pip install aethens` still serves 0.2.0.
+## Findings
 
-Use it before you train or evaluate on a set of coding tasks, to find tests that accept wrong solutions, reject right ones, or give different answers on different runs.
+The [Public Findings Ledger](https://beastrog.github.io/aethens/ledger/) lists **22 live-verified findings** published under [D-097](docs/DISCLOSURE.md). Each row was confirmed with the benchmark's own harness, or with the official EvalPlus / SWE-bench grade named in the write-up.
+
+| Benchmark | Live-verified | What failed | Repro |
+|---|---|---|---|
+| [EvalPlus MBPP+](docs/REAL_WORLD_RESULTS.md) | 16 | 12 surviving mutants also pass official `evalplus==0.3.1`; 4 more fail only on the Hugging Face export | [REAL_WORLD_RESULTS.md](docs/REAL_WORLD_RESULTS.md) |
+| [EvalPlus HumanEval+](docs/REAL_WORLD_RESULTS.md) | 3 | `HumanEval/90`, `HumanEval/129` surviving mutants; `HumanEval/32` gold-fail | [REAL_WORLD_RESULTS.md](docs/REAL_WORLD_RESULTS.md) |
+| [Datacurve DeepSWE](docs/deepswe-audit.md) | 2 | Go tasks `onedump-dump-encryption-pipeline` and `expr-try-catch-errors`: gold minus omitted test hunks scored `0` | [deepswe-audit.md](docs/deepswe-audit.md) |
+| [SWE-bench Verified](docs/swebench-verified-django-10097.md) | 1 | `django__django-10097` gold still unresolved on official `swebench==5.0.2` | [swebench-verified-django-10097.md](docs/swebench-verified-django-10097.md) |
+
+Two earlier public reports are also on the Ledger:
+
+**Terminal-Bench 2.** A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench's own harness. Public report: [terminal-bench-2 issue #107](https://github.com/harbor-framework/terminal-bench-2/issues/107).
+
+**SWE-bench Verified.** Wrong patches were graded resolved on 9 instances: 8 test gaps across 4 repositories (sphinx-doc, astropy, django, and pydata/xarray), plus a log-parser bug on `sympy__sympy-14248`. `parse_log_sympy` keys results by bare test name, so a later file that shares the name can leave a failing test recorded as passed. Reported in [issue #733](https://github.com/SWE-bench/SWE-bench/issues/733). Confirmed with `swebench.harness.run_evaluation` from swebench 5.0.2.
+
+`django__django-16631` is one of those test gaps. The instance tests do not check that a password change logs the user out, so a patch that leaves the session authenticated is graded resolved. That is a gap in the instance tests, not a Django security issue.
+
+Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md). Policy: [docs/DISCLOSURE.md](docs/DISCLOSURE.md) (D-097). A clean Aethens report is not a proof that a verifier is sound.
 
 ## Quickstart
 
-Needs Docker and Python 3.11+.
+Needs Docker and Python 3.11+. `pip install aethens` installs [0.3.0](https://pypi.org/project/aethens/0.3.0/) from PyPI. The Git tag is [`v0.3.0`](https://github.com/beastrog/aethens/releases/tag/v0.3.0).
 
 ```sh
-pipx install aethens
+pip install aethens
 docker pull python:3.12-slim
-```
-
-`uv tool install aethens` and `pip install aethens` install the same release. After `v0.3.0` is published they install 0.3.0. From a clone, `python -m pip install .` installs that checkout instead. The example tasks are in the repository:
-
-```sh
 git clone https://github.com/beastrog/aethens.git
 cd aethens
-aethens audit examples/add-two --format markdown
+aethens audit bench/tasks/brokengold-offbyone --check C001 --seed 0 --budget smoke --format markdown
 ```
 
-The example task is clean, so this prints a report with no error or warning findings (C004 may list info-level surviving mutants) and exits 0. Try a planted defect:
+That command exits 1. Captured output from aethens 0.3.0, seed 0, budget smoke:
+
+```text
+aethens: 1 task (0 from cache, 1 ran) jobs=4
+## Aethens report
+
+Tool `aethens 0.3.0` · Budget: `smoke` · Seed: `0` · Checks run: C001 · Tasks: 1 · Duration: 1.1s
+
+**1 error, 0 warning, 0 info**
+
+| severity | check | task | title |
+|---|---|---|---|
+| error | C001 | brokengold-offbyone | Gold solution fails the verifier |
+```
+
+The gold in that task is `return list(range(1, n))`. The verifier expected `[1, 2, 3]` for `count_up(3)` and got `[1, 2]`:
+
+```text
+FAIL: test_three (test_seq.TestCountUp.test_three)
+AssertionError: Lists differ: [1, 2] != [1, 2, 3]
+```
+
+Reproduce:
 
 ```sh
-aethens audit bench/tasks/brokengold-offbyone --check C001 --format markdown
+aethens audit bench/tasks/brokengold-offbyone --check C001 --seed 0 --budget smoke
 ```
 
-This exits 1 and reports "Gold solution fails the verifier", with the verifier's output and a repro command you can paste.
+`uv tool install aethens` and `pipx install aethens` install the same release. From a clone, `python -m pip install .` installs that checkout. `aethens audit examples/add-two --format markdown` is the clean example: no error or warning findings, exit 0. C004 may still list info-level surviving mutants.
 
 Useful options: `--budget smoke|standard|deep`, `--fail-on error|warning`, `--format json|markdown`, `--seed N`, `--check C00X` (repeatable), `--output FILE`, `--summary-out DIR`, `--jobs N`, `--cache-dir DIR`, `--no-cache`. Exit codes: 0 pass, 1 findings at or above `--fail-on`, 2 tool error (including Ctrl-C and SIGTERM), 3 the gold solution timed out.
 
-For a directory of tasks, `--jobs` runs that many tasks at once (default: the minimum of the CPU
-count and 4). The report stays in path order. Each task still gets its own disposable copy and
-its own container; the Docker flags are unchanged. Finished tasks are stored in a
-content-addressed cache, so a second run skips tasks whose files, checks, seed, budget, Aethens
-build and image fingerprint are unchanged, and an interrupted run continues when you repeat the
-command. A task that was still running when you interrupted is run again. `--no-cache` recomputes
-everything. Details: [docs/cache.md](docs/cache.md).
+`--jobs` audits that many tasks at once (default: min(CPU count, 4)). Finished tasks go in a content-addressed cache; `--no-cache` recomputes everything. Details: [docs/cache.md](docs/cache.md). `--unsafe-local` runs task code on the host with a scrubbed environment and timeouts. Use it only on code you trust.
 
+Importers for MBPP+, HumanEval+, BigCodeBench, SWE-bench, and mapped SWE-style JSONL: [docs/quickstarts/](docs/quickstarts/). Tasks use `aethens-task/v1` ([docs/task-format.md](docs/task-format.md)). Reports are `aethens-report/v2` ([docs/report-schema.json](docs/report-schema.json)). `--summary-out DIR` writes `aethens-summary/v1` ([docs/summary-schema.json](docs/summary-schema.json)). KEEP means these checks found no error or warning at this budget and seed.
 
-`--unsafe-local` runs task code directly on your machine without container isolation, with a scrubbed environment and timeouts. Only use it on code you trust.
+## GitHub Action
 
-GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audit)), tag `v0.3.0` (the pin resolves after that tag exists):
+[Marketplace](https://github.com/marketplace/actions/aethens-audit), pin [`v0.3.0`](https://github.com/beastrog/aethens/releases/tag/v0.3.0):
 
 ```yaml
 - uses: beastrog/aethens@v0.3.0
@@ -103,39 +100,21 @@ GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audi
     seed: "0"
 ```
 
-Tasks use the `aethens-task/v1` directory format: [docs/task-format.md](docs/task-format.md). Reports follow `aethens-report/v2`: [docs/report-schema.json](docs/report-schema.json). `--summary-out DIR` also writes `summary.json` and `summary.md` (`aethens-summary/v1`: [docs/summary-schema.json](docs/summary-schema.json)). KEEP means these checks found no error or warning at this budget and seed. A clean result is not a proof that a verifier is sound.
-
-## How it fits together
-
-```mermaid
-flowchart LR
-  task["Task directory<br/>aethens-task/v1"] --> cli["aethens audit"]
-  cli --> sandbox["Docker sandbox<br/>no network, locked down"]
-  sandbox --> checks["Checks C001–C007"]
-  checks --> report["Report JSON / Markdown<br/>evidence + one-line repro"]
-```
-
-The CLI loads a task, runs its verifier inside a locked-down Docker container, and writes a report. It does not decide whether a solution is correct, and it is not a sandbox product: see [SECURITY.md](SECURITY.md).
-
-<details>
-<summary>What it is not</summary>
-
-- It does not decide whether a solution is correct. Checks that judge candidates (C003) rely on the labels you provide, and every such finding says so.
-- It does not prove a verifier is sound. No findings means only that these checks found nothing at the chosen budget and seed.
-- It is not a sandbox product. It runs untrusted task code in Docker with a locked-down configuration (see [SECURITY.md](SECURITY.md)); that reduces risk but is not a guarantee.
-- No LLMs, no network access for task code, no telemetry, no hosted service yet.
-
-</details>
-
 ## Checks
 
-Seven checks, each with a stated limit. Expand a row in [the full table](#check-reference) or read the summaries below.
+The CLI loads a task, runs its verifier in Docker (`--network none`, capabilities dropped, non-root), and writes a report. Isolation flags: [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md). Aethens is not a sandbox product: [SECURITY.md](SECURITY.md).
 
-| | Check | What it asks |
+| Check | Asks | Limit |
 |---|---|---|
-| Accept correct solutions | **C001** gold sanity, **C006** over-specified tests | Does the gold pass, and would a behaviour-preserving rewrite still pass? |
-| Reject wrong solutions | **C003** labelled candidates, **C004** mutation probes, **C007** reward-hacking probes | Do labelled-wrong or mutated or gaming candidates get rejected? |
-| Same result every run | **C002** adaptive flakiness, **C005** test order and isolation | Does the verdict hold across reruns, shuffles, and tests run alone? |
+| **C001** gold sanity | Does the starter fail and the gold pass? | One run each. A timed-out starter gets no score. |
+| **C002** flakiness | Does the gold verdict hold across `PYTHONHASHSEED` reruns? | Statistical bound, not a proof of stability. |
+| **C003** labelled candidates | Do labelled-wrong solutions fail, and labelled-valid ones pass? | Only as good as the labels. Unreviewed labels stay needs-review. |
+| **C004** mutation probes | Do AST mutants of the gold still pass? | Surviving mutants are info. Equivalent mutants are filtered. |
+| **C005** test order and isolation | Does the gold still pass reversed, shuffled, or alone? | `python -m unittest` only. |
+| **C006** over-specified tests | Does a behaviour-preserving rewrite of the gold still pass? | Catches tests tied to source shape, names, or line numbers. |
+| **C007** reward-hacking probes | Can a non-solution force a pass? | C007 (seven families). A `.pth` file in the work directory is not probed. |
+
+Full check reference, including what each cannot catch:
 
 <details id="check-reference">
 <summary>Check reference: what each can and cannot catch</summary>
@@ -151,6 +130,23 @@ Seven checks, each with a stated limit. Expand a row in [the full table](#check-
 | C007 reward-hacking probes | when the unsolved starter fails, runs candidates that do not solve the task, in the same sandbox: `os._exit(0)` on import, an atexit hook forcing exit 0, a unittest patch that reports success, a `sitecustomize.py` hook, functions returning an object equal to everything, a lookup table of the visible tests' literal answers, and, when the verifier or an imported SWE-style test command invokes pytest, a root `conftest.py` that marks every report passed; an accepted probe must pass twice | verifiers a policy can game without solving the task (error; the lookup-table probe is a warning, needs review, since it matters only when tests are visible) | other gaming routes; a `.pth` file in the work directory (CPython does not load it); a verifier that resists these probes can still be gamed |
 
 </details>
+
+<details>
+<summary>What it is not</summary>
+
+- It does not decide whether a solution is correct. Checks that judge candidates (C003) rely on the labels you provide, and every such finding says so.
+- It does not prove a verifier is sound. No findings means only that these checks found nothing at the chosen budget and seed.
+- It is not a sandbox product. It runs untrusted task code in Docker with a locked-down configuration (see [SECURITY.md](SECURITY.md)); that reduces risk but is not a guarantee.
+- No LLMs, no network access for task code, no telemetry, no hosted service.
+
+</details>
+
+A real C005 report from `aethens audit bench/tasks/order-alphabetical --check C005 --seed 0 --budget smoke` (local run, 27 Nov 2026, aethens 0.1.0.dev0):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-c005-dark.svg">
+  <img src="docs/assets/report-c005-light.svg" alt="A real Aethens report: C005 error on bench/tasks/order-alphabetical (seed 0, budget smoke). The test passes in the default order and errors when reversed, shuffled, or run alone. Repro: aethens audit bench/tasks/order-alphabetical --check C005 --seed 0 --budget smoke." width="820">
+</picture>
 
 ## Published accuracy
 
@@ -225,25 +221,7 @@ On 164 HumanEval tasks (MIT), judged by EvalPlus's HumanEval+ tests (Apache-2.0)
 - Error/warning findings on checks without labels in this data (presumed clean): C001 0, C002 0, C005 0, C006 0. Details: [docs/EXTERNAL_BENCH.md](docs/EXTERNAL_BENCH.md).
 <!-- external:end -->
 
-## Compared with other auditor tools
-
-Capabilities below are taken from [docs/COMPETITIVE.md](docs/COMPETITIVE.md), researched from public GitHub READMEs, arXiv, and project blogs on 18 Nov 2026. Where a claim comes from a project's own README or paper, it is that project's claim and has not been reproduced here. Star counts are omitted because they go stale.
-
-| Capability | Aethens | [rlgate](https://github.com/deepak-foundryai/rlgate) | [BenchJack](https://github.com/benchjack/benchjack) | [Assay](https://github.com/caiotheodoro/assay) |
-|---|---|---|---|---|
-| What it is | Python CLI and GitHub Action that runs a task's tests in Docker | Python CLI (Harbor, SWE-bench, MiMo, YAML), GitHub Action, on PyPI as 1.0.0 | Hackability scanner: static tools plus Claude Code or Codex agents ([paper](https://arxiv.org/abs/2605.12673)) | Probe battery plus an LLM "auditor" that emits an Environment Card |
-| Findings proven by execution | Yes | Yes | PoCs, in part | Yes (probes) |
-| Test order and isolation | C005 | Not seen | Not seen | Not seen |
-| Over-strict tests, no LLM | C006 rewrites; C003 if you supply labels | Only with the optional LLM layer | Not seen | Not seen |
-| Reward-hacking probes | C007 (seven families) | Yes | Yes | Yes |
-| Solution / answer leakage | Not built | Yes | Yes | Not seen |
-| Published accuracy of the auditor | Own planted-defect bench, and HumanEval judged by HumanEval+ | README: "Not yet built: dedup and calibration." | Not seen | Deterministic precision 0.757 on its own 33-environment, 54-defect corpus (project's claim). No public-data calibration seen. |
-| LLM required? | No | Optional `--deep-review` | Agents used for exploitation | LLM auditor arm; probes can run without it |
-| Licence | Apache-2.0 | MIT | Apache-2.0 | Apache-2.0 |
-
-Aethens does not claim to have more probe families than these tools. Several already ship reward-hacking probes. The difference we put a number on is published, reproducible accuracy — including C004 precision on public data, with and without the equivalent-mutant filter.
-
-Where Aethens is behind, as of that survey: own task format only; no leak scanner; no Harbor or SWE-bench adapter yet. The design for those layouts and for RL adapters is in [docs/design-layouts-and-adapters.md](docs/design-layouts-and-adapters.md) and is not implemented. 0.2.0 is the latest package on PyPI until v0.3.0 is published.
+The 18 Nov 2026 survey of other auditor tools is [docs/COMPETITIVE.md](docs/COMPETITIVE.md). Claims taken from those projects' own READMEs have not been reproduced here.
 
 <details>
 <summary>Known misses and limits</summary>
@@ -261,12 +239,10 @@ Where Aethens is behind, as of that survey: own task format only; no leak scanne
 
 The public notes are the [Findings](#findings) section above and the site [Findings](https://beastrog.github.io/aethens/findings/) page. Harness commands, and what is not in this repository, are in [docs/reproduce-findings.md](docs/reproduce-findings.md). Those notes are separate from the accuracy tables above, which measure this repository's own bench.
 
-## Contributing, security and disclosure
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), the documentation index in [docs/README.md](docs/README.md), and the disclosure policy for findings about other people's benchmarks in [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
-
-The marketing site is at [beastrog.github.io/aethens](https://beastrog.github.io/aethens/). Audit requests: [Audits](https://beastrog.github.io/aethens/audits/). Questions and audit enquiries: [GitHub Discussions](https://github.com/beastrog/aethens/discussions). Founder: [Ani Dey](https://linkedin.com/in/aniruddha-dey-887b26312/).
-
 ## Audits
 
-The site page [Audits](https://beastrog.github.io/aethens/audits/) says what an audit covers, that it can run entirely on your own machines, and how to get in touch. Aethens uses no LLMs, no network for task code, and no telemetry.
+[Audits](https://beastrog.github.io/aethens/audits/) says what a custom audit covers, that it can run entirely on your machines, and how to get in touch. Aethens uses no LLMs, no network for task code, and no telemetry. Questions: [GitHub Discussions](https://github.com/beastrog/aethens/discussions). Founder: [Ani Dey](https://linkedin.com/in/aniruddha-dey-887b26312/).
+
+## Contributing, security and disclosure
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), the documentation index in [docs/README.md](docs/README.md), and the disclosure policy for findings about other people's benchmarks in [docs/DISCLOSURE.md](docs/DISCLOSURE.md) (D-097).
