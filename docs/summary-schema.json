@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/beastrog/aethens/docs/summary-schema.json",
+  "title": "Aethens batch summary (aethens-summary/v1)",
+  "description": "Output of `aethens audit --summary-out DIR`. The per-task report stays aethens-report/v2. A clean KEEP is not a proof that a verifier is sound.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "tool_version",
+    "budget",
+    "seed",
+    "checks_run",
+    "limits",
+    "tasks_audited",
+    "tasks_skipped",
+    "findings_by_check",
+    "findings_by_severity",
+    "tasks_with_error",
+    "verdict_counts"
+  ],
+  "properties": {
+    "schema": {"const": "aethens-summary/v1"},
+    "tool_version": {"type": "string"},
+    "budget": {"enum": ["smoke", "standard", "deep"]},
+    "seed": {"type": "integer"},
+    "checks_run": {"type": "array", "items": {"type": "string", "pattern": "^C[0-9]{3}$"}},
+    "limits": {
+      "type": "string",
+      "description": "States that a clean result is not a proof that a verifier is sound"
+    },
+    "tasks_audited": {"type": "array", "items": {"$ref": "#/$defs/audited"}},
+    "tasks_skipped": {"type": "array", "items": {"$ref": "#/$defs/skipped"}},
+    "findings_by_check": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/severity_counts"}
+    },
+    "findings_by_severity": {"$ref": "#/$defs/severity_counts"},
+    "tasks_with_error": {"$ref": "#/$defs/error_share"},
+    "verdict_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["KEEP", "FIX", "DROP"],
+      "properties": {
+        "KEEP": {"type": "integer", "minimum": 0},
+        "FIX": {"type": "integer", "minimum": 0},
+        "DROP": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "severity_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error", "warning", "info"],
+      "properties": {
+        "error": {"type": "integer", "minimum": 0},
+        "warning": {"type": "integer", "minimum": 0},
+        "info": {"type": "integer", "minimum": 0}
+      }
+    },
+    "audited": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "verdict", "error", "warning", "info"],
+      "properties": {
+        "task_id": {"type": "string"},
+        "verdict": {"enum": ["KEEP", "FIX", "DROP"]},
+        "error": {"type": "integer", "minimum": 0},
+        "warning": {"type": "integer", "minimum": 0},
+        "info": {"type": "integer", "minimum": 0}
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "reason"],
+      "properties": {
+        "task_id": {"type": "string"},
+        "reason": {"type": "string"}
+      }
+    },
+    "error_share": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "n", "share", "confidence", "interval"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 0},
+        "n": {"type": "integer", "minimum": 0},
+        "share": {"type": "number", "minimum": 0, "maximum": 1},
+        "confidence": {"type": "number"},
+        "interval": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["low", "high", "method"],
+              "properties": {
+                "low": {"type": "number", "minimum": 0, "maximum": 1},
+                "high": {"type": "number", "minimum": 0, "maximum": 1},
+                "method": {"const": "clopper-pearson"}
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
