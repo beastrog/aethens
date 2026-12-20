@@ -49,10 +49,39 @@ def test_docker_argv_has_every_isolation_flag(tmp_path: Path) -> None:
     assert f"type=bind,src={tmp_path},dst=/work" in joined
     user = argv[argv.index("--user") + 1]
     assert not user.startswith("0:")
-    # image comes right before the command, after every option
+    # Image ENTRYPOINT must not intercept the verifier argv (BigCodeBench and similar).
+    assert "--entrypoint" in argv
+    assert argv[argv.index("--entrypoint") + 1] == ""
     i = argv.index("python:3.12-slim")
+    assert argv.index("--entrypoint") < i
+    # image comes right before the command, after every option
     assert argv[i + 1 :] == ["python", "-c", "print(1)"]
     assert "--rm" not in argv  # removal is explicit, after inspection
+
+
+def test_docker_argv_clears_entrypoint_on_harbor_profile(tmp_path: Path) -> None:
+    argv = DockerRunner(profile="harbor").build_argv(spec(tmp_path), tmp_path, "aethens-x")
+    joined = " ".join(argv)
+    for flag in (
+        "--network none",
+        "--memory 1024m",
+        "--memory-swap 1024m",
+        "--cpus 1.0",
+        "--pids-limit 256",
+        "--tmpfs /tmp:rw,nosuid,nodev,size=256m",
+        "--cap-drop ALL",
+        "--security-opt no-new-privileges",
+        "--pull never",
+        "--workdir /work",
+    ):
+        assert flag in joined, flag
+    assert "--read-only" not in argv
+    assert argv[argv.index("--user") + 1] == "0:0"
+    assert "--entrypoint" in argv
+    assert argv[argv.index("--entrypoint") + 1] == ""
+    i = argv.index("python:3.12-slim")
+    assert argv.index("--entrypoint") < i
+    assert argv[i + 1 :] == ["python", "-c", "print(1)"]
 
 
 def test_docker_user_never_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
