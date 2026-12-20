@@ -372,7 +372,11 @@ class DockerRunner:
             raise ContainerStartError(
                 f"container for image {spec.image!r} did not start "
                 f"(docker exit {proc.returncode}): {stderr.strip()[-500:]}"
-                + (f" -- try: docker pull {spec.image}" if "No such image" in stderr else "")
+                + (
+                    f" -- try: docker pull {spec.image} (or docker load a saved image)"
+                    if "No such image" in stderr
+                    else ""
+                )
             )
         ran = capped_in_container_seconds(state, running_upper)
         if not timed_out and ran is not None and ran > spec.timeout_s:
