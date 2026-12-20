@@ -1,0 +1,47 @@
+# T1 pinned sample of SWE-bench Verified. Instance ids only: no patches, tests, or statements.
+# Download the export with bench/real/fetch_real.py. Never commit instance files (OD3).
+# Per-instance audit outcomes are not recorded in this file.
+schema: aethens-t1-sample/v1
+dataset: SWE-bench/SWE-bench_Verified
+revision: "78f471bf655a3137b2e8a75af1501690ec009ec3"
+selection: >
+  The seven pytest-conftest instances named in docs/reproduce-findings.md,
+  sympy__sympy-14248, django__django-11099 (the Q4 importer smoke instance),
+  the first sorted instance_id from each Verified repo not already represented,
+  then remaining slots filled round-robin by repo from instances labelled
+  "<15 min fix", sorted by instance_id.
+required_conftest:
+  - pytest-dev__pytest-10051
+  - sphinx-doc__sphinx-9711
+  - scikit-learn__scikit-learn-14053
+  - pydata__xarray-4966
+  - matplotlib__matplotlib-23299
+  - scikit-learn__scikit-learn-13142
+  - astropy__astropy-7606
+required_sympy: sympy__sympy-14248
+instances:
+  - pytest-dev__pytest-10051
+  - sphinx-doc__sphinx-9711
+  - scikit-learn__scikit-learn-14053
+  - pydata__xarray-4966
+  - matplotlib__matplotlib-23299
+  - scikit-learn__scikit-learn-13142
+  - astropy__astropy-7606
+  - sympy__sympy-14248
+  - django__django-11099
+  - mwaskom__seaborn-3069
+  - pallets__flask-5014
+  - psf__requests-1142
+  - pylint-dev__pylint-4551
+  - astropy__astropy-14309
+  - django__django-10097
+  - matplotlib__matplotlib-13989
+  - psf__requests-1724
+  - pydata__xarray-4075
+  - pylint-dev__pylint-4970
+  - pytest-dev__pytest-10081
+  - scikit-learn__scikit-learn-11310
+  - sphinx-doc__sphinx-10323
+  - sympy__sympy-12096
+  - astropy__astropy-14995
+  - django__django-10880
