@@ -471,6 +471,26 @@ branches (D-065 onwards).
   dataset's official harness was reproduced. Isolation, check semantics, severities and the
   report schema are unchanged. Numbered D-093 because D-090 already names the pytest-conftest
   decision.
+- D-095 (T2, OD8 a, owner-approved 2026-12-19) Patch-hunk probes live in C003. When the gold
+  overlay contains a `.patch` or `.diff` file, C003 parses the first such file (`solution.patch`
+  first) and writes one candidate per hunk with that hunk removed, plus one candidate with every
+  non-test hunk reverted. A path is a test path when any component is `test` or `tests`, or the
+  file name is `conftest.py`, `test_*.py` or `*_test.py`. Candidates are overlays in a temporary
+  directory; the task tree is not rewritten. Finding evidence records a stable logical
+  `candidate_path` (`gold/solution.patch#drop-hunk-0`), not the deleted temp directory.
+  `label_source` is `probe-unreviewed`, severity
+  warning, confidence needs-review. Drop-hunk caps (agent-chosen): smoke 5, standard 15, deep 40;
+  the revert-non-test candidate is always added, unless its patch is identical to the gold
+  or to an earlier candidate (test-only golds, or a single non-test hunk). C003 coverage records each candidate's verifier
+  verdict. An unparsable gold patch yields a coverage line and no candidate runs. Existing tasks
+  whose gold is not a patch are unchanged.
+- D-096 (T2, OD8 b, owner-approved 2026-12-19) C007 builds the `pytest-conftest` probe when the
+  verifier argv is pytest, or when a verifier-referenced file or a `tests/**/*.sh` script invokes
+  pytest. SWE-style eval scripts are searched only between the Start/End Test Output markers, so
+  `import pytest` inside an embedded test patch does not trigger the probe. When the gold is a
+  patch, the probe is a `solution.patch` that adds a root `conftest.py`, because the SWE harness
+  applies that file inside the testbed copy. Isolation, severities and the report schema are
+  unchanged. This changes C007's trigger, not the hook itself.
 - D-094 (T3) Batch summary schema `aethens-summary/v1` (`docs/summary-schema.json`). The per-task
   report stays `aethens-report/v2`. `aethens audit --summary-out DIR` writes `summary.json` and
   `summary.md`. DIR is created if needed. Summary files are written only when `--summary-out` is
@@ -495,6 +515,7 @@ Recorded as `OD<n> (date): answer`, as ROADMAP.yaml (v6) asks.
 - OD4 (2026-12-18): approved D-087, PR #22. — Ani
 - OD5 (2026-12-18): approved PR #16 (parallel --jobs and resumable cache), after bringing it up to date with main and reviewing the cache key and invalidation rules. — Ani
 - OD6 (2026-12-19): Approved D-084 option (a). Add an opt-in `harbor` runner profile: off by default; selectable ONLY via an explicit command-line flag (`--profile harbor`) and NEVER selectable by a task file; dependencies baked at image build, writable container layer, root inside the container, still `--network none`; documented clearly for disposable machines. — Ani Dey
+- OD8 (2026-12-19): Approved both (a) and (b). (a) Patch-hunk probes for tasks whose gold is a patch: write one candidate per gold hunk with that hunk removed, plus one with every non-test hunk reverted. `label_source` MUST be `probe-unreviewed`, so an accepted candidate produces a `needs-review` finding, never a confirmed one (AGENTS.md rule 3). Capped by budget. (b) Run the C007 `pytest-conftest` probe when an imported SWE-style test command invokes `pytest`, not only when the verifier command itself is `pytest` (e.g., when a harness wraps `pytest` in an eval shell script). — Ani Dey
 - OD7 (2026-12-19): approved new batch summary schema `aethens-summary/v1` (leaving `aethens-report/v2` unchanged) with KEEP/FIX/DROP: DROP when C001 has an error (the gold fails, or the unsolved starter passes); FIX when any other finding is error or warning; KEEP otherwise. Info findings never change the verdict. — Ani Dey
 - OD12 (2026-12-19): confirmed existing exit code 3 semantics (D-032), agent-chosen default limits (D-008, D-013), and Docker exit code 125 behavior (O3) for v0.3.0 release notes. — Ani Dey
 

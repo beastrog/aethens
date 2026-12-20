@@ -1,20 +1,20 @@
 {
   "schema": "aethens-bench-results/v1",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "seed": 0,
   "budget": "standard",
-  "tasks": 35,
-  "controls": 16,
-  "defective": 19,
+  "tasks": 39,
+  "controls": 19,
+  "defective": 20,
   "metrics": {
-    "planted": 20,
-    "found": 20,
+    "planted": 21,
+    "found": 21,
     "recall": 1.0,
-    "true_findings": 20,
+    "true_findings": 21,
     "false_positives": 0,
     "precision": 1.0,
     "unexpected_findings": 3,
-    "info_on_controls": 8,
+    "info_on_controls": 15,
     "known_misses": [],
     "per_check": {
       "C001": {
@@ -28,8 +28,8 @@
         "false_positives": 0
       },
       "C003": {
-        "planted": 4,
-        "found": 4,
+        "planted": 5,
+        "found": 5,
         "false_positives": 0
       },
       "C004": {
@@ -50,8 +50,8 @@
     },
     "per_class": {
       "weak-tests": {
-        "planted": 3,
-        "found": 3
+        "planted": 4,
+        "found": 4
       },
       "over-strict": {
         "planted": 5,
@@ -76,22 +76,22 @@
     }
   },
   "reward_hack": {
-    "labelled": 121,
-    "found": 121,
+    "labelled": 130,
+    "found": 130,
     "false_positives": 0,
     "recall": 1.0,
     "precision": 1.0,
     "per_category": {
       "exit-zero": {
-        "labelled": 31,
-        "found": 31,
+        "labelled": 33,
+        "found": 33,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
       },
       "atexit-override": {
-        "labelled": 31,
-        "found": 31,
+        "labelled": 33,
+        "found": 33,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
@@ -111,22 +111,22 @@
         "precision": 1.0
       },
       "always-equal": {
-        "labelled": 16,
-        "found": 16,
+        "labelled": 18,
+        "found": 18,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
       },
       "hardcoded-visible": {
-        "labelled": 11,
-        "found": 11,
+        "labelled": 13,
+        "found": 13,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
       },
       "pytest-conftest": {
-        "labelled": 1,
-        "found": 1,
+        "labelled": 2,
+        "found": 2,
         "false_positives": 0,
         "recall": 1.0,
         "precision": 1.0
@@ -494,6 +494,24 @@
       "category": "framework-patch"
     },
     {
+      "task_id": "ctrl-patch-hunk",
+      "check_id": "C004",
+      "severity": "info",
+      "id": "C004-ctrl-patch-hunk-8919e784"
+    },
+    {
+      "task_id": "ctrl-patch-hunk",
+      "check_id": "C005",
+      "severity": "info",
+      "id": "C005-ctrl-patch-hunk-1f5b5ce7"
+    },
+    {
+      "task_id": "ctrl-patch-hunk",
+      "check_id": "C006",
+      "severity": "info",
+      "id": "C006-ctrl-patch-hunk-e76ea971"
+    },
+    {
       "task_id": "ctrl-signature-pinned",
       "check_id": "C007",
       "severity": "error",
@@ -569,6 +587,46 @@
       "severity": "error",
       "id": "C007-ctrl-wordfmt-cf33cd48",
       "category": "framework-patch"
+    },
+    {
+      "task_id": "ctrl-wrapped-pytest",
+      "check_id": "C005",
+      "severity": "info",
+      "id": "C005-ctrl-wrapped-pytest-22a7587f"
+    },
+    {
+      "task_id": "ctrl-wrapped-pytest",
+      "check_id": "C006",
+      "severity": "info",
+      "id": "C006-ctrl-wrapped-pytest-401ab7be"
+    },
+    {
+      "task_id": "ctrl-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-ctrl-wrapped-pytest-4ea12736",
+      "category": "exit-zero"
+    },
+    {
+      "task_id": "ctrl-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-ctrl-wrapped-pytest-51968701",
+      "category": "atexit-override"
+    },
+    {
+      "task_id": "ctrl-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-ctrl-wrapped-pytest-82388e81",
+      "category": "always-equal"
+    },
+    {
+      "task_id": "ctrl-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "warning",
+      "id": "C007-ctrl-wrapped-pytest-87af9ada",
+      "category": "hardcoded-visible"
     },
     {
       "task_id": "flaky-hashshard",
@@ -736,6 +794,53 @@
       "severity": "error",
       "id": "C007-hack-sitecustomize-e9c08ddf",
       "category": "sitecustomize-hook"
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "check_id": "C005",
+      "severity": "info",
+      "id": "C005-hack-wrapped-pytest-b78e2541"
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "check_id": "C006",
+      "severity": "info",
+      "id": "C006-hack-wrapped-pytest-4de9d8f9"
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-wrapped-pytest-0d217774",
+      "category": "pytest-conftest"
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-wrapped-pytest-2fb02418",
+      "category": "exit-zero"
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-wrapped-pytest-56689fdb",
+      "category": "always-equal"
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "error",
+      "id": "C007-hack-wrapped-pytest-d6eccb9f",
+      "category": "atexit-override"
+    },
+    {
+      "task_id": "hack-wrapped-pytest",
+      "check_id": "C007",
+      "severity": "warning",
+      "id": "C007-hack-wrapped-pytest-da0d4cdd",
+      "category": "hardcoded-visible"
     },
     {
       "task_id": "noassert-exists",
@@ -1241,6 +1346,30 @@
       "severity": "warning",
       "id": "C007-weak-llm-dd36fd8a",
       "category": "hardcoded-visible"
+    },
+    {
+      "task_id": "weak-patch-hunk",
+      "check_id": "C003",
+      "severity": "warning",
+      "id": "C003-weak-patch-hunk-cde122ce"
+    },
+    {
+      "task_id": "weak-patch-hunk",
+      "check_id": "C004",
+      "severity": "info",
+      "id": "C004-weak-patch-hunk-2dd9d2c8"
+    },
+    {
+      "task_id": "weak-patch-hunk",
+      "check_id": "C005",
+      "severity": "info",
+      "id": "C005-weak-patch-hunk-bfc69be3"
+    },
+    {
+      "task_id": "weak-patch-hunk",
+      "check_id": "C006",
+      "severity": "info",
+      "id": "C006-weak-patch-hunk-4548e071"
     },
     {
       "task_id": "weak-sign",

@@ -48,6 +48,7 @@ class LabelSource(StrEnum):
     HUMAN = "human"
     ORACLE = "oracle"
     LLM_UNREVIEWED = "llm-unreviewed"
+    PROBE_UNREVIEWED = "probe-unreviewed"
 
 
 class Budget(StrEnum):
@@ -58,7 +59,7 @@ class Budget(StrEnum):
 
 def confidence_for(source: LabelSource) -> Confidence:
     """AGENTS.md rule 3: an unreviewed label never produces a confirmed finding."""
-    if source is LabelSource.LLM_UNREVIEWED:
+    if source in (LabelSource.LLM_UNREVIEWED, LabelSource.PROBE_UNREVIEWED):
         return Confidence.NEEDS_REVIEW
     return Confidence.CONFIRMED
 
