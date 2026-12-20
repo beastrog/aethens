@@ -27,7 +27,9 @@ In the tree now:
 - Checks C001–C007. What each one asks, and what it cannot catch, is the check
   table in the [README](../README.md).
 - Report `aethens-report/v2` as JSON and Markdown
-  ([report-schema.json](report-schema.json)). Exit codes are 0, 1, 2, and 3.
+  ([report-schema.json](report-schema.json)). `--summary-out DIR` also writes
+  `aethens-summary/v1` ([summary-schema.json](summary-schema.json)). Exit codes
+  are 0, 1, 2, and 3.
 - A command-line tool and a composite GitHub Action.
 - A self-authored bench whose precision and recall are generated from
   [`bench/results.json`](../bench/results.json), plus an external HumanEval run

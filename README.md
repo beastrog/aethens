@@ -75,7 +75,7 @@ aethens audit bench/tasks/brokengold-offbyone --check C001 --format markdown
 
 This exits 1 and reports "Gold solution fails the verifier", with the verifier's output and a repro command you can paste.
 
-Useful options: `--budget smoke|standard|deep`, `--fail-on error|warning`, `--format json|markdown`, `--seed N`, `--check C00X` (repeatable), `--output FILE`, `--jobs N`, `--cache-dir DIR`, `--no-cache`. Exit codes: 0 pass, 1 findings at or above `--fail-on`, 2 tool error (including Ctrl-C and SIGTERM), 3 the gold solution timed out.
+Useful options: `--budget smoke|standard|deep`, `--fail-on error|warning`, `--format json|markdown`, `--seed N`, `--check C00X` (repeatable), `--output FILE`, `--summary-out DIR`, `--jobs N`, `--cache-dir DIR`, `--no-cache`. Exit codes: 0 pass, 1 findings at or above `--fail-on`, 2 tool error (including Ctrl-C and SIGTERM), 3 the gold solution timed out.
 
 For a directory of tasks, `--jobs` runs that many tasks at once (default: the minimum of the CPU
 count and 4). The report stays in path order. Each task still gets its own disposable copy and
@@ -99,7 +99,7 @@ GitHub Action ([Marketplace](https://github.com/marketplace/actions/aethens-audi
     seed: "0"
 ```
 
-Tasks use the `aethens-task/v1` directory format: [docs/task-format.md](docs/task-format.md). Reports follow `aethens-report/v2`: [docs/report-schema.json](docs/report-schema.json).
+Tasks use the `aethens-task/v1` directory format: [docs/task-format.md](docs/task-format.md). Reports follow `aethens-report/v2`: [docs/report-schema.json](docs/report-schema.json). `--summary-out DIR` also writes `summary.json` and `summary.md` (`aethens-summary/v1`: [docs/summary-schema.json](docs/summary-schema.json)). KEEP means these checks found no error or warning at this budget and seed. A clean result is not a proof that a verifier is sound.
 
 ## How it fits together
 
