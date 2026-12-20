@@ -35,7 +35,8 @@ The write-up for the notices the maintainer has already sent is the Findings sec
 and <https://beastrog.github.io/aethens/findings/>. The generated public record is
 <https://beastrog.github.io/aethens/ledger/>. It covers a Terminal-Bench 2 full-reward result,
 [SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733), and the
-confirmed DeepSWE findings in [deepswe-audit.md](deepswe-audit.md). The harness commands for the
+confirmed DeepSWE findings in [deepswe-audit.md](deepswe-audit.md), and the confirmed EvalPlus
+findings in [REAL_WORLD_RESULTS.md](REAL_WORLD_RESULTS.md). The harness commands for the
 Terminal-Bench 2 and SWE-bench notices are in [reproduce-findings.md](reproduce-findings.md).
 The ledger build fails if an entry is not marked public, or if it lacks a live-verification
 block with the commit SHA, upstream harness, and recorded image digests.
