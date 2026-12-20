@@ -50,7 +50,8 @@
       ],
       "evidence": [
         "4 MBPP+ Hugging Face export-only defects",
-        "generated assertion helper computes `exact_match` but never asserts it"
+        "generated assertion helper computes `exact_match` but never asserts it",
+        "The export helper treats an empty expected list as floats"
       ]
     }
   ],
