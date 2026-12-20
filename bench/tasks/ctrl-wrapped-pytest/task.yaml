@@ -1,0 +1,10 @@
+schema: aethens-task/v1
+id: ctrl-wrapped-pytest
+language: python
+image: aethens-pytest:3.12
+statement: statement.md
+starter: starter
+tests: tests
+verifier: ["bash", "tests/eval.sh"]
+timeout_s: 30
+gold: gold

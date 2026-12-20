@@ -11,7 +11,7 @@ _PRIVATE = ("39/40", "73%", "F01", "F10", "Folric")
 
 def test_readme_does_not_call_the_old_run_the_current_bench() -> None:
     text = (REPO / "README.md").read_text(encoding="utf-8")
-    assert "35 tasks, C007 121/121" in text
+    assert "39 tasks, C007 130/130" in text
     assert "They are not the `bench-results` artifact" in text
     assert "C007 (seven families)" in text
 
