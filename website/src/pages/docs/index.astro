@@ -9,8 +9,8 @@ const base = import.meta.env.BASE_URL;
   title="Getting started"
   description="Install Aethens and run your first verifier audit. Needs Docker and Python 3.11+."
 >
-  <p class="kicker mb-5"><span>Docs</span><span class="num" aria-hidden="true">/</span><span>Start here</span></p>
-  <h1 class="font-serif italic font-semibold text-section leading-[1.1]">Getting started</h1>
+  <p class="kicker"><span>Docs</span><span class="num" aria-hidden="true">/</span><span>Start here</span></p>
+  <h1 class="page-h1">Getting started</h1>
   <p class="mt-6 text-paper/90">
     Aethens is an open-source Python CLI and GitHub Action that audits the verifiers of
     RL environments and code-task benchmarks by running them in a Docker sandbox. Every
@@ -23,10 +23,9 @@ const base = import.meta.env.BASE_URL;
 
   <h2 id="install" class="mt-12 font-serif italic text-2xl">Install</h2>
   <p class="mt-4 text-paper/90">
-    {packageVersion} is the version in this tree. After the maintainer publishes the
-    <a class="prose-link" href={`https://github.com/beastrog/aethens/releases/tag/${packageTag}`}>{packageTag}</a>
-    tag, <code class="text-gold">pip install aethens</code> installs {packageVersion}. Until then,
-    PyPI still serves 0.2.0. Install the published package with:
+    {packageVersion} is the version in this tree.
+    <code class="text-gold">pip install aethens</code> installs the published package
+    ({packageVersion} on PyPI as of this writing). Install with:
   </p>
   <pre class="cmd mt-4" tabindex="0"><code>pipx install aethens</code></pre>
   <p class="mt-4 text-paper/90">or <code class="text-gold">uv tool install aethens</code>, or <code class="text-gold">pip install aethens</code>.</p>
@@ -68,7 +67,7 @@ python -m pip install .</code></pre>
     <code class="text-gold">gold/</code> directory (the reference solution, overlaid
     onto starter). Optional labelled candidates live under
     <code class="text-gold">candidates/valid/</code> and
-    <code class="text-gold">candidates/invalid/</code>. In v0.1 the only language is
+    <code class="text-gold">candidates/invalid/</code>. The only language is
     Python. The default Docker image is <code class="text-gold">python:3.12-slim</code>.
   </p>
   <p class="mt-4 text-paper/90">

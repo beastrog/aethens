@@ -1,104 +1,86 @@
 ---
 import { findings } from "../config/site";
+
+const rows = [
+  {
+    bench: findings.sweBench.title,
+    href: findings.sweBench.href,
+    issue: "SWE-bench/SWE-bench#733",
+    title: "Wrong patches graded resolved on 9 instances.",
+    body: "Eight test gaps across sphinx-doc, astropy, django, and pydata/xarray, plus a sympy log-parser bug that can leave a failing test recorded as passed. Confirmed with swebench.harness.run_evaluation from swebench 5.0.2.",
+    harness: "swebench 5.0.2",
+  },
+  {
+    bench: findings.terminalBench2.title,
+    href: findings.terminalBench2.href,
+    issue: "harbor-framework/terminal-bench-2#107",
+    title: "A broken solution scored full reward.",
+    body: "3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench’s own harness.",
+    harness: "Terminal-Bench 2 harness",
+  },
+  {
+    bench: findings.deepSwe.title,
+    href: findings.deepSwe.href,
+    issue: "docs/deepswe-audit.md",
+    title: "Gold patches that omitted their own test hunks scored 0.",
+    body: "Two confirmed true positives: onedump-dump-encryption-pipeline and expr-try-catch-errors. The gold patch updated tests that tests/test.patch left out.",
+    harness: "DeepSWE Harbor tasks",
+  },
+  {
+    bench: findings.django10097.title,
+    href: findings.django10097.href,
+    issue: "docs/swebench-verified-django-10097.md",
+    title: "The gold patch still does not resolve django__django-10097.",
+    body: "Already public in SWE-bench #267, #487, and #496. Official swebench==5.0.2 with --predictions_path gold still fails on the :latest image created 2026-08-13. FAIL_TO_PASS: 431 success, 7 failure.",
+    harness: "swebench 5.0.2",
+  },
+  {
+    bench: findings.mbppplus.title,
+    href: findings.mbppplus.href,
+    issue: "docs/REAL_WORLD_RESULTS.md",
+    title: "16 confirmed MBPP+ findings.",
+    body: "12 surviving mutants also pass official evalplus==0.3.1. 4 defects are Hugging Face export-only: official EvalPlus rejects those mutants.",
+    harness: "evalplus==0.3.1",
+  },
+  {
+    bench: findings.humanevalplus.title,
+    href: findings.humanevalplus.href,
+    issue: "docs/REAL_WORLD_RESULTS.md",
+    title: "3 confirmed HumanEval+ findings.",
+    body: "2 surviving mutants also pass official evalplus==0.3.1. HumanEval/32 is a gold-fail that was already public upstream.",
+    harness: "evalplus==0.3.1",
+  },
+];
 ---
 
 <section class="band" aria-label="Public findings">
-  <div class="rail evidence-strip">
-    <article class="ev-card">
-      <div class="ev-top">
-        <span class="ev-bench">{findings.sweBench.title}</span>
-        <a class="ev-issue" href={findings.sweBench.href}>SWE-bench/SWE-bench#733</a>
+  <div class="rail">
+    <div class="sec-head">
+      <div>
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Public record</p>
+        <h2 class="sec-h2">Confirmed with the benchmark’s own harness.</h2>
       </div>
-      <h2 class="ev-title">9 instances where wrong patches were graded resolved.</h2>
-      <p class="ev-body">
-        8 test gaps across 4 repositories (sphinx-doc, astropy, django, and pydata/xarray), plus a
-        log-parser bug on <code>sympy__sympy-14248</code> where <code>parse_log_sympy</code> keys
-        results by bare test name. Confirmed with <code>swebench.harness.run_evaluation</code> from
-        swebench 5.0.2.
+      <p class="sec-sub">
+        Each note names a defect that was live-verified. Aethens’ grader is not the authority.
       </p>
-      <div class="ev-foot">
-        <span class="status-pill status-pill--fail">Confirmed · own harness</span>
-        <span>swebench.harness.run_evaluation (5.0.2)</span>
-      </div>
-    </article>
-    <article class="ev-card">
-      <div class="ev-top">
-        <span class="ev-bench">{findings.terminalBench2.title}</span>
-        <a class="ev-issue" href={findings.terminalBench2.href}>harbor-framework/terminal-bench-2#107</a>
-      </div>
-      <h2 class="ev-title">Broken solution scored full reward (3/3 tests, reward 1).</h2>
-      <p class="ev-body">
-        A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with
-        Terminal-Bench’s own harness. Public report after notice to the maintainers.
-      </p>
-      <div class="ev-foot">
-        <span class="status-pill status-pill--fail">Confirmed · own harness</span>
-        <span>Terminal-Bench 2 official harness</span>
-      </div>
-    </article>
-    <article class="ev-card">
-      <div class="ev-top">
-        <span class="ev-bench">{findings.deepSwe.title}</span>
-        <a class="ev-issue" href={findings.deepSwe.href}>docs/deepswe-audit.md</a>
-      </div>
-      <h2 class="ev-title">Two tasks where omitted test hunks scored 0.</h2>
-      <p class="ev-body">
-        Two confirmed true positives: <code>onedump-dump-encryption-pipeline</code> and
-        <code>expr-try-catch-errors</code>. In both tasks the gold patch updated existing tests
-        that <code>tests/test.patch</code> omitted, and the reference patch minus those test hunks
-        scored 0. The commit, image digests, and live results are in the linked write-up.
-      </p>
-      <div class="ev-foot">
-        <span class="status-pill status-pill--fail">Confirmed · live harness</span>
-        <span>DeepSWE Harbor tasks</span>
-      </div>
-    </article>
-    <article class="ev-card">
-      <div class="ev-top">
-        <span class="ev-bench">{findings.django10097.title}</span>
-        <a class="ev-issue" href={findings.django10097.href}>docs/swebench-verified-django-10097.md</a>
-      </div>
-      <h2 class="ev-title">Gold patch still does not resolve django__django-10097.</h2>
-      <p class="ev-body">
-        Already reported in SWE-bench #267, #487, and #496. Official
-        <code>swebench==5.0.2</code> with <code>--predictions_path gold</code> still does not
-        resolve this instance on the current <code>:latest</code> image created 2026-08-13.
-        FAIL_TO_PASS: 431 success, 7 failure. PASS_TO_PASS: 1427 success, 0 failure.
-      </p>
-      <div class="ev-foot">
-        <span class="status-pill status-pill--fail">Confirmed · own harness</span>
-        <span>swebench.harness.run_evaluation (5.0.2)</span>
-      </div>
-    </article>
-    <article class="ev-card">
-      <div class="ev-top">
-        <span class="ev-bench">{findings.mbppplus.title}</span>
-        <a class="ev-issue" href={findings.mbppplus.href}>docs/REAL_WORLD_RESULTS.md</a>
-      </div>
-      <h2 class="ev-title">16 confirmed MBPP+ findings.</h2>
-      <p class="ev-body">
-        12 surviving mutants also pass official <code>evalplus==0.3.1</code> base and plus.
-        4 defects are Hugging Face export-only: official EvalPlus rejects those mutants.
-      </p>
-      <div class="ev-foot">
-        <span class="status-pill status-pill--fail">Confirmed · live harness</span>
-        <span>evalplus==0.3.1</span>
-      </div>
-    </article>
-    <article class="ev-card">
-      <div class="ev-top">
-        <span class="ev-bench">{findings.humanevalplus.title}</span>
-        <a class="ev-issue" href={findings.humanevalplus.href}>docs/REAL_WORLD_RESULTS.md</a>
-      </div>
-      <h2 class="ev-title">3 confirmed HumanEval+ findings.</h2>
-      <p class="ev-body">
-        2 surviving mutants also pass official <code>evalplus==0.3.1</code> base and plus.
-        HumanEval/32 is a gold-fail that was already public upstream.
-      </p>
-      <div class="ev-foot">
-        <span class="status-pill status-pill--fail">Confirmed · live harness</span>
-        <span>evalplus==0.3.1</span>
-      </div>
-    </article>
+    </div>
+    <div class="evidence-list">
+      {
+        rows.map((row) => (
+          <article class="ev-row">
+            <div>
+              <span class="ev-bench">{row.bench}</span>
+              <a class="ev-issue" href={row.href}>{row.issue}</a>
+            </div>
+            <div>
+              <h3 class="ev-title">{row.title}</h3>
+              <p class="ev-body">{row.body}</p>
+              <p class="ev-foot">{row.harness}</p>
+            </div>
+            <span class="status-pill status-pill--fail">Confirmed</span>
+          </article>
+        ))
+      }
+    </div>
   </div>
 </section>

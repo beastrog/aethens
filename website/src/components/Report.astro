@@ -3,13 +3,13 @@ import numbers from "../data/numbers.json";
 const meta = numbers.report_snippet;
 ---
 
-<section id="report" class="border-t border-line py-20 sm:py-28" aria-labelledby="report-heading">
-  <div class="wrap">
-    <p class="kicker mb-5"><span class="num">05</span> An example report</p>
-    <h2 id="report-heading" class="font-serif italic font-semibold text-section leading-[1.1] max-w-3xl">
+<section id="report" class="band" aria-labelledby="report-heading">
+  <div class="rail" style="padding:56px 0 72px;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>An example report</p>
+    <h2 id="report-heading" class="sec-h2">
       Every finding carries evidence and a command you can paste.
     </h2>
-    <p class="mt-6 max-w-2xl text-paper/90">
+    <p class="page-sub">
       This is a real report, not a mock-up. It was produced by running Aethens on a planted
       test-order defect in the self-authored bench. {meta.label}. Tool aethens {meta.tool_version},
       budget {meta.budget}, seed {meta.seed}. Duration on that machine was 32.1 seconds and will
@@ -21,7 +21,7 @@ const meta = numbers.report_snippet;
     <article class="report mt-10 max-w-4xl" aria-label="Aethens report for order-alphabetical">
       <header class="report-head">
         <div>
-          <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-gold">Aethens report</p>
+          <p class="kicker">Aethens report</p>
           <p class="mt-2 font-mono text-xs text-muted">
             Tool aethens {meta.tool_version} · Budget: {meta.budget} · Seed: {meta.seed} · Checks run: C005 · Tasks: 1 · Duration: 32.1s
           </p>
@@ -52,7 +52,7 @@ const meta = numbers.report_snippet;
       </div>
 
       <div class="p-5 sm:p-6 space-y-4">
-        <h3 class="font-serif italic text-xl">
+        <h3 style="font-size:1.25rem;">
           <span class="sev-error not-italic">error</span>
           <span class="font-mono not-italic text-sm text-muted mx-2">C005</span>
           order-alphabetical

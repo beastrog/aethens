@@ -55,13 +55,13 @@ The marketing site is also Apache-2.0 (`website/LICENSE` is the same official te
 
 | package | locked version | licence | role |
 |---|---|---|---|
-| astro | 7.4.13 | MIT | site generator |
+| astro | 7.5.1 | MIT | site generator |
 | tailwindcss | 4.3.5 | MIT | CSS |
 | @tailwindcss/vite | 4.3.5 | MIT | Tailwind Vite plugin |
-| @fontsource/ibm-plex-sans | 5.3.0 | OFL-1.1 | font |
-| @fontsource/ibm-plex-mono | 5.3.0 | OFL-1.1 | font |
-| @fontsource/newsreader | 5.3.0 | OFL-1.1 | font |
-| puppeteer-core | 25.19.0 | Apache-2.0 | local screenshots (dev) |
+| @fontsource/ibm-plex-sans | 5.3.1 | OFL-1.1 | font |
+| @fontsource/ibm-plex-mono | 5.3.2 | OFL-1.1 | font |
+| @fontsource/newsreader | 5.3.1 | OFL-1.1 | font |
+| puppeteer-core | 26.1.0 | Apache-2.0 | local screenshots (dev) |
 
 The 343 locked npm packages are almost all MIT, Apache-2.0, ISC, BSD, 0BSD, BlueOak-1.0.0, or CC0-1.0. Two families need a closer look and do not change the licence of Aethens itself:
 

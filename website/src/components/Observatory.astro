@@ -1,0 +1,30 @@
+---
+import { assetUrl } from "../lib/asset";
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="observatory" aria-labelledby="observatory-heading">
+  <img
+    class="observatory-photo"
+    src={assetUrl("images/greek-observatory.jpg")}
+    alt="Doric columns above the Aegean at astronomical twilight."
+    width="1920"
+    height="1080"
+  />
+  <div class="observatory-copy">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Why the name</p>
+    <h2 id="observatory-heading" class="sec-h2">Look at the instrument before you trust the reading.</h2>
+    <p class="page-sub">
+      Aethens is named for a city that treated observation as a public duty. A verifier is the
+      instrument. If the tests accept a wrong patch, reject a right one, or change their mind
+      between runs, every later score is theatre.
+    </p>
+    <p class="page-sub">
+      The public notes live on the
+      <a class="prose-link" href={`${base}findings/`}>Findings</a>
+      page and in the
+      <a class="prose-link" href={`${base}ledger/`}>Ledger</a>.
+      Unverified claims about other people’s benchmarks stay private.
+    </p>
+  </div>
+</section>

@@ -45,20 +45,20 @@ const base = import.meta.env.BASE_URL;
   title="Ledger — Aethens"
   description="Public record of audited benchmarks. Each entry is generated from a JSON file and names only confirmed, live-verified findings."
 >
-  <section class="band aethens-blueprint">
+  <section class="band">
     <div class="rail page-head">
-      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Public Ledger · reproducible audit registry</p>
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Public Ledger</p>
       <h1 class="page-h1">Audited benchmarks, after live verification.</h1>
       <p class="page-sub">
-        This page is generated from <code>website/data/ledger/*.json</code>.
+        Generated from <code>website/data/ledger/*.json</code>.
         Each file is produced by <code>website/scripts/ledger.py</code> from
         facts already recorded in the repository. The build fails if an entry is not marked
-        public, or if it lacks a live-verification block. Confirmed, manually and live-verified
-        true positives are published first, then maintainers are notified; see
+        public, or if it lacks a live-verification block. Confirmed, live-verified
+        true positives are published first; see
         <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>.
         A listed finding is evidence from a harness run. It is not a proof
-        that the rest of the benchmark is sound. The narrative notes stay on the
-        <a class="prose-link" href={`${base}findings/`}>Findings</a> page.
+        that the rest of the benchmark is sound. Narrative notes:
+        <a class="prose-link" href={`${base}findings/`}>Findings</a>.
       </p>
     </div>
     <div class="rail kpi-strip">
@@ -121,7 +121,7 @@ const base = import.meta.env.BASE_URL;
             </div>
           </dl>
 
-          <h3 class="mt-8" style="font-size:1.125rem;">Findings by class</h3>
+          <h3 class="mt-8" style="font-size:1.25rem;">Findings by class</h3>
           <div class="scroll-x mt-4">
             <table class="ledger-table">
               <thead>
@@ -152,14 +152,14 @@ const base = import.meta.env.BASE_URL;
             </table>
           </div>
 
-          <h3 class="mt-8" style="font-size:1.125rem;">Known misses</h3>
+          <h3 class="mt-8" style="font-size:1.25rem;">Known misses</h3>
           <ul class="mt-4 list-disc pl-5 space-y-2" style="color:var(--ink-secondary);">
             {entry.known_misses.map((miss) => (
               <li>{miss}</li>
             ))}
           </ul>
 
-          <h3 class="mt-8" style="font-size:1.125rem;">How to reproduce</h3>
+          <h3 class="mt-8" style="font-size:1.25rem;">How to reproduce</h3>
           <p class="mt-4" style="color:var(--ink-secondary);">
             Commands are copied from
             <a class="prose-link" href={`https://github.com/beastrog/aethens/blob/main/${entry.reproduce.doc}`}>

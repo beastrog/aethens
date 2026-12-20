@@ -2,48 +2,38 @@
 import { packageVersion } from "../config/site";
 ---
 
-<section id="open-source" class="border-t border-line py-20 sm:py-28" aria-labelledby="oss-heading">
-  <div class="wrap">
-    <p class="kicker mb-5"><span class="num">07</span> Open source</p>
-    <h2 id="oss-heading" class="font-serif italic font-semibold text-section leading-[1.1] max-w-3xl">
-      Apache-2.0, no LLMs, no telemetry, no network for task code.
-    </h2>
-    <p class="mt-6 max-w-2xl text-paper/90">
+<section id="open-source" class="band" aria-labelledby="oss-heading">
+  <div class="rail" style="padding:56px 0 72px;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Open source</p>
+    <h2 id="oss-heading" class="sec-h2">Apache-2.0. No LLMs. No telemetry. No network for task code.</h2>
+    <p class="page-sub">
       The code, benches, check definitions and this website’s number-generation script are public.
-      Status today: {packageVersion}, Python tasks only. After {packageVersion} is published, <code class="text-gold">pip install aethens</code> installs {packageVersion}. Until then PyPI still serves 0.2.0. Rootless Docker, Docker Desktop and
-      Podman are untested. Aethens is not a sandbox product and does not decide whether a solution
-      is correct.
+      Status today: {packageVersion}, Python tasks only. <code>pip install aethens</code> installs
+      the published package. Rootless Docker, Docker Desktop and Podman are untested. Aethens is
+      not a sandbox product and does not decide whether a solution is correct.
     </p>
-    <p class="mt-8">
-      <a
-        class="btn btn-gold inline-flex items-center gap-2 border border-gold bg-gold text-ink font-mono text-[0.75rem] uppercase tracking-[0.12em] px-4 py-3"
-        href="https://github.com/beastrog/aethens"
-      >
-        github.com/beastrog/aethens
-      </a>
+    <p style="margin-top:24px;">
+      <a class="btn-primary" href="https://github.com/beastrog/aethens">github.com/beastrog/aethens</a>
     </p>
-    <ul class="mt-10 grid gap-4 sm:grid-cols-3 text-sm">
-      <li class="lift border border-line p-5">
-        <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-gold">Licence</p>
-        <p class="mt-2">
+    <div class="evidence-list" style="margin-top:36px;">
+      <div class="ev-row">
+        <span class="ev-bench">Licence</span>
+        <span class="ev-body" style="margin:0;">
           <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/LICENSE">Apache License 2.0</a>
-        </p>
-      </li>
-      <li class="lift border border-line p-5">
-        <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-gold">What you run</p>
-        <p class="mt-2 text-paper/90">A local CLI, or the composite GitHub Action, on your own runners. No hosted service yet.</p>
-      </li>
-      <li class="lift border border-line p-5">
-        <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-gold">Talk to us</p>
-        <p class="mt-2 text-paper/90">
+        </span>
+      </div>
+      <div class="ev-row">
+        <span class="ev-bench">What you run</span>
+        <span class="ev-body" style="margin:0;">A local CLI, or the composite GitHub Action, on your own runners.</span>
+      </div>
+      <div class="ev-row">
+        <span class="ev-bench">Talk to us</span>
+        <span class="ev-body" style="margin:0;">
           <a class="prose-link" href={`${import.meta.env.BASE_URL}audits/`}>Audits</a>
-          {' · '}
+          ·
           <a class="prose-link" href="https://github.com/beastrog/aethens/discussions">GitHub Discussions</a>
-          {' · '}
-          Founder,{' '}
-          <a class="prose-link" href="https://linkedin.com/in/aniruddha-dey-887b26312/">Ani Dey</a>
-        </p>
-      </li>
-    </ul>
+        </span>
+      </div>
+    </div>
   </div>
 </section>

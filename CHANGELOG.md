@@ -4,6 +4,9 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Changed
+- Site: night-observatory redesign. Deep obsidian canvas, Newsreader / IBM Plex Sans / IBM Plex Mono, Split Gate mark kept, and the three horizon artworks on the home, audits, and closing bands. Canonical URL stays on GitHub Pages until `aethens.dev` is verified. Interactive cursor and live-background effects are not included.
+
 ## [0.3.0] - 2026-12-20
 
 Package version 0.3.0. Not tagged and not published in this change. Until the maintainer publishes `v0.3.0`, `pip install aethens` still serves 0.2.0. OD12 (2026-12-19) confirmed exit code 3 semantics (D-032), the agent-chosen default limits (D-008, D-013), and Docker exit code 125 behaviour (O3). O3 is still not fixed.

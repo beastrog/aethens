@@ -8,18 +8,18 @@ aethens audit path/to/task --format markdown`;
 ---
 
 <section id="quickstart" class="band" aria-labelledby="quickstart-heading">
-  <div class="rail" style="padding:40px 36px;">
-    <p class="kicker mb-4"><span class="num">03</span> Quickstart</p>
-    <h2 id="quickstart-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
-      After {packageVersion} is published, pip install aethens installs {packageVersion}.
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Quickstart</p>
+    <h2 id="quickstart-heading" class="sec-h2">
+      pip install aethens installs {packageVersion}.
     </h2>
-    <p class="mt-4 max-w-2xl text-paper/90">
+    <p class="page-sub">
       Needs Docker and Python 3.11+. The GitHub Action pins
-      <code class="text-gold">beastrog/aethens@{packageTag}</code>.
-      Full install notes are on the
-      <a class="prose-link" href={`${base}docs/`}>docs</a>{' '}page.
+      <code>beastrog/aethens@{packageTag}</code>.
+      Full notes:
+      <a class="prose-link" href={`${base}docs/`}>docs</a>.
     </p>
-    <div class="cmd-frame mt-8 max-w-3xl">
+    <div class="cmd-frame" style="margin-top:28px;max-width:42rem;">
       <pre class="cmd" tabindex="0"><code id="quickstart-cmd">{command}</code></pre>
       <button type="button" class="copy-btn" data-copy-target="quickstart-cmd">Copy</button>
     </div>

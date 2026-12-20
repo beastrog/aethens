@@ -1,0 +1,27 @@
+---
+import { assetUrl } from "../lib/asset";
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="closing-stage" aria-labelledby="closing-heading">
+  <img
+    class="closing-photo"
+    src={assetUrl("images/aegean-horizon.jpg")}
+    alt=""
+    width="1920"
+    height="1080"
+  />
+  <div class="closing-scrim" aria-hidden="true"></div>
+  <div class="closing-copy">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Run it</p>
+    <h2 id="closing-heading">Audit a task you already ship.</h2>
+    <p>
+      Local CLI, or the GitHub Action on your own runners. No hosted service. Task code has no
+      network. Aethens sends no telemetry.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href={`${base}docs/`}>Install and run</a>
+      <a class="btn-secondary" href={`${base}audits/`}>Request an audit</a>
+    </div>
+  </div>
+</section>

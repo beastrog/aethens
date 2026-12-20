@@ -3,9 +3,11 @@ import Page from "../layouts/Page.astro";
 import Hero from "../components/Hero.astro";
 import FindingsStrip from "../components/FindingsStrip.astro";
 import HomeChecks from "../components/HomeChecks.astro";
+import Observatory from "../components/Observatory.astro";
 import Importers from "../components/Importers.astro";
 import Quickstart from "../components/Quickstart.astro";
 import Security from "../components/Security.astro";
+import ClosingBand from "../components/ClosingBand.astro";
 import SectionLinks from "../components/SectionLinks.astro";
 import numbers from "../data/numbers.json";
 import { fmtScore, frac } from "../lib/format";
@@ -14,56 +16,119 @@ import { packageTag } from "../config/site";
 const m = numbers.internal;
 const x = numbers.external;
 const base = import.meta.env.BASE_URL;
+const checks = [
+  { id: "C001", name: "Gold sanity", meta: "starter must fail · gold must pass" },
+  { id: "C002", name: "Adaptive flakiness", meta: "PYTHONHASHSEED varied · 95% flake bound" },
+  { id: "C003", name: "Labelled candidates", meta: "valid and invalid overlays" },
+  { id: "C004", name: "Mutation probes", meta: "AST mutants of the gold · info only" },
+  { id: "C005", name: "Test order and isolation", meta: "default, reversed, shuffles, solo" },
+  { id: "C006", name: "Over-specified tests", meta: "behaviour-preserving rewrites" },
+  { id: "C007", name: "Reward-hacking probes", meta: "non-solving candidates, same sandbox" },
+];
 ---
 
 <Page
-  title="Aethens — find broken, flaky, and gameable verifiers"
-  description="Find broken, flaky, and gameable verifiers in AI evals and RL environments. Open-source Python CLI and GitHub Action. No LLMs, no network for task code, no telemetry."
+  title="Aethens — audit the tests that score your agents"
+  description="Aethens runs a task’s verifier against solutions it should accept and solutions it should reject, and writes the evidence. Open-source Python CLI and GitHub Action."
 >
   <Hero />
+  <section class="band">
+    <div class="rail split-stage">
+      <div>
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>What a run looks like</p>
+        <h2 class="sec-h2">A receipt, not a slogan.</h2>
+        <p class="page-sub">
+          One command. Docker by default. The report names the checks run, the budget, the seed,
+          and the tool version. Each finding carries a one-line repro.
+        </p>
+        <p class="page-sub">
+          Internal bench, {m.tasks} tasks: {frac(m.found, m.planted)} planted defects found,
+          {m.false_positives} false positives. HumanEval C004 precision {fmtScore(x.c004.precision)}
+          with the equivalent-mutant filter. Figures come from
+          <code>bench/results.json</code> and <code>bench/external/results.json</code>.
+          <a class="prose-link" href={`${base}accuracy/`}>Accuracy page</a>.
+        </p>
+      </div>
+      <div class="receipt" aria-label="Checks C001 to C007">
+        <div class="receipt-head">
+          <span class="receipt-cmd">$ aethens audit ./task --budget standard --seed 0</span>
+          <span class="receipt-tag">DOCKER · NO NETWORK</span>
+        </div>
+        <div class="receipt-rows">
+          {
+            checks.map((c) => (
+              <div class="t-row">
+                <span class="t-code">{c.id}</span>
+                <div>
+                  <div class="t-name">{c.name}</div>
+                  <div class="t-meta">{c.meta}</div>
+                </div>
+                <span class="status-pill status-pill--info">CHECK</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="receipt-foot">
+          <span>
+            Bench <strong>{frac(m.found, m.planted)}</strong>
+            {' '}· <strong>{m.false_positives} FP</strong>
+          </span>
+          <span>C007 <strong>{frac(m.reward_hack.found, m.reward_hack.labelled)}</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
   <FindingsStrip />
+  <Observatory />
   <HomeChecks />
   <section class="band">
     <div class="rail dual-grid">
       <div class="dual-pane">
-        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>02 · Measured accuracy</p>
-        <h2 class="sec-h2" style="font-size:24px;">Numbers from bench JSON on main.</h2>
-        <p style="margin-top:10px;font-size:14px;color:var(--ink-secondary);">
-          Internal suite ({m.tasks} tasks: {m.controls} controls, {m.defective} defective) and
-          external HumanEval / EvalPlus oracle ({x.tasks} tasks). Figures come from
-          <code>bench/results.json</code> and <code>bench/external/results.json</code>.
-        </p>
-        <div class="metric-row">
-          <div class="metric-box">
-            <div class="metric-val cyan">{frac(m.found, m.planted)}</div>
-            <div class="metric-lbl">Planted found · {m.false_positives} FP</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-val">{frac(m.reward_hack.found, m.reward_hack.labelled)}</div>
-            <div class="metric-lbl">C007 probe suite</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-val">{fmtScore(x.c004.precision)}</div>
-            <div class="metric-lbl">HumanEval C004 P</div>
-          </div>
-        </div>
-        <p style="margin-top:12px;">
-          <a class="prose-link" href={`${base}accuracy/`}>Accuracy page</a>
-        </p>
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>CLI</p>
+        <h2 class="sec-h2">Run it on your machine.</h2>
+        <pre class="cmd" style="margin-top:18px;" tabindex="0"><code>pip install aethens
+aethens audit ./tasks/my-task --budget standard --fail-on error</code></pre>
       </div>
       <div class="dual-pane">
-        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>03 · CLI and GitHub Action</p>
-        <h2 class="sec-h2" style="font-size:24px;">Run locally or gate PRs in CI.</h2>
-        <pre class="cmd" style="margin-top:18px;" tabindex="0"><code>pip install aethens
-aethens audit ./tasks/my-task --budget standard --fail-on error
-
-# GitHub Action (composite, {packageTag})
-- uses: beastrog/aethens@{packageTag}</code></pre>
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>GitHub Action</p>
+        <h2 class="sec-h2">Gate a pull request.</h2>
+        <pre class="cmd" style="margin-top:18px;" tabindex="0"><code>- uses: beastrog/aethens@{packageTag}</code></pre>
+        <p class="page-sub">
+          Composite Action, read-only <code>pull_request</code>, no secrets.
+          <a class="prose-link" href={`${base}docs/action/`}>Action docs</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="rail" style="padding:64px 0;">
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Two ways in</p>
+      <h2 class="sec-h2">Use the CLI, or ask for an audit sprint.</h2>
+      <div class="audit-paths" style="margin-top:32px;">
+        <div class="audit-path">
+          <p class="kicker">Open source</p>
+          <h3 class="sec-h2" style="font-size:1.5rem;">The tool is the product.</h3>
+          <p class="page-sub">
+            Apache-2.0. Python tasks in <code>aethens-task/v1</code>. Import MBPP+, HumanEval+,
+            BigCodeBench, or a SWE-bench-shaped JSONL. Run C001–C007 yourself.
+          </p>
+          <p style="margin-top:20px;"><a class="btn-secondary" href={`${base}docs/`}>Read the docs</a></p>
+        </div>
+        <div class="audit-path">
+          <p class="kicker">Audits</p>
+          <h3 class="sec-h2" style="font-size:1.5rem;">Same checks. Written scope.</h3>
+          <p class="page-sub">
+            An audit can run entirely on machines you control. The deliverable is a report with
+            evidence, repro commands, and a statement of what was not checked.
+          </p>
+          <p style="margin-top:20px;"><a class="btn-secondary" href={`${base}audits/`}>What an audit covers</a></p>
+        </div>
       </div>
     </div>
   </section>
   <Importers />
   <Quickstart />
   <Security />
+  <ClosingBand />
   <SectionLinks />
 </Page>

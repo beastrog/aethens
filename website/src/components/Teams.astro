@@ -2,52 +2,36 @@
 const base = import.meta.env.BASE_URL;
 ---
 
-<section id="audits" class="border-t border-line py-20 sm:py-28" aria-labelledby="audits-heading">
-  <div class="wrap">
-    <p class="kicker mb-5"><span class="num">06</span> Audits</p>
-    <h2 id="audits-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
-      The CLI stays free. An audit can run entirely on your own machines.
-    </h2>
-    <p class="mt-6 max-w-2xl text-paper/90">
-      Aethens is Apache-2.0 and remains a free, local tool. An audit covers checks C001–C007 and
-      writes a report with evidence and repro commands. No LLMs, no network access for task code,
-      no telemetry. Hosted CI is not available.
+<section id="audits" class="band" aria-labelledby="audits-heading">
+  <div class="rail" style="padding:56px 0 72px;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Audits</p>
+    <h2 id="audits-heading" class="sec-h2">The CLI stays free. An audit can run on your machines.</h2>
+    <p class="page-sub">
+      Aethens is Apache-2.0. An audit covers checks C001–C007 and writes a report with evidence
+      and repro commands. Hosted CI is not available.
     </p>
-
-    <div class="mt-12 grid gap-4 md:grid-cols-2">
-      <article class="lift card p-6 sm:p-8">
-        <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-gold">Audits</p>
-        <h3 class="mt-3 text-2xl font-semibold tracking-[-0.02em]">What an audit covers</h3>
-        <p class="mt-4 text-paper/90">
+    <div class="audit-paths" style="margin-top:32px;">
+      <div class="audit-path">
+        <p class="kicker">Audits</p>
+        <h3 class="sec-h2" style="font-size:1.45rem;">What an audit covers</h3>
+        <p class="page-sub">
           A run of the verifier against solutions it should accept and solutions it should reject.
-          The deliverable is a report with evidence, repro commands, and a written statement of what
-          was and was not in scope.
+          The deliverable is a report with evidence, repro commands, and a written statement of
+          what was and was not in scope.
         </p>
-        <p class="mt-6">
-          <a
-            class="btn btn-gold inline-flex items-center gap-2 border border-gold bg-gold text-ink font-mono text-[0.75rem] uppercase tracking-[0.12em] px-4 py-3"
-            href={`${base}audits/`}
-          >
-            Audit request page
-          </a>
+        <p style="margin-top:20px;"><a class="btn-primary" href={`${base}audits/`}>Audit request page</a></p>
+      </div>
+      <div class="audit-path">
+        <p class="kicker">Not available</p>
+        <h3 class="sec-h2" style="font-size:1.45rem;">Hosted CI</h3>
+        <p class="page-sub">
+          A hosted GitHub integration that would run Aethens on shared machines, keep audit
+          history, and issue a verified badge. It does not exist yet. There is no signup form.
         </p>
-      </article>
-      <article class="lift card p-6 sm:p-8">
-        <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted">Not available</p>
-        <h3 class="mt-3 text-2xl font-semibold tracking-[-0.02em]">Hosted CI</h3>
-        <p class="mt-4 text-paper/90">
-          A hosted GitHub integration that would run Aethens on shared machines, keep audit history,
-          and issue a verified badge. It does not exist yet. There is no product and no signup form.
+        <p style="margin-top:20px;">
+          <a class="btn-secondary" href="https://github.com/beastrog/aethens/discussions">Discuss hosted CI</a>
         </p>
-        <p class="mt-6">
-          <a
-            class="btn btn-line inline-flex items-center gap-2 border border-line text-paper font-mono text-[0.75rem] uppercase tracking-[0.12em] px-4 py-3"
-            href="https://github.com/beastrog/aethens/discussions"
-          >
-            Discuss hosted CI
-          </a>
-        </p>
-      </article>
+      </div>
     </div>
   </div>
 </section>

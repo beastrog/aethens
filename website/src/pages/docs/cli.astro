@@ -2,13 +2,14 @@
 import Docs from "../../layouts/Docs.astro";
 import { packageVersion } from "../../config/site";
 const base = import.meta.env.BASE_URL;
-const helpTop = `usage: aethens [-h] [--version] {audit,init,probes,convert-tb2} ...
+const helpTop = `usage: aethens [-h] [--version] {audit,import,init,probes,convert-tb2} ...
 
 Audit the verifiers of code tasks by running them in a Docker sandbox. Every finding includes what was run, what happened, and a one-line repro.
 
 positional arguments:
-  {audit,init,probes,convert-tb2}
+  {audit,import,init,probes,convert-tb2}
     audit               audit one task directory or a directory of tasks
+    import              convert a public benchmark export (JSONL) into aethens-task/v1 directories
     init                write a minimal example task you can audit
     probes              write unreviewed partial-gold and mutant candidate overlays
     convert-tb2         convert a local Terminal-Bench 2 checkout into aethens tasks
@@ -38,8 +39,17 @@ options:
   --check {C001,C002,C003,C004,C005,C006,C007}
                         run only this check (repeatable); default: all
   --output OUTPUT       write the report to this file instead of stdout
-  --unsafe-local        run task code directly on this machine WITHOUT
-                        container isolation`;
+  --summary-out SUMMARY_OUT
+                        directory for summary.json and summary.md
+  --jobs JOBS           tasks to audit at once
+  --no-cache            recompute every task and skip the result cache
+  --cache-dir CACHE_DIR
+                        result cache directory
+  --unsafe-local        run task code on this machine with no container
+                        isolation
+  --profile {default,harbor}
+                        runner profile; harbor is opt-in and only for a
+                        disposable machine`;
 ---
 
 <Docs
@@ -50,12 +60,13 @@ options:
   <p class="kicker mb-5"><span>Docs</span><span class="num" aria-hidden="true">/</span><span>CLI</span></p>
   <h1 class="font-serif italic font-semibold text-section leading-[1.1]">CLI usage</h1>
   <p class="mt-6 text-paper/90">
-    The CLI has one subcommand, <code class="text-gold">audit</code>. It loads a task
-    (or a directory of tasks), runs the selected checks, and writes a report. The
-    text below matches <code class="text-gold">aethens --help</code> and
-    <code class="text-gold">aethens audit --help</code> from this repository, with
-    defaults taken from the argument parser in
-    <code class="text-gold">src/aethens/cli/main.py</code>.
+    The audit path is <code class="text-gold">aethens audit</code>. It loads a task
+    (or a directory of tasks), runs the selected checks, and writes a report.
+    Other subcommands prepare files: <code class="text-gold">import</code>,
+    <code class="text-gold">init</code>, <code class="text-gold">probes</code>,
+    <code class="text-gold">convert-tb2</code>. The text below matches
+    <code class="text-gold">aethens --help</code> and
+    <code class="text-gold">aethens audit --help</code> from this repository.
   </p>
 
   <h2 id="top-level" class="mt-12 font-serif italic text-2xl">aethens</h2>
@@ -118,6 +129,21 @@ options:
           <td><code>--unsafe-local</code></td>
           <td>off</td>
           <td>Off by default. When set, task code runs on the host with a scrubbed environment and timeouts, and no container isolation.</td>
+        </tr>
+        <tr>
+          <td><code>--jobs</code></td>
+          <td><code>min(cpu count, 4)</code></td>
+          <td>Tasks to audit at once. Report order stays fixed.</td>
+        </tr>
+        <tr>
+          <td><code>--summary-out</code></td>
+          <td>off</td>
+          <td>Directory for <code>summary.json</code> and <code>summary.md</code> (<code>aethens-summary/v1</code>).</td>
+        </tr>
+        <tr>
+          <td><code>--profile</code></td>
+          <td><code>default</code></td>
+          <td><code>harbor</code> is opt-in, selectable only on the command line, and meant for a disposable machine. Isolation for the default profile is unchanged.</td>
         </tr>
       </tbody>
     </table>

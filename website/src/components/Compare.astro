@@ -3,13 +3,13 @@ import numbers from "../data/numbers.json";
 const survey = numbers.competitive_survey;
 ---
 
-<section id="compare" class="border-t border-line py-20 sm:py-28" aria-labelledby="compare-heading">
-  <div class="wrap">
-    <p class="kicker mb-5"><span class="num">04</span> Comparison</p>
-    <h2 id="compare-heading" class="font-serif italic font-semibold text-section leading-[1.1] max-w-3xl">
+<section id="compare" class="band" aria-labelledby="compare-heading">
+  <div class="rail" style="padding:56px 0 72px;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Comparison</p>
+    <h2 id="compare-heading" class="sec-h2">
       What other free auditors already do — and what they don’t publish.
     </h2>
-    <p class="mt-6 max-w-2xl text-paper/90">
+    <p class="page-sub">
       Feature lists are easy to copy. The comparison below is factual, linked, and{' '}
       {survey.label} from public GitHub READMEs, arXiv, and project blogs, recorded in{' '}
       <code class="text-sm text-gold">docs/COMPETITIVE.md</code>. Where a claim comes from a

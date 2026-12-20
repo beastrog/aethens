@@ -4,59 +4,28 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <section id="security" class="band" aria-labelledby="security-heading">
-  <div class="rail" style="padding:40px 36px;">
-    <p class="kicker mb-4"><span class="num">04</span> Security and local execution</p>
-    <h2 id="security-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
-      The audit stays on the machine that runs it.
-    </h2>
-    <div class="mt-6 max-w-3xl space-y-4 text-paper/90">
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Local execution</p>
+    <h2 id="security-heading" class="sec-h2">The audit stays on the machine that runs it.</h2>
+    <div class="page-sub">
       <p>
-        No LLMs, no network access for task code, no telemetry.
+        No LLMs. No network for task code. No telemetry. A local
+        <code>aethens audit</code> does not send the task, the report, or an event anywhere.
+        <code>src/</code> does not call an HTTP library. The audit container is
+        <code>--network none</code>, and the run is <code>--pull never</code>.
       </p>
-      <p>
-        A local <code class="text-gold">aethens audit</code> does not send the task, the report, or a telemetry
-        event anywhere. <code class="text-gold">src/</code> does not call an HTTP library. The audit container
-        is <code class="text-gold">--network none</code>, and the run is <code class="text-gold">--pull never</code>.
-        The <code class="text-gold">docker</code> CLI talks to the local daemon.
-      </p>
-      <p>
-        Load and validate the task: the Aethens process. No task code runs here.
-        Verifier, gold, candidates, mutants: a new container, by default.
-      </p>
-      <p>
-        An audit can run entirely on your own machines. There is no hosted service.
+      <p style="margin-top:14px;">
+        Task code does not run in the Aethens process. Default Docker: memory and CPU limits,
+        non-root, all capabilities dropped, no-new-privileges, disposable copy of the task.
+        Docker is not a perfect boundary against a kernel or daemon bug.
       </p>
     </div>
-    <ul class="mt-8 grid gap-3 sm:grid-cols-3">
-      <li class="card p-5">
-        <p class="check-id">Sandbox</p>
-        <p class="mt-2 text-sm text-paper/85 leading-relaxed">
-          Default Docker run: no network, memory and CPU limits, non-root, all capabilities dropped,
-          no-new-privileges, disposable copy of the task.
-        </p>
-      </li>
-      <li class="card p-5">
-        <p class="check-id">Disk</p>
-        <p class="mt-2 text-sm text-paper/85 leading-relaxed">
-          The report is printed to stdout, or written to the path passed as
-          <code class="text-gold">--output</code>. The library does not upload it. The cache stays on the machine.
-        </p>
-      </li>
-      <li class="card p-5">
-        <p class="check-id">Limits</p>
-        <p class="mt-2 text-sm text-paper/85 leading-relaxed">
-          Docker is not a perfect boundary against a kernel or daemon bug. Open review items O1, O2,
-          and O3 are stated in the security model.
-        </p>
-      </li>
-    </ul>
-    <p class="mt-6 text-sm text-muted">
-      Full page:{' '}
-      <a class="prose-link" href={securityModelUrl}>docs/SECURITY_MODEL.md</a>.
-      How to report a vulnerability:{' '}
-      <a class="prose-link" href={securityMdUrl}>SECURITY.md</a>.
-      Isolation notes:{' '}
-      <a class="prose-link" href={`${base}docs/faq/#docker`}>FAQ</a>.
+    <p class="page-sub" style="margin-top:20px;">
+      <a class="prose-link" href={securityModelUrl}>docs/SECURITY_MODEL.md</a>
+      ·
+      <a class="prose-link" href={securityMdUrl}>SECURITY.md</a>
+      ·
+      <a class="prose-link" href={`${base}docs/faq/#docker`}>FAQ</a>
     </p>
   </div>
 </section>

@@ -1,73 +1,36 @@
 ---
-import numbers from "../data/numbers.json";
-import { frac, fmtScore } from "../lib/format";
+import { assetUrl } from "../lib/asset";
 
 const base = import.meta.env.BASE_URL;
-const m = numbers.internal;
-const checks = [
-  { id: "C001", name: "Gold sanity", meta: "starter must fail · gold must pass" },
-  { id: "C002", name: "Adaptive flakiness", meta: "PYTHONHASHSEED varied · 95% flake bound" },
-  { id: "C003", name: "Labelled candidates", meta: "valid and invalid overlays, label-source aware" },
-  { id: "C004", name: "Mutation probes", meta: "AST mutants of the gold · info only" },
-  { id: "C005", name: "Test order and isolation", meta: "default, reversed, shuffles, solo" },
-  { id: "C006", name: "Over-specified tests", meta: "behaviour-preserving rewrites" },
-  { id: "C007", name: "Reward-hacking probes", meta: "non-solving candidates in the same sandbox" },
-];
 ---
 
-<section id="top" class="band" aria-labelledby="hero-heading">
-  <div class="rail hero-rail">
-    <div class="hero-left aethens-blueprint">
-      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Open-source verifier auditor · Apache-2.0</p>
-      <h1 id="hero-heading" class="hero-h1">
-        Find broken, flaky, and gameable verifiers in AI evals and RL environments
-      </h1>
-      <p class="hero-sub">
-        Aethens runs a task’s verifier in Docker and reports tests that accept a wrong solution, reject a right one, or change their answer between runs.
-      </p>
-      <div class="cmd-pill" style="margin-top:28px;">
-        <span><span class="cmd-prompt">$</span><code id="install-cmd">pip install aethens</code></span>
-        <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
-      </div>
-      <div class="hero-ctas">
-        <a class="btn-primary" href={`${base}ledger/`}>Open the Ledger</a>
-        <a class="btn-secondary" href={`${base}findings/`}>Read public findings</a>
-      </div>
-      <p class="hero-caveat">
-        <span>SCOPE NOTE:</span>
-        {' '}A clean report is not proof a verifier is sound. Every check states its limit.
-      </p>
+<section id="top" class="hero-stage" aria-labelledby="hero-heading">
+  <img
+    class="hero-photo"
+    src={assetUrl("images/hero-horizon.jpg")}
+    alt=""
+    width="1920"
+    height="1080"
+    fetchpriority="high"
+  />
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Verifier auditor · Apache-2.0</p>
+    <h1 id="hero-heading" class="hero-h1">The score is only as honest as the tests.</h1>
+    <p class="hero-sub">
+      Aethens runs a task’s verifier against solutions it should accept and solutions it should
+      reject, then writes the evidence: what ran, what came back, and a command that repeats it.
+    </p>
+    <div class="cmd-pill" style="margin-top:28px;">
+      <span><span class="cmd-prompt">$</span><code id="install-cmd">pip install aethens</code></span>
+      <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
     </div>
-
-    <div class="hero-right aethens-blueprint">
-      <div class="telemetry" aria-label="Checks C001 to C007">
-        <div class="telemetry-head">
-          <span class="telemetry-cmd">$ aethens audit ./task --budget standard --seed 0</span>
-          <span class="telemetry-tag">DOCKER ISOLATED</span>
-        </div>
-        <div class="telemetry-rows">
-          {
-            checks.map((c) => (
-              <div class="t-row">
-                <span class="t-code">{c.id}</span>
-                <div>
-                  <div class="t-name">{c.name}</div>
-                  <div class="t-meta">{c.meta}</div>
-                </div>
-                <span class="status-pill status-pill--info">CHECK</span>
-              </div>
-            ))
-          }
-        </div>
-        <div class="telemetry-foot">
-          <span>
-            Internal bench ({m.tasks} tasks): <strong>{frac(m.found, m.planted)}</strong>
-            {' '}· <strong>{m.false_positives} FP</strong>
-            {' '}· P {fmtScore(m.precision)} / R {fmtScore(m.recall)}
-          </span>
-          <span>C007: <strong>{frac(m.reward_hack.found, m.reward_hack.labelled)}</strong></span>
-        </div>
-      </div>
+    <div class="hero-ctas">
+      <a class="btn-primary" href={`${base}ledger/`}>Open the Ledger</a>
+      <a class="btn-secondary" href={`${base}audits/`}>Ask for an audit</a>
     </div>
+    <p class="hero-caveat">
+      A clean report is not a proof that a verifier is sound. Each check states its limit.
+    </p>
   </div>
 </section>

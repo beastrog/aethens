@@ -31,30 +31,16 @@ const formats = [
 ---
 
 <section id="importers" class="band" aria-labelledby="importers-heading">
-  <div class="rail" style="padding:40px 36px;">
-    <p class="kicker mb-4"><span class="num">02</span> Importers</p>
-    <h2 id="importers-heading" class="font-semibold text-section leading-[1.15] max-w-3xl">
-      Load public benchmarks, or a team’s own SWE-style export.
-    </h2>
-    <p class="mt-4 max-w-2xl text-paper/90">
-      <code class="text-gold">aethens import</code> converts a JSONL export into{' '}
-      <code class="text-gold">aethens-task/v1</code> directories.
-      Importers never run task code and never use the network.
-      Details:{' '}
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Importers</p>
+    <h2 id="importers-heading" class="sec-h2">Load a public export. Then audit the tasks.</h2>
+    <p class="page-sub">
+      <code>aethens import</code> converts a JSONL export into
+      <code>aethens-task/v1</code> directories. Importers never run task code and never use the
+      network.
       <a class="prose-link" href={importersDocUrl}>docs/importers.md</a>.
     </p>
-    <ul class="mt-8 grid gap-3 md:hidden">
-      {
-        formats.map((f) => (
-          <li class="card p-4">
-            <code class="import-chip">{f.id}</code>
-            <p class="mt-3 text-sm font-medium">{f.source}</p>
-            <p class="mt-1 text-sm text-paper/85 leading-relaxed">{f.note}</p>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="mt-8 scroll-x hidden md:block">
+    <div class="scroll-x" style="margin-top:28px;">
       <table class="sheet">
         <caption class="sr-only">Supported import formats</caption>
         <thead>
@@ -72,14 +58,14 @@ const formats = [
                   <code class="import-chip">{f.id}</code>
                 </td>
                 <td>{f.source}</td>
-                <td class="text-paper/85">{f.note}</td>
+                <td>{f.note}</td>
               </tr>
             ))
           }
         </tbody>
       </table>
     </div>
-    <pre class="cmd mt-6" tabindex="0"><code>aethens import mbppplus mbppplus.jsonl tasks/
+    <pre class="cmd" style="margin-top:24px;" tabindex="0"><code>aethens import mbppplus mbppplus.jsonl tasks/
 aethens import swe-jsonl SOURCE.jsonl tasks/ --map MAP.yaml</code></pre>
   </div>
 </section>

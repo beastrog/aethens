@@ -1,165 +1,133 @@
 /* ==========================================================================
-   aethens.dev — "Precision Instrument" Design Tokens
-   Theme: Carbon-Slate + Signal-Cyan (Dark default, crisp Spec-Sheet Light)
-   Drop-in for website/src/styles/tokens.css (imported by global.css)
+   Aethens — night observatory
+   Deep obsidian canvas, glacier/cobalt rim light, editorial type.
    ========================================================================== */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* --- Surfaces --- */
-  --bg-canvas: #07090d;
-  --bg-surface: #0d1117;
-  --bg-elevated: #121821;
-  --bg-inset: #05070a;
-  --bg-hover: #161e29;
+  --bg-canvas: #05070b;
+  --bg-surface: #080b12;
+  --bg-elevated: #0c121c;
+  --bg-inset: #03050a;
+  --bg-hover: #101826;
 
-  /* --- Structural Hairlines (1px architectural rails & dividers) --- */
-  --border-subtle: rgba(226, 232, 240, 0.06);
-  --border: rgba(226, 232, 240, 0.08);
-  --border-strong: rgba(226, 232, 240, 0.16);
-  --border-focus: #38bdf8;
-  --grid-line: rgba(226, 232, 240, 0.035);
+  --border-subtle: rgba(186, 206, 226, 0.06);
+  --border: rgba(186, 206, 226, 0.1);
+  --border-strong: rgba(186, 206, 226, 0.18);
+  --border-focus: #7aa3c7;
+  --grid-line: rgba(186, 206, 226, 0.03);
 
-  /* --- Typography Ink --- */
-  --ink-primary: #f1f5f9;      /* 17.8:1 on #07090d */
-  --ink-secondary: #94a3b8;    /* 7.5:1 on #07090d */
-  --ink-muted: #64748b;        /* 4.6:1 on #07090d (large/mono metadata) */
-  --ink-inverse: #07090d;
+  --ink-primary: #e8eef6;
+  --ink-secondary: #a7b4c4;
+  --ink-muted: #738194;
+  --ink-inverse: #05070b;
 
-  /* --- Signature Accent: Signal Cyan --- */
-  --accent: #38bdf8;           /* 10.1:1 on #07090d */
-  --accent-strong: #0ea5e9;    /* 7.4:1 on #07090d */
-  --accent-hover: #7dd3fc;
-  --accent-tint: rgba(56, 189, 248, 0.12);
-  --accent-border: rgba(56, 189, 248, 0.30);
+  /* Glacier / cobalt rim. Used sparingly: links, check ids, the horizon. */
+  --accent: #7aa3c7;
+  --accent-strong: #4d7ea8;
+  --accent-hover: #9bbad6;
+  --accent-tint: rgba(122, 163, 199, 0.1);
+  --accent-border: rgba(122, 163, 199, 0.28);
 
-  /* --- Semantic Verification Status (strictly for check/ledger verdicts) --- */
-  --status-pass: #34d399;
-  --status-pass-bg: rgba(52, 211, 153, 0.10);
-  --status-pass-border: rgba(52, 211, 153, 0.28);
+  --status-pass: #7dba9a;
+  --status-pass-bg: rgba(125, 186, 154, 0.1);
+  --status-pass-border: rgba(125, 186, 154, 0.28);
 
-  --status-fail: #f87171;
-  --status-fail-bg: rgba(248, 113, 113, 0.10);
-  --status-fail-border: rgba(248, 113, 113, 0.28);
+  --status-fail: #d98989;
+  --status-fail-bg: rgba(217, 137, 137, 0.1);
+  --status-fail-border: rgba(217, 137, 137, 0.28);
 
-  --status-warn: #fbbf24;
-  --status-warn-bg: rgba(251, 191, 36, 0.10);
-  --status-warn-border: rgba(251, 191, 36, 0.28);
+  --status-warn: #c9b07a;
+  --status-warn-bg: rgba(201, 176, 122, 0.1);
+  --status-warn-border: rgba(201, 176, 122, 0.28);
 
-  --status-info: #94a3b8;
-  --status-info-bg: rgba(148, 163, 184, 0.10);
-  --status-info-border: rgba(148, 163, 184, 0.24);
+  --status-info: #8b9aab;
+  --status-info-bg: rgba(139, 154, 171, 0.1);
+  --status-info-border: rgba(139, 154, 171, 0.24);
 
-  /* --- Typography Families --- */
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* --- Type Scale --- */
-  --text-display: clamp(2.5rem, 4.5vw, 3.75rem);   /* 40px -> 60px */
-  --text-h1: clamp(2rem, 3.2vw, 2.75rem);          /* 32px -> 44px */
-  --text-h2: clamp(1.5rem, 2.2vw, 2rem);           /* 24px -> 32px */
-  --text-h3: 1.125rem;                             /* 18px */
-  --text-lead: 1.0625rem;                          /* 17px */
-  --text-body: 0.9375rem;                          /* 15px */
-  --text-sm: 0.875rem;                             /* 14px */
-  --text-xs: 0.75rem;                              /* 12px */
-  --text-micro: 0.6875rem;                         /* 11px */
+  --text-display: clamp(3.1rem, 7.4vw, 6.15rem);
+  --text-h1: clamp(2.35rem, 4.6vw, 3.6rem);
+  --text-h2: clamp(1.7rem, 2.8vw, 2.35rem);
+  --text-h3: 1.2rem;
+  --text-lead: 1.125rem;
+  --text-body: 1rem;
+  --text-sm: 0.9rem;
+  --text-xs: 0.78rem;
+  --text-micro: 0.7rem;
 
-  /* --- Tracking --- */
-  --tracking-display: -0.035em;
-  --tracking-heading: -0.025em;
-  --tracking-body: -0.005em;
+  --tracking-display: -0.032em;
+  --tracking-heading: -0.022em;
+  --tracking-body: 0.002em;
   --tracking-mono: 0em;
-  --tracking-kicker: 0.10em;
+  --tracking-kicker: 0.16em;
 
-  /* --- Layout & Architectural Grid --- */
-  --container-max: 1180px;
-  --container-pad: 24px;
-  --nav-height: 56px;
-  --section-py: 88px;
-  --section-py-sm: 56px;
+  --container-max: 1120px;
+  --container-pad: 28px;
+  --nav-height: 64px;
+  --section-py: 104px;
+  --section-py-sm: 64px;
 
-  /* --- Radii (crisp, machined — no pill cards) --- */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
   --radius-pill: 9999px;
 
-  /* --- Elevation (hairline-first, zero blurry glow) --- */
   --shadow-none: none;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-card: none;
 
-  /* --- Motion --- */
   --ease-instrument: cubic-bezier(0.2, 0, 0, 1);
-  --dur-fast: 120ms;
-  --dur-base: 180ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
 }
 
-/* ==========================================================================
-   Light Mode — Crisp Technical Spec Sheet
-   ========================================================================== */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #ffffff;
-  --bg-inset: #f1f5f9;
-  --bg-hover: #f1f5f9;
+  --bg-canvas: #f3efe6;
+  --bg-surface: #faf7f1;
+  --bg-elevated: #fffdf8;
+  --bg-inset: #e8e2d6;
+  --bg-hover: #ebe6db;
 
-  --border-subtle: rgba(15, 23, 42, 0.06);
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --border-focus: #0284c7;
-  --grid-line: rgba(15, 23, 42, 0.045);
+  --border-subtle: rgba(18, 22, 28, 0.06);
+  --border: rgba(18, 22, 28, 0.1);
+  --border-strong: rgba(18, 22, 28, 0.18);
+  --border-focus: #2f5f86;
+  --grid-line: rgba(18, 22, 28, 0.04);
 
-  --ink-primary: #0f172a;      /* 17.4:1 on #f8fafc */
-  --ink-secondary: #475569;    /* 7.3:1 on #f8fafc */
-  --ink-muted: #64748b;        /* 4.6:1 on #ffffff */
-  --ink-inverse: #ffffff;
+  --ink-primary: #14181e;
+  --ink-secondary: #3d4754;
+  --ink-muted: #5c6774;
+  --ink-inverse: #f3efe6;
 
-  --accent: #0284c7;           /* 4.6:1 on #ffffff / 4.5:1 on #f8fafc */
-  --accent-strong: #0369a1;    /* 6.1:1 on #ffffff */
-  --accent-hover: #0369a1;
-  --accent-tint: rgba(2, 132, 199, 0.08);
-  --accent-border: rgba(2, 132, 199, 0.25);
+  --accent: #2f5f86;
+  --accent-strong: #244a6a;
+  --accent-hover: #1d3d58;
+  --accent-tint: rgba(47, 95, 134, 0.08);
+  --accent-border: rgba(47, 95, 134, 0.24);
 
-  --status-pass: #059669;
-  --status-pass-bg: rgba(5, 150, 105, 0.08);
-  --status-pass-border: rgba(5, 150, 105, 0.25);
+  --status-pass: #1f7a52;
+  --status-pass-bg: rgba(31, 122, 82, 0.08);
+  --status-pass-border: rgba(31, 122, 82, 0.24);
 
-  --status-fail: #dc2626;
-  --status-fail-bg: rgba(220, 38, 38, 0.08);
-  --status-fail-border: rgba(220, 38, 38, 0.25);
+  --status-fail: #b42323;
+  --status-fail-bg: rgba(180, 35, 35, 0.08);
+  --status-fail-border: rgba(180, 35, 35, 0.24);
 
-  --status-warn: #d97706;
-  --status-warn-bg: rgba(217, 119, 6, 0.09);
-  --status-warn-border: rgba(217, 119, 6, 0.26);
+  --status-warn: #8a6a1f;
+  --status-warn-bg: rgba(138, 106, 31, 0.09);
+  --status-warn-border: rgba(138, 106, 31, 0.24);
 
-  --status-info: #475569;
-  --status-info-bg: rgba(71, 85, 105, 0.08);
-  --status-info-border: rgba(71, 85, 105, 0.22);
-
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-/* ==========================================================================
-   Utility Primitives (optional drop-in helpers alongside Tailwind v4)
-   ========================================================================== */
-.aethens-rail {
-  max-width: var(--container-max);
-  margin-inline: auto;
-  border-inline: 1px solid var(--border);
-}
-
-.aethens-blueprint {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
+  --status-info: #3d4754;
+  --status-info-bg: rgba(61, 71, 84, 0.08);
+  --status-info-border: rgba(61, 71, 84, 0.2);
 }
 
 .tabular {
@@ -177,7 +145,7 @@
   font-size: var(--text-micro);
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1px solid transparent;
   font-variant-numeric: tabular-nums;

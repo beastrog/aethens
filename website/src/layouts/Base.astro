@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
-import { DOMAIN_LIVE, intendedSiteUrl } from "../config/site";
+import { DOMAIN_LIVE, intendedSiteUrl, pagesSiteUrl } from "../config/site";
+import { assetUrl } from "../lib/asset";
 
 interface Props {
   title: string;
@@ -9,6 +10,8 @@ interface Props {
 const { title, description } = Astro.props;
 const canonicalOrigin = DOMAIN_LIVE ? intendedSiteUrl : "https://beastrog.github.io";
 const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
+const publicOrigin = DOMAIN_LIVE ? intendedSiteUrl : pagesSiteUrl;
+const ogImage = new URL(assetUrl("images/hero-horizon.jpg"), `${publicOrigin}/`).href;
 ---
 
 <!doctype html>
@@ -17,18 +20,20 @@ const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#07090d" />
+    <meta name="theme-color" content="#05070b" />
     <meta name="color-scheme" content="dark light" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
     <link rel="canonical" href={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <link rel="icon" href={`${import.meta.env.BASE_URL}brand/favicon.svg`} type="image/svg+xml" />
-    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href={assetUrl("brand/favicon.svg")} type="image/svg+xml" />
+    <link rel="icon" href={assetUrl("favicon.svg")} type="image/svg+xml" />
     <title>{title}</title>
     <script is:inline>
       (function () {
@@ -58,7 +63,7 @@ const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
           theme === "light" ? "Switch to dark theme" : "Switch to light theme",
         );
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#07090d");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f3efe6" : "#05070b");
       };
       syncThemeButton();
       themeButton?.addEventListener("click", () => {

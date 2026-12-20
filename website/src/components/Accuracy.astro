@@ -15,14 +15,14 @@ const cats = Object.entries(m.reward_hack.per_category) as [
 ][];
 ---
 
-<section id="accuracy" class="border-t border-line py-20 sm:py-28" aria-labelledby="accuracy-heading">
-  <div class="wrap">
-    <p class="kicker mb-5"><span class="num">03</span> Published accuracy</p>
-    <h2 id="accuracy-heading" class="font-serif italic font-semibold text-section leading-[1.1] max-w-3xl">
+<section id="accuracy" class="band" aria-labelledby="accuracy-heading">
+  <div class="rail" style="padding:56px 0 72px;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Published accuracy</p>
+    <h2 id="accuracy-heading" class="sec-h2">
       Numbers you can regenerate, including the weak ones.
     </h2>
-    <p class="mt-6 max-w-2xl text-paper/90">
-      The brand claim is accuracy you can verify. Both benches below were generated from JSON
+    <p class="page-sub">
+      Both benches below were generated from JSON
       checked into the repository. The figures on this page are produced at site build time from
       those files, not typed in by hand. The internal bench is labelled {m.label}; the external
       bench is labelled {x.label}. Sources:{' '}
@@ -42,7 +42,7 @@ const cats = Object.entries(m.reward_hack.per_category) as [
     </p>
 
     <div class="mt-16">
-      <h3 class="font-serif italic text-3xl">Internal bench</h3>
+      <h3 class="sec-h2">Internal bench</h3>
       <p class="mt-3 max-w-2xl text-sm text-muted">
         {m.tasks} self-authored tasks ({m.controls} clean controls, {m.defective} with planted
         defects). aethens {m.tool_version}, seed {m.seed}, budget {m.budget}. {m.label}.
@@ -126,7 +126,7 @@ const cats = Object.entries(m.reward_hack.per_category) as [
     </div>
 
     <div class="mt-16">
-      <h3 class="font-serif italic text-3xl">Reward-hacking probes (C007)</h3>
+      <h3 class="sec-h2">Reward-hacking probes (C007)</h3>
       <p class="mt-3 max-w-2xl text-sm text-muted">
         Scored separately. Each task lists the probe categories that should get through its
         verifier. {m.label}.
@@ -172,7 +172,7 @@ const cats = Object.entries(m.reward_hack.per_category) as [
     </div>
 
     <div class="mt-16 border border-warn/40 bg-warn/5 p-6 sm:p-8">
-      <h3 class="font-serif italic text-3xl">External bench — and the weak number</h3>
+      <h3 class="sec-h2">External bench — and the weak number</h3>
       <p class="mt-3 max-w-2xl text-sm text-paper/85">
         The internal bench can only show that Aethens finds defects its authors planted. The
         external bench runs Aethens on public tasks it did not write, and judges C004 with an
@@ -215,7 +215,7 @@ const cats = Object.entries(m.reward_hack.per_category) as [
       {
         x.c004.unconfirmed_breakdown && (
           <div class="mt-8">
-            <h4 class="font-serif italic text-2xl">Where the {x.c004.unconfirmed} unconfirmed survivors went</h4>
+            <h4 class="sec-h2" style="font-size:1.4rem;">Where the {x.c004.unconfirmed} unconfirmed survivors went</h4>
             <p class="mt-3 max-w-2xl text-sm text-paper/85">
               Hand labels of the same run. Precision and recall are unchanged.
               (a) equivalent: {x.c004.unconfirmed_breakdown.equivalent}.
@@ -259,7 +259,7 @@ const cats = Object.entries(m.reward_hack.per_category) as [
     </div>
 
     <div class="mt-16">
-      <h3 class="font-serif italic text-3xl">How to reproduce</h3>
+      <h3 class="sec-h2">How to reproduce</h3>
       <p class="mt-3 max-w-2xl text-sm text-muted">
         From a checkout of{' '}
         <a class="prose-link" href="https://github.com/beastrog/aethens">beastrog/aethens</a>,

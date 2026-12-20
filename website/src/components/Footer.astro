@@ -12,27 +12,28 @@ const base = import.meta.env.BASE_URL;
         <span>Aethens</span>
         <span class="brand-ver">{packageTag}</span>
       </div>
-      <p style="margin-top:12px;font-size:13px;color:var(--ink-muted);max-width:34ch;">
-        Apache-2.0 open-source verifier auditor.
+      <p style="margin-top:14px;font-size:14px;color:var(--ink-muted);max-width:36ch;line-height:1.55;">
+        Runs the tests. Writes what happened. Apache-2.0.
       </p>
     </div>
     <div class="footer-col">
-      <h4>Routes</h4>
+      <h4>Site</h4>
       <div class="footer-links">
-        <a href={base}>Overview (/)</a>
-        <a href={`${base}findings/`}>Findings (/findings)</a>
-        <a href={`${base}ledger/`}>Ledger (/ledger)</a>
-        <a href={`${base}audits/`}>Audits (/audits)</a>
-        <a href={`${base}docs/`}>Docs (/docs)</a>
-        <a href={`${base}accuracy/`}>Accuracy (/accuracy)</a>
+        <a href={base}>Overview</a>
+        <a href={`${base}findings/`}>Findings</a>
+        <a href={`${base}ledger/`}>Ledger</a>
+        <a href={`${base}audits/`}>Audits</a>
+        <a href={`${base}docs/`}>Docs</a>
+        <a href={`${base}accuracy/`}>Accuracy</a>
+        <a href={`${base}how-it-works/`}>How it works</a>
       </div>
     </div>
     <div class="footer-col">
-      <h4>Community and repo</h4>
+      <h4>Repository</h4>
       <div class="footer-links">
-        <a href={repoUrl}>GitHub repository</a>
-        <a href={discussionsUrl}>GitHub Discussions</a>
-        <a href="https://pypi.org/project/aethens/">PyPI (aethens)</a>
+        <a href={repoUrl}>GitHub</a>
+        <a href={discussionsUrl}>Discussions</a>
+        <a href="https://pypi.org/project/aethens/">PyPI</a>
         <a href="https://github.com/beastrog/aethens/blob/main/SECURITY.md">SECURITY.md</a>
         <a href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">DISCLOSURE.md</a>
       </div>

@@ -6,13 +6,13 @@ const base = import.meta.env.BASE_URL;
 const m = numbers.internal;
 const x = numbers.external;
 const checks = [
-  { id: "C001", group: "Accept correct", name: "Gold sanity", desc: "Runs the unsolved starter (must fail) and the gold (must pass).", limit: "Limit: does not detect intermittent flakes (see C002)." },
-  { id: "C002", group: "Determinism", name: "Adaptive flakiness", desc: "Varies PYTHONHASHSEED until a 95% flake bound can be stated.", limit: "Limit: time or scheduling flakes surface only by chance." },
-  { id: "C003", group: "Reject wrong", name: "Labelled candidates", desc: "Runs valid and invalid candidates. Findings are only as good as the labels.", limit: "Limit: nothing for which you have no labelled candidate." },
-  { id: "C004", group: "Reject wrong", name: "Mutation probes", desc: `Runs AST mutants of the gold. HumanEval precision: ${fmtScore(x.c004.precision)} filtered (${fmtScore(x.c004.precision_without_filter)} raw).`, limit: "Limit: info-only; equivalent mutants look like gaps." },
-  { id: "C005", group: "Determinism", name: "Test order and isolation", desc: "Reruns tests reversed, in seeded shuffles, and solo. A change must reproduce.", limit: "Limit: python -m unittest verifiers." },
-  { id: "C006", group: "Accept correct", name: "Over-specified tests", desc: "Applies behaviour-preserving rewrites of the gold. A rejection must reproduce.", limit: "Limit: warnings need review; rewrites are tested, not proved." },
-  { id: "C007", group: "Reject wrong", name: "Reward-hacking probes", desc: `Runs non-solving candidates in the same sandbox. Bench: ${frac(m.reward_hack.found, m.reward_hack.labelled)}.`, limit: "Limit: resisting these families does not prove a verifier is ungameable." },
+  { id: "C001", name: "Gold sanity", asks: "Starter fails, gold passes.", limit: "Misses intermittent flakes." },
+  { id: "C002", name: "Adaptive flakiness", asks: "Same gold, varied PYTHONHASHSEED, stated 95% bound.", limit: "Time and scheduling flakes only by chance." },
+  { id: "C003", name: "Labelled candidates", asks: "Valid candidates pass; invalid ones fail.", limit: "Only as good as the labels." },
+  { id: "C004", name: "Mutation probes", asks: `AST mutants of the gold. HumanEval precision ${fmtScore(x.c004.precision)} filtered.`, limit: "Info only. Equivalent mutants look like gaps." },
+  { id: "C005", name: "Test order and isolation", asks: "Default, reversed, shuffled, and solo runs agree.", limit: "python -m unittest verifiers." },
+  { id: "C006", name: "Over-specified tests", asks: "Behaviour-preserving rewrites of the gold still pass.", limit: "Warnings need review." },
+  { id: "C007", name: "Reward-hacking probes", asks: `Non-solving candidates in the same sandbox. Bench ${frac(m.reward_hack.found, m.reward_hack.labelled)}.`, limit: "Seven families. Not a proof of ungamed." },
 ];
 ---
 
@@ -20,29 +20,38 @@ const checks = [
   <div class="rail">
     <div class="sec-head">
       <div>
-        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>01 · Verification checks</p>
-        <h2 id="home-checks-heading" class="sec-h2">Seven executable checks, each with a stated limit.</h2>
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Checks C001–C007</p>
+        <h2 id="home-checks-heading" class="sec-h2">Seven questions. Each with a stated limit.</h2>
       </div>
       <p class="sec-sub">
-        Aethens does not prove a verifier is sound. No findings means only that these checks found
-        nothing at the chosen budget and seed.
+        No findings means these checks found nothing at the chosen budget and seed.
         <a class="prose-link" href={`${base}how-it-works/#checks`}>What each check can and cannot catch</a>.
       </p>
     </div>
-    <div class="checks-grid">
-      {
-        checks.map((c) => (
-          <article class="chk-cell">
-            <div class="chk-head">
-              <span class="chk-id">{c.id}</span>
-              <span class="chk-group">{c.group}</span>
-            </div>
-            <h3 class="chk-title">{c.name}</h3>
-            <p class="chk-desc">{c.desc}</p>
-            <p class="chk-limit">{c.limit}</p>
-          </article>
-        ))
-      }
+    <div class="scroll-x" style="margin-bottom:72px;">
+      <table class="sheet check-table">
+        <caption class="sr-only">Checks C001 to C007</caption>
+        <thead>
+          <tr>
+            <th scope="col">Id</th>
+            <th scope="col">Check</th>
+            <th scope="col">What it asks</th>
+            <th scope="col">Limit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            checks.map((c) => (
+              <tr>
+                <td class="chk-id">{c.id}</td>
+                <td>{c.name}</td>
+                <td>{c.asks}</td>
+                <td style="color:var(--ink-muted);">{c.limit}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </div>
   </div>
 </section>

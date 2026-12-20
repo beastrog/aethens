@@ -4,32 +4,29 @@ import { packageTag, packageVersion } from "../config/site";
 const base = import.meta.env.BASE_URL;
 const links = [
   { href: `${base}how-it-works/`, title: "How it works", text: "The problem, checks C001–C007, and a real report." },
-  { href: `${base}findings/`, title: "Findings", text: "Terminal-Bench 2, SWE-bench, DeepSWE, django__django-10097, and EvalPlus." },
-  { href: `${base}accuracy/`, title: "Accuracy", text: "Planted-defect bench, HumanEval, and the comparison table." },
-  { href: `${base}docs/`, title: "Docs", text: "Install, first audit, importers, and the task format." },
-  { href: `${base}audits/`, title: "Audits", text: "What an audit covers, local execution, and how to get in touch." },
-  { href: `${base}docs/action/`, title: "GitHub Action", text: `beastrog/aethens@${packageTag}, inputs, and a workflow example.` },
-  { href: `${base}roadmap/`, title: "Roadmap", text: `What ${packageVersion} is, and what is not available yet.` },
+  { href: `${base}findings/`, title: "Findings", text: "Terminal-Bench 2, SWE-bench, DeepSWE, django__django-10097, EvalPlus." },
+  { href: `${base}accuracy/`, title: "Accuracy", text: "Planted-defect bench, HumanEval, comparison table." },
+  { href: `${base}docs/`, title: "Docs", text: "Install, first audit, importers, task format." },
+  { href: `${base}audits/`, title: "Audits", text: "What an audit covers, and how to get in touch." },
+  { href: `${base}docs/action/`, title: "GitHub Action", text: `beastrog/aethens@${packageTag}.` },
+  { href: `${base}roadmap/`, title: "Roadmap", text: `What ${packageVersion} is, and what is not available.` },
   { href: `${base}docs/faq/`, title: "FAQ", text: "Isolation, limits, and what a clean report does not mean." },
 ];
 ---
 
 <section class="band" aria-labelledby="more-heading">
-  <div class="rail" style="padding:40px 36px;">
-    <h2 id="more-heading" class="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-gold">
-      Read the detail
-    </h2>
-    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="rail" style="padding:56px 0 72px;">
+    <h2 id="more-heading" class="kicker">Read the detail</h2>
+    <div class="evidence-list" style="margin-top:20px;">
       {
         links.map((l) => (
-          <li class="reveal lift card">
-            <a class="block p-5 h-full" href={l.href}>
-              <span class="text-xl font-semibold tracking-[-0.02em] text-paper">{l.title}</span>
-              <span class="mt-2 block text-sm text-muted leading-relaxed">{l.text}</span>
-            </a>
-          </li>
+          <a class="ev-row" href={l.href} style="text-decoration:none;">
+            <span class="ev-bench">{l.title}</span>
+            <span class="ev-body" style="margin:0;">{l.text}</span>
+            <span class="ev-issue">Open</span>
+          </a>
         ))
       }
-    </ul>
+    </div>
   </div>
 </section>

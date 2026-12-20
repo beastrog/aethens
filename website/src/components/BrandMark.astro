@@ -2,12 +2,13 @@
 interface Props {
   size?: number;
 }
-const { size = 18 } = Astro.props;
+const { size = 20 } = Astro.props;
 ---
 
 <!--
   Split Gate mark. Path data matches website/public/brand/logo-mark.svg.
-  Fills follow the theme: dark uses #F1F5F9 / #38BDF8, light uses #0F172A / #0284C7.
+  Fills follow the night-observatory palette: porcelain / glacier on dark,
+  ink / cobalt on light. Geometry is unchanged.
 -->
 <svg
   class="brand-mark"

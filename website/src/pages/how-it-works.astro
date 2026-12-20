@@ -11,26 +11,18 @@ const base = import.meta.env.BASE_URL;
   title="How it works — Aethens"
   description="Why verifier bugs matter, what checks C001–C007 can and cannot catch, and a real Aethens report."
 >
-  <section class="border-b border-line" aria-labelledby="how-heading">
-    <div class="wrap py-16 sm:py-20">
-      <p class="kicker mb-5"><span>How it works</span></p>
-      <h1 id="how-heading" class="font-serif italic font-semibold text-section leading-[1.1] max-w-3xl">
-        A CLI and a GitHub Action that run the verifier.
-      </h1>
-      <div class="mt-6 max-w-2xl space-y-4 text-paper/90">
-        <p>
-          Aethens is an open-source Python CLI and GitHub Action that audits the verifiers of RL
-          environments and code-task benchmarks by running them in a Docker sandbox. Every finding
-          comes with evidence and a one-line repro command. The checks themselves have published
-          precision and recall you can reproduce.
-        </p>
-        <p>
-          After {packageVersion} is published, <code class="text-gold">pip install aethens</code> installs {packageVersion}. No LLMs, no network access for task code, no telemetry, no hosted
-          service yet. Install instructions are on the{' '}
-          <a class="prose-link" href={`${base}docs/`}>docs</a> page. The Action is documented
-          separately.
-        </p>
-      </div>
+  <section class="band" aria-labelledby="how-heading">
+    <div class="rail page-head">
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>How it works</p>
+      <h1 id="how-heading" class="page-h1">A CLI and a GitHub Action that run the verifier.</h1>
+      <p class="page-sub">
+        Aethens audits the verifiers of RL environments and code-task benchmarks by running them
+        in a Docker sandbox. Every finding comes with evidence and a one-line repro command.
+        Version {packageVersion}. <code>pip install aethens</code> installs the published package.
+        No LLMs, no network for task code, no telemetry, no hosted service.
+        Install notes:
+        <a class="prose-link" href={`${base}docs/`}>docs</a>.
+      </p>
     </div>
   </section>
   <Problem />

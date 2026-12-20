@@ -8,32 +8,31 @@ const base = import.meta.env.BASE_URL;
   title="Findings — Aethens"
   description="Published findings on Terminal-Bench 2, SWE-bench Verified, Datacurve DeepSWE, django__django-10097, and EvalPlus. Each was confirmed with a live harness run."
 >
-  <section class="band aethens-blueprint">
+  <section class="band">
     <div class="rail page-head">
       <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Findings · harness confirmation</p>
       <h1 class="page-h1">What we reported, after checking it with their harness.</h1>
       <p class="page-sub">
         These notes name defects in other people’s benchmarks. Each published result was confirmed
-        with that benchmark’s own harness, not with Aethens’ grader. The policy for confirmed and
-        unverified findings is
+        with that benchmark’s own harness, not with Aethens’ grader. Policy:
         <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>.
-        Harness commands, and what is not in the repository, are in
+        Commands:
         <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/reproduce-findings.md">docs/reproduce-findings.md</a>.
-        The generated public record, with disclosure dates and reproduce commands, is the
+        Generated record:
         <a class="prose-link" href={`${base}ledger/`}>Ledger</a>.
       </p>
     </div>
   </section>
   <FindingsStrip />
   <section class="band">
-    <div class="rail page-head">
+    <div class="rail prose-block">
       <h2 id="terminal-bench-2" class="sec-h2">Terminal-Bench 2</h2>
       <p class="page-sub">
         A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with
         Terminal-Bench’s own harness. Public report:
         <a class="prose-link" href="https://github.com/harbor-framework/terminal-bench-2/issues/107">terminal-bench-2 issue #107</a>.
       </p>
-      <h2 id="swe-bench" class="sec-h2" style="margin-top:36px;">SWE-bench Verified</h2>
+      <h2 id="swe-bench" class="sec-h2" style="margin-top:40px;">SWE-bench Verified</h2>
       <p class="page-sub">
         Wrong patches were graded resolved on 9 instances: 8 test gaps across 4 repositories
         (sphinx-doc, astropy, django, and pydata/xarray), plus a log-parser bug on
@@ -49,7 +48,7 @@ const base = import.meta.env.BASE_URL;
         authenticated is graded resolved. That is a gap in the instance tests, not a Django
         security issue.
       </p>
-      <h2 id="deepswe" class="sec-h2" style="margin-top:36px;">Datacurve DeepSWE</h2>
+      <h2 id="deepswe" class="sec-h2" style="margin-top:40px;">Datacurve DeepSWE</h2>
       <p class="page-sub">
         Two confirmed true positives at commit
         <code>0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea</code>:
@@ -60,7 +59,7 @@ const base = import.meta.env.BASE_URL;
         <code>reward.json</code> results, and limits are in
         <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md">docs/deepswe-audit.md</a>.
       </p>
-      <h2 id="swe-bench-django-10097" class="sec-h2" style="margin-top:36px;">SWE-bench Verified, django__django-10097</h2>
+      <h2 id="swe-bench-django-10097" class="sec-h2" style="margin-top:40px;">SWE-bench Verified, django__django-10097</h2>
       <p class="page-sub">
         This gold-fail was already reported in
         <a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/issues/267">SWE-bench #267</a>,
@@ -76,7 +75,7 @@ const base = import.meta.env.BASE_URL;
         Prior reports, root cause, image digest, and the official harness command are in
         <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md">docs/swebench-verified-django-10097.md</a>.
       </p>
-      <h2 id="evalplus" class="sec-h2" style="margin-top:36px;">EvalPlus MBPP+ and HumanEval+</h2>
+      <h2 id="evalplus" class="sec-h2" style="margin-top:40px;">EvalPlus MBPP+ and HumanEval+</h2>
       <p class="page-sub">
         19 confirmed findings: 16 on MBPP+ and 3 on HumanEval+. 14 surviving mutants also pass
         official <code>evalplus==0.3.1</code> base and plus. 4 MBPP+ defects are Hugging Face
