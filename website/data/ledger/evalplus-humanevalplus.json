@@ -1,0 +1,71 @@
+{
+  "schema": "aethens-ledger/v1",
+  "generated_by": "website/scripts/ledger.py",
+  "id": "evalplus-humanevalplus",
+  "benchmark": "EvalPlus HumanEval+",
+  "version_or_commit": "d32357cf319e50e9c8d8dab5ea876c72b0fd321b",
+  "audit_date": "2026-12-20",
+  "tasks_audited": 164,
+  "tasks_audited_note": "All 164 HumanEval+ tasks in the pinned Hugging Face export were audited. 3 confirmed true positives are named here. This page does not claim that HumanEval+ has no other defects.",
+  "findings": [
+    {
+      "class": "official-surviving-mutant",
+      "count": 2,
+      "interval": null,
+      "interval_note": "No precision, recall, or interval for HumanEval+ is stated here.",
+      "summary": "C004 mutants accepted by the Hugging Face export tests and by official evalplus==0.3.1 base and plus.",
+      "source": "docs/REAL_WORLD_RESULTS.md",
+      "instances": [
+        "HumanEval/90",
+        "HumanEval/129"
+      ]
+    },
+    {
+      "class": "gold-fails",
+      "count": 1,
+      "interval": null,
+      "interval_note": "No precision, recall, or interval for HumanEval+ is stated here.",
+      "summary": "HumanEval/32 export check rejects every solution, including the reference. Already public upstream. Official evalplus==0.3.1 also graded the reference fail on 2026-12-20.",
+      "source": "docs/REAL_WORLD_RESULTS.md",
+      "instances": [
+        "HumanEval/32"
+      ]
+    }
+  ],
+  "disclosure": {
+    "status": "public",
+    "already_publicly_disclosed": false,
+    "private_notice_date": null,
+    "public_date": "2026-12-20",
+    "public_url": "https://github.com/beastrog/aethens/blob/main/docs/REAL_WORLD_RESULTS.md"
+  },
+  "verification": {
+    "live_verified": true,
+    "verified_on": "2026-12-20",
+    "commit_sha": "d32357cf319e50e9c8d8dab5ea876c72b0fd321b",
+    "harness": "upstream",
+    "image_digests": {
+      "HumanEval/90": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "HumanEval/129": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "HumanEval/32": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295"
+    },
+    "image_digests_note": "Locally built image digest on the 2026-12-20 verification host: `sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295`."
+  },
+  "tool_version": "Aethens 0.2.0 Hugging Face export audits, plus official evalplus==0.3.1 (python -m evalplus.evaluate), HumanEvalPlus v0.1.10.",
+  "known_misses": [
+    "HumanEval/32 was already public upstream in evalplus/evalplus issues 125, 253, and 334.",
+    "already_publicly_disclosed is false because this Aethens write-up was not previously published in this repository.",
+    "On 2026-12-20, official evalplus==0.3.1 also graded the HumanEval/32 reference fail on base and plus.",
+    "C004 with the D-065 + D-087 filter reported 5 HumanEval+ survivors, of which 2 were hand-checked true positives.",
+    "This page does not claim that HumanEval+ has no other defects.",
+    "A clean Aethens report is not a proof that a verifier is sound."
+  ],
+  "reproduce": {
+    "doc": "docs/REAL_WORLD_RESULTS.md",
+    "commands": "uv run python bench/external/fetch.py\ndocker build -t aethens-evalplus:py3.12 bench/real/images/evalplus\nuv run aethens import humanevalplus bench/external/data/HumanEvalPlus.jsonl /tmp/aethens-he --only HumanEval/32\nuv run aethens audit /tmp/aethens-he/heplus-32 --check C001 --seed 0 --budget standard\npython -m pip install evalplus==0.3.1\npython -m evalplus.evaluate --dataset humaneval --samples samples.jsonl"
+  },
+  "sources": [
+    "docs/REAL_WORLD_RESULTS.md",
+    "docs/DISCLOSURE.md"
+  ]
+}

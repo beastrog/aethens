@@ -1,0 +1,97 @@
+{
+  "schema": "aethens-ledger/v1",
+  "generated_by": "website/scripts/ledger.py",
+  "id": "evalplus-mbppplus",
+  "benchmark": "EvalPlus MBPP+",
+  "version_or_commit": "b2d74c91837c3f2a20c1299ae98133cbe7cfa077",
+  "audit_date": "2026-12-20",
+  "tasks_audited": 378,
+  "tasks_audited_note": "All 378 MBPP+ tasks in the pinned Hugging Face export were audited. 16 confirmed true positives are named here. This page does not claim that MBPP+ has no other defects.",
+  "findings": [
+    {
+      "class": "official-surviving-mutant",
+      "count": 12,
+      "interval": null,
+      "interval_note": "No precision, recall, or interval for MBPP+ is stated here.",
+      "summary": "C004 mutants accepted by the Hugging Face export tests and by official evalplus==0.3.1 base and plus.",
+      "source": "docs/REAL_WORLD_RESULTS.md",
+      "instances": [
+        "Mbpp/9",
+        "Mbpp/20",
+        "Mbpp/100",
+        "Mbpp/123",
+        "Mbpp/129",
+        "Mbpp/133",
+        "Mbpp/166",
+        "Mbpp/286",
+        "Mbpp/577",
+        "Mbpp/751",
+        "Mbpp/760",
+        "Mbpp/763"
+      ]
+    },
+    {
+      "class": "export-only-surviving-mutant",
+      "count": 4,
+      "interval": null,
+      "interval_note": "No precision, recall, or interval for MBPP+ is stated here.",
+      "summary": "C004 mutants accepted by the Hugging Face export tests. Official evalplus==0.3.1 rejects these mutants.",
+      "source": "docs/REAL_WORLD_RESULTS.md",
+      "instances": [
+        "Mbpp/737",
+        "Mbpp/787",
+        "Mbpp/794",
+        "Mbpp/589"
+      ]
+    }
+  ],
+  "disclosure": {
+    "status": "public",
+    "already_publicly_disclosed": false,
+    "private_notice_date": null,
+    "public_date": "2026-12-20",
+    "public_url": "https://github.com/beastrog/aethens/blob/main/docs/REAL_WORLD_RESULTS.md"
+  },
+  "verification": {
+    "live_verified": true,
+    "verified_on": "2026-12-20",
+    "commit_sha": "b2d74c91837c3f2a20c1299ae98133cbe7cfa077",
+    "harness": "upstream",
+    "image_digests": {
+      "Mbpp/9": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/20": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/100": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/123": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/129": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/133": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/166": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/286": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/577": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/751": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/760": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/763": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/737": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/787": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/794": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295",
+      "Mbpp/589": "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295"
+    },
+    "image_digests_note": "Locally built image digest on the 2026-12-20 verification host: `sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295`."
+  },
+  "tool_version": "Aethens 0.2.0 Hugging Face export audits, plus official evalplus==0.3.1 (python -m evalplus.evaluate), MbppPlus v0.2.0.",
+  "known_misses": [
+    "4 of the 16 confirmed MBPP+ findings are Hugging Face export-only; official evalplus==0.3.1 rejects those mutants.",
+    "Mbpp/760 and Mbpp/787 overlap upstream evalplus/evalplus#336, which reports plus suites passed by a constant function. The confirmed findings named here are different defects.",
+    "already_publicly_disclosed is false because this Aethens write-up was not previously published in this repository.",
+    "C004 with the D-065 + D-087 filter reported 17 MBPP+ survivors and kept 8 of 16 hand-checked true positives.",
+    "This page does not claim that MBPP+ has no other defects.",
+    "A clean Aethens report is not a proof that a verifier is sound."
+  ],
+  "reproduce": {
+    "doc": "docs/REAL_WORLD_RESULTS.md",
+    "commands": "uv run --no-project --with pyarrow python bench/real/fetch_real.py mbppplus\ndocker build -t aethens-evalplus:py3.12 bench/real/images/evalplus\nuv run aethens import mbppplus bench/real/data/mbppplus.jsonl /tmp/aethens-mbpp --only 9\nuv run aethens audit /tmp/aethens-mbpp/mbpp-9 --check C001 --check C004 --seed 0 --budget standard\npython -m pip install evalplus==0.3.1\npython -m evalplus.evaluate --dataset mbpp --samples samples.jsonl"
+  },
+  "sources": [
+    "docs/REAL_WORLD_RESULTS.md",
+    "docs/DISCLOSURE.md"
+  ]
+}

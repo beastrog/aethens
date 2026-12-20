@@ -69,6 +69,8 @@ def test_ledger_script_and_page_exist() -> None:
     assert (LEDGER_DIR / "swe-bench-issue-733.json").is_file()
     assert (LEDGER_DIR / "deepswe-audit.json").is_file()
     assert (LEDGER_DIR / "swebench-verified-django-10097.json").is_file()
+    assert (LEDGER_DIR / "evalplus-mbppplus.json").is_file()
+    assert (LEDGER_DIR / "evalplus-humanevalplus.json").is_file()
 
 
 def test_committed_json_matches_generator_output(tmp_path: Path) -> None:
@@ -206,6 +208,72 @@ def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
     for instance in finding["instances"]:
         assert instance in digests
         assert str(digests[instance]).startswith("sha256:")
+
+
+def test_evalplus_entries_use_only_verified_audit_facts() -> None:
+    audit = (REPO / "docs" / "REAL_WORLD_RESULTS.md").read_text(encoding="utf-8")
+    by_id = {str(entry["id"]): entry for entry in _entries()}
+    mbpp = by_id["evalplus-mbppplus"]
+    humaneval = by_id["evalplus-humanevalplus"]
+    public_url = "https://github.com/beastrog/aethens/blob/main/docs/REAL_WORLD_RESULTS.md"
+    digest = "sha256:c6c485c592f8dbfe1bb7a97530dde236d9df9be92866a51391ffc5a3655fa295"
+
+    assert mbpp["benchmark"] == "EvalPlus MBPP+"
+    assert mbpp["version_or_commit"] == "b2d74c91837c3f2a20c1299ae98133cbe7cfa077"
+    assert mbpp["tasks_audited"] == 378
+    mbpp_disclosure = mbpp["disclosure"]
+    assert isinstance(mbpp_disclosure, dict)
+    assert mbpp_disclosure["public_url"] == public_url
+    mbpp_findings = mbpp["findings"]
+    assert isinstance(mbpp_findings, list) and len(mbpp_findings) == 2
+    mbpp_by_class = {}
+    for item in mbpp_findings:
+        assert isinstance(item, dict)
+        mbpp_by_class[str(item["class"])] = item
+    assert mbpp_by_class["official-surviving-mutant"]["count"] == 12
+    assert mbpp_by_class["export-only-surviving-mutant"]["count"] == 4
+    mbpp_verification = mbpp["verification"]
+    assert isinstance(mbpp_verification, dict)
+    assert mbpp_verification["commit_sha"] == "b2d74c91837c3f2a20c1299ae98133cbe7cfa077"
+    mbpp_digests = mbpp_verification["image_digests"]
+    assert isinstance(mbpp_digests, dict)
+    for instance in (
+        "Mbpp/9",
+        "Mbpp/20",
+        "Mbpp/589",
+        "Mbpp/787",
+    ):
+        assert instance in mbpp_digests
+        assert mbpp_digests[instance] == digest
+        assert instance in audit
+
+    assert humaneval["benchmark"] == "EvalPlus HumanEval+"
+    assert humaneval["version_or_commit"] == "d32357cf319e50e9c8d8dab5ea876c72b0fd321b"
+    assert humaneval["tasks_audited"] == 164
+    he_disclosure = humaneval["disclosure"]
+    assert isinstance(he_disclosure, dict)
+    assert he_disclosure["public_url"] == public_url
+    he_findings = humaneval["findings"]
+    assert isinstance(he_findings, list) and len(he_findings) == 2
+    he_by_class = {}
+    for item in he_findings:
+        assert isinstance(item, dict)
+        he_by_class[str(item["class"])] = item
+    assert he_by_class["official-surviving-mutant"]["instances"] == [
+        "HumanEval/90",
+        "HumanEval/129",
+    ]
+    assert he_by_class["gold-fails"]["instances"] == ["HumanEval/32"]
+    he_verification = humaneval["verification"]
+    assert isinstance(he_verification, dict)
+    assert he_verification["live_verified"] is True
+    assert he_verification["harness"] == "upstream"
+    assert "HumanEval/32" in audit
+    assert "evalplus==0.3.1" in audit
+    # DeepSWE entry from #74 stays published.
+    assert "deepswe-audit" in by_id
+    # SWE-bench Verified django-10097 entry from #75 stays published.
+    assert "swebench-verified-django-10097" in by_id
 
 
 def test_django_10097_entry_uses_only_verified_official_facts() -> None:

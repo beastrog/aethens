@@ -35,9 +35,10 @@ The write-up for the notices the maintainer has already sent is the Findings sec
 and <https://beastrog.github.io/aethens/findings/>. The generated public record is
 <https://beastrog.github.io/aethens/ledger/>. It covers a Terminal-Bench 2 full-reward result,
 [SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733), the
-confirmed DeepSWE findings in [deepswe-audit.md](deepswe-audit.md), and the confirmed
+confirmed DeepSWE findings in [deepswe-audit.md](deepswe-audit.md), the confirmed
 SWE-bench Verified gold-fail on `django__django-10097` in
-[swebench-verified-django-10097.md](swebench-verified-django-10097.md). That instance was already
+[swebench-verified-django-10097.md](swebench-verified-django-10097.md), and the confirmed
+EvalPlus findings in [REAL_WORLD_RESULTS.md](REAL_WORLD_RESULTS.md). That instance was already
 publicly reported in SWE-bench issues #267, #487, and #496; the write-up credits those reports
 (D-097). The harness commands for the Terminal-Bench 2 and SWE-bench notices are in
 [reproduce-findings.md](reproduce-findings.md).

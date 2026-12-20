@@ -99,6 +99,8 @@ files = [
   "bench/real/run_real.py",
   "bench/real/t1_swebench.py",
   "bench/real/verify_c004.py",
+  "bench/real/reproduce_verdicts.py",
+  "bench/real/tally_results.py",
   "bench/tbench/convert_tb2.py",
   "bench/tbench/run_tb2.py",
   "bench/tbench/harbor_coverage.py",
