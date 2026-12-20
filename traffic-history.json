@@ -131,14 +131,18 @@
     "2026-12-18": {
       "count": 4,
       "uniques": 1
+    },
+    "2026-12-19": {
+      "count": 7,
+      "uniques": 2
     }
   },
   "all_time": {
-    "count": 366,
-    "uniques": 155
+    "count": 373,
+    "uniques": 157
   },
   "window_14d": {
-    "count": 73,
+    "count": 80,
     "uniques": 13
   }
 }
