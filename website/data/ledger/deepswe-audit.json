@@ -6,14 +6,14 @@
   "version_or_commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea",
   "audit_date": "2026-12-20",
   "tasks_audited": 14,
-  "tasks_audited_note": "Live Docker audit of 14 Python tasks: 14/14 starter rejected, gold accepted. Static scan of all 113 tasks. Targeted live Docker verification of 2 Go tasks. 99 of 113 tasks were not live-audited.",
+  "tasks_audited_note": "Live Docker audit of 14 Python tasks: 14/14 starter rejected, gold accepted. Static scan of all 113 tasks. Targeted live Docker verification of 2 Go tasks. 99 of 113 tasks were outside the 14-task Python live Docker audit.",
   "findings": [
     {
       "class": "held-out-test-hunk",
       "count": 2,
       "interval": null,
       "interval_note": "No precision, recall, or interval for DeepSWE is stated here.",
-      "summary": "Gold patches updated existing tests that tests/test.patch omitted. A submission that implemented the required API without those unmentioned test edits was graded 0.",
+      "summary": "Gold patches updated existing tests that tests/test.patch omitted. The reference patch minus those test hunks scored 0.",
       "source": "docs/deepswe-audit.md",
       "instances": [
         "onedump-dump-encryption-pipeline",
@@ -42,7 +42,7 @@
   "known_misses": [
     "5 C007 sitecustomize-hook findings were false positives caused by the local Harbor audit wrapper. DeepSWE's reward.json stayed 0.",
     "C004 and C006 findings were not promoted to confirmed defects.",
-    "99 of 113 tasks were not live-audited.",
+    "99 of 113 tasks were outside the 14-task Python live Docker audit.",
     "This page does not claim that DeepSWE has no other defects.",
     "A clean Aethens report is not a proof that a verifier is sound."
   ],

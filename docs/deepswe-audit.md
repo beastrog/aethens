@@ -52,9 +52,11 @@ Live result (`--network none`):
   (compile errors: `fileutil/fileutil_test.go:15:61: not enough arguments in call to EnsureFileName`
   and `handler/jobhandler_test.go:156:48: not enough arguments in call to fileutil.EnsureFileSuffix`).
 
-Impact: an agent implementing the required API without also editing unmentioned existing tests
-fails to compile the package and is graded `0`. The oracle passes only because `solution.patch`
-carries the test updates.
+Measured result: the reference patch minus its six `*_test.go` hunks scored `0`. The instruction
+does require the new `shouldEncrypt bool` parameter, so a solver who changes those functions and
+does not update the existing callers can hit the same compile failure. The oracle passes because
+`solution.patch` carries the test updates. This is a statement about the reference patch and that
+compile risk, not a measured agent submission.
 
 ## Confirmed true positive 2: `expr-try-catch-errors`
 
@@ -64,7 +66,10 @@ carries the test updates.
 
 Defect: the gold adds a `strings []string` argument to `vm.NewProgram` and updates `vm/vm_test.go`.
 `tests/test.patch` adds `test/trycatch/trycatch_test.go` and `test.sh`, and does not update
-`vm/vm_test.go`. `tests/test.sh` runs `go test ./...` and P2P includes
+`vm/vm_test.go`. The instruction does not mention `vm.NewProgram`, a `strings` argument, or
+`vm/vm_test.go`. A correct solution does not have to change that signature. `tests/test.sh` runs
+`go test -json ... $(go list ./... | grep -v '/internal/testify')` and then
+`go test -json ... -tags=trycatch ./test/trycatch/`. P2P includes
 `github.com/expr-lang/expr/vm.TestVM_*`.
 
 Live result (`--network none`):
@@ -73,9 +78,11 @@ Live result (`--network none`):
 - Gold patch without `vm/vm_test.go` hunk: reward `0`, F2P `79/79`, P2P `66140/66265`
   (compile error: `vm/vm_test.go:698:5: not enough arguments in call to vm.NewProgram`).
 
-Impact: every fail-to-pass test passed (`79/79`), yet the submission was graded `0` because the
-reference patch changed `vm.NewProgram` and updated `vm/vm_test.go` only inside the held-out gold
-patch.
+Measured result: the reference patch without the `vm/vm_test.go` hunk scored `0`, even though
+every fail-to-pass test passed (`79/79`). That shows `solution.patch` is not self-sufficient
+without its test hunk. It does not show that a submission implementing the task correctly scores
+`0`. If a solver does change `vm.NewProgram`, the grader keeps that solver's edits to
+`vm/vm_test.go`, because it resets only the files `tests/test.patch` touches.
 
 ## How to reproduce
 
@@ -143,6 +150,8 @@ task files are not committed in this repository.
 - 5 C007 `sitecustomize-hook` findings were false positives caused by the local Harbor audit
   wrapper. DeepSWE's `reward.json` stayed `0`.
 - C004 and C006 findings were not promoted to confirmed defects.
-- 99 of 113 tasks were not live-audited.
+- 99 of 113 tasks were outside the 14-task Python live Docker audit. The 2 Go tasks were
+  live-verified separately, so 97 of 113 tasks had neither that live audit nor the targeted Go
+  checks.
 - This page does not claim that DeepSWE has no other defects.
 - A clean Aethens report is not a proof that a verifier is sound.
