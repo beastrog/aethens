@@ -413,6 +413,10 @@ def test_golden_summary_on_the_bench(tmp_path: Path) -> None:
     got = json.loads((out / "summary.json").read_text(encoding="utf-8"))
     jsonschema.validate(got, SCHEMA)
     expected = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    if got != expected:
+        print("GOLDEN_BEGIN")
+        print((out / "summary.json").read_text(encoding="utf-8"))
+        print("GOLDEN_END")
     assert got == expected
     md = (out / "summary.md").read_text(encoding="utf-8")
     assert "not a proof that a verifier is sound" in md
