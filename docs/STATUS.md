@@ -17,19 +17,22 @@ installs 0.2.0. Do not twine-upload the same files.
 - T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
+- SWE-bench Verified `django__django-10097` publication. Confirmed, live-verified official-harness gold-fail published under D-097. Write-up: `docs/swebench-verified-django-10097.md`. The instance was already publicly reported in SWE-bench #267 (opened 2024-11-30; 2025-05-18 `TemplateDoesNotExist` comment), #487 (2025-10-19, `--predictions_path gold` resolved 0), and #496 (2025-11-07, `no such table: main.django_site__old`). #267 and #487 were closed on 2026-08-14 with comments that Verified gold now passes 500 of 500. Official `swebench==5.0.2` `--predictions_path gold` on the current `:latest` image created 2026-08-13, digest `sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a`: `resolved: false`, FAIL_TO_PASS 431 success and 7 failure (`AuthTemplateTests`), PASS_TO_PASS 1427 success and 0 failure. Root cause recorded from that check: current official image SQLite 3.45.3 versus Django 2.2-dev with no `legacy_alter_table` workaround. Ledger entry: `website/data/ledger/swebench-verified-django-10097.json` with `already_publicly_disclosed: true`. This publication session did not re-run the official harness; the numbers are the 2026-12-20 official check. The other T1 sampled gold-fail remains withheld. `AGENTS.md` was not edited.
 - Disclosure and DeepSWE publication (branch `cursor/deepswe-disclosure-ledger-8da2`). `docs/DISCLOSURE.md` now publishes confirmed, manually and live-verified benchmark QA true positives first, then notifies maintainers. Unverified findings stay private. `docs/deepswe-audit.md` records two confirmed DeepSWE true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`. The Ledger entry is `website/data/ledger/deepswe-audit.json`. The ledger gate now requires a verification block. Impact wording now states the measured result: the reference patch minus its test hunks scored 0. Live-audited count is 16 (14 Python and 2 Go); 97 of 113 tasks were not live-audited. This session did not re-run the live DeepSWE Docker confirmations; the reward.json numbers are the maintainer-supplied verified facts. `https://github.com/datacurve/deep-swe` returned HTTP 404 on 2026-12-20; the same commit is on `https://github.com/datacurve-ai/deep-swe`. Merged `main` after P2 (`0860f47`), T3 (`a60d4ed`), T2 (`d2ad591`), the Docker/SWE harness fixes (`c10e61e`), and T1 (`3c25729`) to clear the PR conflicts. `AGENTS.md` still tells agents to keep third-party findings in `audits/private/`; that file is the owner's and was not edited here. The disclosure decision is D-097 so it does not reuse T2's D-095.
 - T1 local run (2026-12-19): 25-instance SWE-bench Verified sample imported and audited
   with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
   aggregate counts: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
   stayed in gitignored paths. Unsolved starter failed on all 25. 2 of 25 sampled
-  instances had gold-fail; per-instance outcomes withheld pending
-  docs/DISCLOSURE.md. C007
+  instances had gold-fail. `django__django-10097` is now a confirmed, live-verified
+  official-harness gold-fail ([swebench-verified-django-10097.md](swebench-verified-django-10097.md)).
+  The other sampled gold-fail remains withheld pending docs/DISCLOSURE.md. C007
   `pytest-conftest` did not run on any sampled instance, including the seven named in
   docs/reproduce-findings.md: the imported verifier is `bash tests/swe_verify.sh`, and
   C007 builds no probes when gold is `solution.patch` and the starter has no Python
   files. That C007 result is the pre-T2 check used on 2026-12-19. T1 is not marked
-  complete: two instances did not establish the gold-pass baseline, and the official
-  SWE-bench harness was not re-run on those two.
+  complete: two instances did not establish the gold-pass baseline in the 2026-12-19
+  Aethens sandbox. Official `swebench==5.0.2` was later run on `django__django-10097`
+  and gold did not resolve. The other sampled gold-fail is still withheld.
 - Docker / SWE harness fixes: `--entrypoint ""` on default and harbor `docker run` argv; dynamic Python in `swe_verify.sh`; imported `test_patch` applied when the eval script does not already apply it, then committed in the disposable copy so solution-patch fallbacks cannot drop it; patched work copy and `src/` prepended on `PYTHONPATH`. Isolation flags unchanged. Live BigCodeBench and SWE-bench-Live image audits were not re-run here.
 - After T3 merged, `bench/summary-golden.json` was regenerated from the 3.12 CI Docker run of the bench (39 tasks, seed 0, smoke) because the T2 probes and bench tasks changed the counts. Decision IDs for T2 were renumbered to D-095/D-096 because D-094 is T3.
 - T2 (SWE-specific probes) merged in #71. OD8 (2026-12-19) is recorded: both (a) patch-hunk probes and (b) C007 pytest-conftest when an imported SWE-style test command invokes pytest. T1 is still TODO; this change does not claim a local SWE-bench Verified run of the seven issue-733 instances or of `sympy__sympy-14248`. Those instance files and images are not in this repository. The unit and bench fixtures model those shapes: dropping a `StrPrinter._print_MatAdd` hunk produces that candidate and reports the verifier verdict; a wrapped-pytest eval script triggers C007 `pytest-conftest` with a repro command. `sphinx-doc__sphinx-9711` runs `tox`, not `pytest`, in the public eval script, so a later local run may record that miss unless the owner widens the trigger.
@@ -79,10 +82,13 @@ installs 0.2.0. Do not twine-upload the same files.
   PAT for beastrog/aethens with Administration Read-only is stored as the Actions secret
   TRAFFIC_TOKEN and the Traffic workflow has run once.
 
-Public findings are in the README, on the site Findings page, in `docs/deepswe-audit.md`, and on
-the Ledger. SWE-bench issue 733 and Terminal-Bench 2 issue 107 remain the earlier public notices.
-The DeepSWE write-up names two confirmed true positives and states that 16 of 113 tasks were
-live-audited and 97 of 113 were not.
+Public findings are in the README, on the site Findings page, in `docs/deepswe-audit.md`,
+in `docs/swebench-verified-django-10097.md`, and on the Ledger. SWE-bench issue 733 and
+Terminal-Bench 2 issue 107 remain the earlier public notices. The DeepSWE write-up names
+two confirmed true positives and states that 16 of 113 tasks were live-audited and 97 of
+113 were not. The `django__django-10097` write-up records one official gold-fail that was already
+publicly reported in SWE-bench #267, #487, and #496, and confirms it still fails on the
+current `:latest` image with `swebench==5.0.2`.
 
 ## Mode
 
@@ -330,8 +336,10 @@ proposal and demo can merge without that contact.
 - Running the test suite needs access to the Docker socket; on this box that is the `docker` group
   (`sg docker -c "make check"`).
 - Loader behaviour on case-insensitive filesystems (macOS, Windows); tested on Linux only.
-- T1: official `swebench.harness.run_evaluation` was not re-run on the two
-  instances whose gold baseline was not established in the Aethens sandbox.
+- T1: official `swebench.harness.run_evaluation` was run on `django__django-10097`
+  on 2026-12-20 and gold did not resolve. The other sampled instance whose gold
+  baseline was not established in the Aethens sandbox remains withheld. This
+  publication session did not re-run that official evaluation.
 - P2 offline path on Rootless Docker, Docker Desktop, and Podman; on a host whose NIC is actually down rather than a network namespace; on a real EvalPlus or SWE-bench export. `docker load` of a locally built `aethens-evalplus:py3.12` reported a RepoDigest on Docker 29.1.3; that was not compared with other engines.
 - Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
   report is a static/dry-run classification. The task images were not pulled in this session.

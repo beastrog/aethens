@@ -89,4 +89,11 @@ export const findings = {
     summary:
       "Two confirmed true positives at commit 0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea. In both tasks the gold patch updated existing tests that tests/test.patch omitted, and the reference patch minus those test hunks scored 0.",
   },
+  django10097: {
+    title: "django__django-10097",
+    issueLabel: "django__django-10097 gold-fail",
+    href: "https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md",
+    summary:
+      "Already publicly reported. Official swebench==5.0.2 with --predictions_path gold still does not resolve django__django-10097 on the current :latest image created 2026-08-13.",
+  },
 } as const;

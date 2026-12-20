@@ -729,7 +729,7 @@ html[data-theme="light"] .brand-mark .blade-right {
 
 .evidence-strip {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
 }
 .ev-card {
   padding: 28px 36px;
@@ -737,8 +737,11 @@ html[data-theme="light"] .brand-mark .blade-right {
   flex-direction: column;
   gap: 10px;
 }
-.ev-card:not(:last-child) {
+.ev-card:nth-child(odd) {
   border-right: 1px solid var(--border);
+}
+.ev-card:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--border);
 }
 .ev-top {
   display: flex;
@@ -1081,6 +1084,7 @@ h4.font-serif {
     grid-template-columns: 1fr;
   }
   .hero-left,
+  .ev-card:nth-child(odd),
   .ev-card:not(:last-child),
   .dual-pane:first-child,
   .spec-toc,

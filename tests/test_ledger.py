@@ -68,6 +68,7 @@ def test_ledger_script_and_page_exist() -> None:
     assert (LEDGER_DIR / "terminal-bench-2-issue-107.json").is_file()
     assert (LEDGER_DIR / "swe-bench-issue-733.json").is_file()
     assert (LEDGER_DIR / "deepswe-audit.json").is_file()
+    assert (LEDGER_DIR / "swebench-verified-django-10097.json").is_file()
 
 
 def test_committed_json_matches_generator_output(tmp_path: Path) -> None:
@@ -205,6 +206,64 @@ def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
     for instance in finding["instances"]:
         assert instance in digests
         assert str(digests[instance]).startswith("sha256:")
+
+
+def test_django_10097_entry_uses_only_verified_official_facts() -> None:
+    audit = (REPO / "docs" / "swebench-verified-django-10097.md").read_text(encoding="utf-8")
+    by_id = {str(entry["id"]): entry for entry in _entries()}
+    entry = by_id["swebench-verified-django-10097"]
+    assert entry["benchmark"] == "SWE-bench Verified"
+    assert entry["version_or_commit"] == SWE_COMMIT
+    assert entry["audit_date"] == "2026-12-20"
+    assert entry["tasks_audited"] == 1
+    disclosure = entry["disclosure"]
+    assert isinstance(disclosure, dict)
+    assert disclosure["status"] == "public"
+    assert disclosure["public_url"] == (
+        "https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md"
+    )
+    assert disclosure["already_publicly_disclosed"] is True
+    findings = entry["findings"]
+    assert isinstance(findings, list) and len(findings) == 1
+    finding = findings[0]
+    assert isinstance(finding, dict)
+    assert finding["count"] == 1
+    assert finding["instances"] == ["django__django-10097"]
+    for needle in (
+        "django__django-10097",
+        "sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a",
+        "swebench==5.0.2",
+        "--predictions_path gold",
+        "FAIL_TO_PASS`: 431 success, 7 failure",
+        "PASS_TO_PASS`: 1427 success, 0 failure",
+        "SQLite 3.45.3",
+        "legacy_alter_table",
+        "test_PasswordResetView (auth_tests.test_templates.AuthTemplateTests)",
+        "https://github.com/SWE-bench/SWE-bench/issues/267",
+        "https://github.com/SWE-bench/SWE-bench/issues/487",
+        "https://github.com/SWE-bench/SWE-bench/issues/496",
+        "docker tag swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:",
+        "D-097",
+    ):
+        assert needle in audit
+    verification = entry["verification"]
+    assert isinstance(verification, dict)
+    assert verification["live_verified"] is True
+    assert verification["harness"] == "upstream"
+    assert verification["commit_sha"] == SWE_COMMIT
+    digests = verification["image_digests"]
+    assert isinstance(digests, dict)
+    assert (
+        digests["django__django-10097"]
+        == "sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a"
+    )
+    reproduce = entry["reproduce"]
+    assert isinstance(reproduce, dict)
+    commands = str(reproduce["commands"])
+    assert "--predictions_path gold" in commands
+    assert "--instance_ids django__django-10097" in commands
+    assert "docker tag swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:" in commands
+    assert "fetch_real.py swebench-verified" in commands
 
 
 def test_page_reads_json_and_does_not_hardcode_finding_counts() -> None:
