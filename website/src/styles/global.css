@@ -380,6 +380,23 @@ article[id],
   color: var(--ink-primary);
 }
 
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
+}
+.brand-mark .blade-left {
+  fill: #f1f5f9;
+}
+.brand-mark .blade-right {
+  fill: #38bdf8;
+}
+html[data-theme="light"] .brand-mark .blade-left {
+  fill: #0f172a;
+}
+html[data-theme="light"] .brand-mark .blade-right {
+  fill: #0284c7;
+}
+
 .brand-ver {
   font-family: var(--font-mono);
   font-size: 11px;
