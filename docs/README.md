@@ -26,6 +26,7 @@ Guides and generated records for [Aethens](https://github.com/beastrog/aethens),
 | [quickstarts/faq-data-privacy.md](quickstarts/faq-data-privacy.md) | Whether any data leaves the machine |
 | [task-format.md](task-format.md) | The `aethens-task/v1` directory layout Aethens reads |
 | [report-schema.json](report-schema.json) | The `aethens-report/v2` report schema |
+| [summary-schema.json](summary-schema.json) | The `aethens-summary/v1` batch summary schema |
 | [EXTERNAL_BENCH.md](EXTERNAL_BENCH.md) | External-bench method, ground truth, and generated results (HumanEval / HumanEval+) |
 | [../bench/external/README.md](../bench/external/README.md) | How to fetch, convert, and rerun the external bench |
 

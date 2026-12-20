@@ -35,6 +35,8 @@ def test_required_files_exist() -> None:
         "docs/DISCLOSURE.md",
         "docs/task-format.md",
         "docs/report-schema.json",
+        "docs/summary-schema.json",
+        "bench/summary-golden.json",
         ".github/ISSUE_TEMPLATE/bug_report.yml",
         ".github/ISSUE_TEMPLATE/feature_request.yml",
         ".github/ISSUE_TEMPLATE/false_positive.yml",

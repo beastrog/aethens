@@ -88,5 +88,9 @@ adding that would change `aethens-report/v2`. The CLI prints the counts on stder
 aethens: 1000 tasks (980 from cache, 20 ran) jobs=4
 ```
 
+A batch summary (`aethens-summary/v1`) is built from the finished report when `--summary-out` is
+set. It omits `started_at` and `duration_s`, so a run resumed from the cache writes the same
+`summary.json` and `summary.md` as a clean run. The report schema stays `aethens-report/v2`.
+
 The directory entry of the rename is not fsynced. A process kill after `os.replace` returns keeps
 the entry. A sudden power loss could theoretically drop the last rename.
