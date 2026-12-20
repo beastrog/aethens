@@ -4,6 +4,12 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+### Fixed
+- Docker runner: `DockerRunner.build_argv` now passes `--entrypoint ""` for the default and harbor profiles so an image `ENTRYPOINT` (for example `bigcodebench/bigcodebench-evaluate`) cannot intercept the verifier command. Isolation flags are unchanged. An image ENTRYPOINT that only prepared the environment (conda activate, PATH) is also skipped; the verifier command must be self-contained.
+- SWE harness: `swe_verify.sh` resolves Python from `/opt/miniconda3/envs/testbed/bin/python`, `/opt/miniconda3/bin/python`, `python3`, then `python`, instead of hardcoding `/opt/miniconda3/bin/python`. SWE-bench-Live images that only ship `python3` can start the harness.
+- SWE importer and harness: imported tasks keep `test_patch` as `tests/swe_test.patch`. The harness applies it before the test command when the eval script does not already contain that patch, matching SWE-bench-Live evaluation, then commits that tree in the disposable copy so a later `git checkout -- .` during solution-patch fallbacks cannot drop it. Official SWE-bench eval scripts that already apply `test_patch` are left unchanged.
+- SWE harness: the patched disposable copy and `copy/src` go first on `PYTHONPATH`, so an editable install of `/testbed` cannot shadow the candidate or gold tree.
+
 ### Added
 - CLI: `aethens audit --summary-out DIR` writes `summary.json` and `summary.md` (`aethens-summary/v1`). Summary files are written only when that flag is set. The summary lists tasks audited and skipped, findings per check and severity, the share of tasks with at least one error finding with a 95% Clopper-Pearson interval, and a KEEP/FIX/DROP verdict per task (OD7). It records tool version, seed and budget, and states that a clean result is not a proof that a verifier is sound. The per-task report stays `aethens-report/v2`. Schema: `docs/summary-schema.json`.
 - Docs: `docs/OFFLINE.md` is the air-gapped path: collect wheels and `docker save` images while connected, then install with `pip --no-index`, `docker load`, `aethens import`, `aethens audit`, and summarise the `aethens-report/v2` JSON. There is no `aethens summarize` command on this tree. `tests/test_offline.py` runs that path with no index; when the kernel allows it, the subprocesses run in a network namespace. A missing image hint now mentions `docker load` as well as `docker pull`. Audit isolation is unchanged.

@@ -20,6 +20,7 @@ _FLAGS = (
     "--security-opt no-new-privileges",
     "--pull never",
     "--workdir /work",
+    '--entrypoint ""',
     "--label",
     "aethens.run=1",
     "65534:65534",

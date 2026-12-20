@@ -2,8 +2,9 @@
 
 Import MBPP+, HumanEval+, or BigCodeBench records into `aethens-task/v1`
 directories and audit them. MBPP+ and HumanEval+ share one local image.
-BigCodeBench import works; auditing those tasks on the official evaluation
-image does not, on this checkout (see below).
+BigCodeBench import works. The official evaluation image sets an ENTRYPOINT;
+the runner clears it with `--entrypoint ""` so the imported verifier command
+runs (see below).
 
 Needs Python 3.11+, Docker, and a clone of this repository. `pip install aethens`
 installs the published 0.2.0 package, which does not include `aethens import`.
@@ -83,15 +84,13 @@ The imported directory is `bcb-0`. `task.yaml` names
 Pulling that digest is required before any audit (`--pull never`). On
 2026-12-19 the pulled image was 24.8GB on this machine.
 
-Auditing that imported task does not run the imported verifier on this
-checkout. The official image ENTRYPOINT is
-`python3 -m bigcodebench.evaluate`. `DockerRunner.build_argv` appends the task
-command (`python -m unittest discover -s tests`) after the image name and does
-not pass `--entrypoint`. C001 on `bcb-0` exited 1 with that evaluate CLI's
-usage error (`run_codegen() got an unexpected keyword argument 'm'`). Import
-is usable. An audit of BigCodeBench through the official image is not a
-working path until the image entrypoint and the runner agree. That change
-would touch the Docker invocation, so it is out of scope for this docs page.
+The official image ENTRYPOINT is `python3 -m bigcodebench.evaluate`.
+`DockerRunner.build_argv` passes `--entrypoint ""` and then the task command
+(`python -m unittest discover -s tests`), so that entrypoint cannot intercept
+the verifier. Isolation flags are unchanged. On 2026-12-19, before that runner
+change, C001 on `bcb-0` exited 1 with the evaluate CLI's usage error
+(`run_codegen() got an unexpected keyword argument 'm'`). A live BigCodeBench
+audit on the official image was not re-run after the runner change.
 
 ## After the report
 
