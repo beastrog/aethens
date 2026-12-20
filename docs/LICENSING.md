@@ -63,12 +63,14 @@ The marketing site is also Apache-2.0 (`website/LICENSE` is the same official te
 | @fontsource/newsreader | 5.3.1 | OFL-1.1 | font |
 | puppeteer-core | 26.1.0 | Apache-2.0 | local screenshots (dev) |
 
-The 343 locked npm packages are almost all MIT, Apache-2.0, ISC, BSD, 0BSD, BlueOak-1.0.0, or CC0-1.0. Two families need a closer look and do not change the licence of Aethens itself:
+The 323 locked npm packages (counted from `website/package-lock.json` on 2026-12-20, excluding the root package) are almost all MIT, Apache-2.0, ISC, BSD, 0BSD, BlueOak-1.0.0, or CC0-1.0. Two families need a closer look and do not change the licence of Aethens itself:
 
 - **lightningcss** (1.33.0, and its platform packages) is MPL-2.0. Tailwind uses it at build time to generate CSS. The built CSS is not an MPL-covered source file.
 - **sharp** (pulled by Astro for optional image optimisation) depends on **@img/sharp-libvips-***, which is LGPL-3.0-or-later (some Windows/wasm builds also Apache-2.0 and MIT). These are optional native binaries used on the machine that *builds* the site. They are not shipped in the Aethens Python package, and a static Pages deploy should not include the libvips binaries. If you redistribute a container or installer that includes `sharp` / libvips, LGPL-3.0 obligations apply to those binaries (offer object files or a way to relink against a modified libvips, and keep the LGPL notices).
 
 The bundled IBM Plex and Newsreader fonts are under the SIL Open Font License 1.1. You may embed them in the site; you may not sell the fonts as a standalone font package, and you must keep the OFL notice when you redistribute the font files.
+
+The three site artworks (`website/public/images/hero-horizon.jpg`, `greek-observatory.jpg`, `aegean-horizon.jpg`) are bespoke AI-generated images created for Aethens. They were committed on `design/horizon-redesign` in `88b374d`, `4b931c7`, and `bda8bb3`, and are distributed under this repository's Apache-2.0 licence.
 
 ## GitHub Actions
 

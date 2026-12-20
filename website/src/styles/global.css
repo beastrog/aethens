@@ -536,7 +536,6 @@ html[data-theme="light"] .brand-mark .blade-right {
 
 .btn-primary,
 .btn-secondary,
-.btn-gold,
 .btn-line {
   display: inline-flex;
   align-items: center;
@@ -551,15 +550,13 @@ html[data-theme="light"] .brand-mark .blade-right {
     border-color var(--dur-fast) var(--ease-instrument),
     color var(--dur-fast) var(--ease-instrument);
 }
-.btn-primary,
-.btn-gold {
+.btn-primary {
   background: var(--ink-primary);
   color: var(--ink-inverse);
   font-weight: 600;
   border: 1px solid var(--ink-primary);
 }
-.btn-primary:hover,
-.btn-gold:hover {
+.btn-primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
   color: var(--ink-inverse);
@@ -654,11 +651,6 @@ html[data-theme="light"] .brand-mark .blade-right {
   background:
     linear-gradient(180deg, rgba(5, 7, 11, 0.78) 0%, rgba(5, 7, 11, 0.42) 38%, rgba(5, 7, 11, 0.55) 68%, rgba(5, 7, 11, 0.92) 100%),
     linear-gradient(90deg, rgba(5, 7, 11, 0.72) 0%, rgba(5, 7, 11, 0.28) 55%, rgba(5, 7, 11, 0.18) 100%);
-}
-html[data-theme="light"] .hero-scrim {
-  background:
-    linear-gradient(180deg, rgba(243, 239, 230, 0.82) 0%, rgba(243, 239, 230, 0.45) 40%, rgba(5, 7, 11, 0.35) 100%),
-    linear-gradient(90deg, rgba(243, 239, 230, 0.7) 0%, rgba(243, 239, 230, 0.2) 100%);
 }
 .hero-copy {
   position: relative;
@@ -914,9 +906,6 @@ html[data-theme="light"] .hero-scrim {
   inset: 0;
   background: linear-gradient(180deg, rgba(5, 7, 11, 0.35) 0%, rgba(5, 7, 11, 0.78) 100%);
 }
-html[data-theme="light"] .closing-scrim {
-  background: linear-gradient(180deg, rgba(243, 239, 230, 0.25) 0%, rgba(5, 7, 11, 0.72) 100%);
-}
 .closing-copy {
   position: relative;
   z-index: 1;
@@ -933,6 +922,56 @@ html[data-theme="light"] .closing-scrim {
   margin-top: 16px;
   max-width: 46ch;
   color: var(--ink-secondary);
+}
+
+/*
+  Photo-backed bands keep a dark scrim in both themes. Light-mode page ink
+  must not land on that photography. These tokens stay light-on-dark so
+  contrast remains at least 7:1 against #05070B.
+*/
+.hero-stage,
+.observatory,
+.closing-stage {
+  --ink-primary: #e8eef6;
+  --ink-secondary: #c5d0dc;
+  --ink-muted: #a7b4c4;
+  --ink-inverse: #05070b;
+  --accent: #9bbad6;
+  --accent-hover: #c5d8ea;
+  --accent-border: rgba(155, 186, 214, 0.45);
+  --border: rgba(232, 238, 246, 0.16);
+  --border-strong: rgba(232, 238, 246, 0.32);
+  --bg-inset: #03050a;
+  --bg-surface: #080b12;
+  color: #e8eef6;
+}
+.observatory-copy {
+  background: #080b12;
+  color: #e8eef6;
+}
+.hero-stage .btn-primary,
+.closing-stage .btn-primary {
+  background: #e8eef6;
+  border-color: #e8eef6;
+  color: #05070b;
+}
+.hero-stage .btn-primary:hover,
+.closing-stage .btn-primary:hover {
+  background: #c5d8ea;
+  border-color: #c5d8ea;
+  color: #05070b;
+}
+.hero-stage .btn-secondary,
+.closing-stage .btn-secondary {
+  border-color: rgba(232, 238, 246, 0.45);
+  color: #e8eef6;
+  background: rgba(5, 7, 11, 0.35);
+}
+.hero-stage .cmd-pill,
+.hero-stage .copy-btn {
+  color: #e8eef6;
+  border-color: rgba(232, 238, 246, 0.32);
+  background: rgba(3, 5, 10, 0.72);
 }
 
 .page-head {
