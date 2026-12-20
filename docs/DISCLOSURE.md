@@ -37,8 +37,10 @@ and <https://beastrog.github.io/aethens/findings/>. The generated public record 
 [SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733), the
 confirmed DeepSWE findings in [deepswe-audit.md](deepswe-audit.md), and the confirmed
 SWE-bench Verified gold-fail on `django__django-10097` in
-[swebench-verified-django-10097.md](swebench-verified-django-10097.md). The harness commands for the
-Terminal-Bench 2 and SWE-bench notices are in [reproduce-findings.md](reproduce-findings.md).
+[swebench-verified-django-10097.md](swebench-verified-django-10097.md). That instance was already
+publicly reported in SWE-bench issues #267, #487, and #496; the write-up credits those reports
+(D-097). The harness commands for the Terminal-Bench 2 and SWE-bench notices are in
+[reproduce-findings.md](reproduce-findings.md).
 The official `swebench==5.0.2` command for `django__django-10097` is on that write-up.
 The ledger build fails if an entry is not marked public, or if it lacks a live-verification
 block with the commit SHA, upstream harness, and recorded image digests.

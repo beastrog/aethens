@@ -4,12 +4,43 @@ Public write-up date: 2026-12-20.
 Verification recorded for publication: 2026-12-20.
 
 This page records one confirmed, manually and live-verified true positive on SWE-bench
-Verified. Official `swebench==5.0.2` with `--predictions_path gold` does not resolve
-`django__django-10097` on the current official image. This write-up did not re-run that
-official evaluation. A clean Aethens report is not a proof that a verifier is sound.
+Verified, published under D-097 and [DISCLOSURE.md](DISCLOSURE.md). The gold-fail on
+`django__django-10097` was already publicly reported. Aethens confirms that official
+`swebench==5.0.2` with `--predictions_path gold` still does not resolve the instance on
+the current official `:latest` image, created `2026-08-13T00:39:08Z`, after
+[SWE-bench/SWE-bench#267](https://github.com/SWE-bench/SWE-bench/issues/267) and
+[SWE-bench/SWE-bench#487](https://github.com/SWE-bench/SWE-bench/issues/487) were closed
+on 2026-08-14 with comments that Verified gold now passes 500 of 500. This page also
+documents the SQLite 3.45.3 `legacy_alter_table` root cause. This write-up did not re-run
+that official evaluation. A clean Aethens report is not a proof that a verifier is sound.
 
 Public record: <https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md>.
 The generated Ledger is <https://beastrog.github.io/aethens/ledger/>.
+
+## Prior public reports
+
+This instance was already named as a gold-fail in upstream SWE-bench issues:
+
+- [SWE-bench/SWE-bench#267](https://github.com/SWE-bench/SWE-bench/issues/267), opened
+  2024-11-30, listed `django__django-10097` among Verified instances whose gold patch did
+  not resolve. A 2025-05-18 comment on that issue reported `TemplateDoesNotExist` failures
+  on this instance.
+- [SWE-bench/SWE-bench#487](https://github.com/SWE-bench/SWE-bench/issues/487), opened
+  2025-10-19, reported `--predictions_path gold` with `Instances resolved: 0` for
+  `django__django-10097`.
+- [SWE-bench/SWE-bench#496](https://github.com/SWE-bench/SWE-bench/issues/496), opened
+  2025-11-07, reported
+  `django.db.utils.OperationalError: no such table: main.django_site__old` on this
+  instance. That issue was closed on 2025-11-10.
+
+On 2026-08-14, #267 and #487 were closed with comments that the SWE-bench Verified gold
+run now passes 500 of 500 on current main, including `django__django-10097`. The official
+image used in the 2026-12-20 check was created `2026-08-13T00:39:08Z`, the day before
+those close comments.
+
+Aethens' contribution is the 2026-12-20 confirmation that gold still does not resolve on
+that current `:latest` image with `swebench==5.0.2`, plus the SQLite 3.45.3
+`legacy_alter_table` root-cause write-up below.
 
 ## Benchmark and harness
 
@@ -199,9 +230,11 @@ outcome did not differ.
 
 ## How to reproduce
 
-Pin the dataset revision and parquet sha256, write the `django__django-10097` row to local
-JSON, pull the official image by the recorded digest, and run official
-`swebench==5.0.2` with `--predictions_path gold`.
+Prerequisite: download the pinned Verified export with
+`uv run --with pyarrow python bench/real/fetch_real.py swebench-verified`. Then write the
+`django__django-10097` row to local JSON, pull the official image by the recorded digest,
+tag that digest as `:latest` so `swebench.harness.run_evaluation` uses the verified image,
+and run official `swebench==5.0.2` with `--predictions_path gold`.
 
 ```sh
 uv run --with pyarrow python bench/real/fetch_real.py swebench-verified
@@ -218,6 +251,7 @@ if len(match) != 1:
 out.write_text(json.dumps(match, indent=2) + "\n", encoding="utf-8")
 PY
 docker pull swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a
+docker tag swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a swebench/sweb.eval.x86_64.django_1776_django-10097:latest
 python -m swebench.harness.run_evaluation \
   --dataset_name /tmp/django-10097-check/dataset.json \
   --split test \
@@ -237,14 +271,21 @@ repository.
 
 ## Limits
 
-- This check used the current `:latest` image digest recorded above. It did not rebuild an
-  older image with SQLite < 3.26, and it did not re-run the Aethens audit in the official
-  confirmation session; Aethens numbers come from the stored T1 gold log dated 2026-12-19,
-  whose F2P/P2P summary matches the official run.
-- Public SWE-bench issue 267 was closed on 2026-08-14 with a claim that Verified gold now
-  passes 500/500. The 2026-12-20 official `swebench` 5.0.2 run on this image digest does
-  not resolve `django__django-10097`. That public claim was not re-tested here beyond this
-  instance.
+- This check used the current `:latest` image digest recorded above. The image was created
+  `2026-08-13T00:39:08Z`. It did not rebuild an older image with SQLite < 3.26, and it did
+  not re-run the Aethens audit in the official confirmation session; Aethens numbers come
+  from the stored T1 gold log dated 2026-12-19, whose F2P/P2P summary matches the official
+  run.
+- Reproduction needs the pinned export from
+  `uv run --with pyarrow python bench/real/fetch_real.py swebench-verified` before the
+  harness command. Pulling by digest does not create the `:latest` tag the harness looks
+  up, so the repro tags that digest as `:latest`.
+- [SWE-bench/SWE-bench#267](https://github.com/SWE-bench/SWE-bench/issues/267) and
+  [SWE-bench/SWE-bench#487](https://github.com/SWE-bench/SWE-bench/issues/487) were closed
+  on 2026-08-14 with comments that Verified gold now passes 500 of 500, including
+  `django__django-10097`. The 2026-12-20 official `swebench` 5.0.2 run on this image
+  digest does not resolve `django__django-10097`. That 500/500 claim was not re-tested
+  here beyond this instance.
 - A clean gold pass on a hypothetical older SQLite image is not claimed.
 - Official evaluation instances: 1 (`django__django-10097`). This page does not claim that
   SWE-bench Verified has no other defects.

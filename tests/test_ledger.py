@@ -222,7 +222,7 @@ def test_django_10097_entry_uses_only_verified_official_facts() -> None:
     assert disclosure["public_url"] == (
         "https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md"
     )
-    assert disclosure["already_publicly_disclosed"] is False
+    assert disclosure["already_publicly_disclosed"] is True
     findings = entry["findings"]
     assert isinstance(findings, list) and len(findings) == 1
     finding = findings[0]
@@ -239,6 +239,11 @@ def test_django_10097_entry_uses_only_verified_official_facts() -> None:
         "SQLite 3.45.3",
         "legacy_alter_table",
         "test_PasswordResetView (auth_tests.test_templates.AuthTemplateTests)",
+        "https://github.com/SWE-bench/SWE-bench/issues/267",
+        "https://github.com/SWE-bench/SWE-bench/issues/487",
+        "https://github.com/SWE-bench/SWE-bench/issues/496",
+        "docker tag swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:",
+        "D-097",
     ):
         assert needle in audit
     verification = entry["verification"]
@@ -257,6 +262,8 @@ def test_django_10097_entry_uses_only_verified_official_facts() -> None:
     commands = str(reproduce["commands"])
     assert "--predictions_path gold" in commands
     assert "--instance_ids django__django-10097" in commands
+    assert "docker tag swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:" in commands
+    assert "fetch_real.py swebench-verified" in commands
 
 
 def test_page_reads_json_and_does_not_hardcode_finding_counts() -> None:

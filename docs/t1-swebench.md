@@ -51,9 +51,10 @@ On 2026-12-20, official `swebench==5.0.2` with `--predictions_path gold` did not
 `swebench/sweb.eval.x86_64.django_1776_django-10097:latest`, digest
 `sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a`.
 `FAIL_TO_PASS`: 431 success, 7 failure. `PASS_TO_PASS`: 1427 success, 0 failure.
-The 7 failures are `auth_tests.test_templates.AuthTemplateTests`. The write-up, SQLite
-3.45.3 versus Django 2.2-dev `legacy_alter_table` root cause, and minimal repro are in
-[swebench-verified-django-10097.md](swebench-verified-django-10097.md).
+The 7 failures are `auth_tests.test_templates.AuthTemplateTests`. The instance was already
+publicly reported in SWE-bench #267, #487, and #496. The write-up, prior-report credit,
+SQLite 3.45.3 versus Django 2.2-dev `legacy_alter_table` root cause, and minimal repro are
+in [swebench-verified-django-10097.md](swebench-verified-django-10097.md).
 The other sampled gold-fail remains withheld pending `docs/DISCLOSURE.md`.
 
 A clean C001 baseline is not a proof that a verifier is sound.
