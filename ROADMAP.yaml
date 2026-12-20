@@ -470,7 +470,7 @@ phases:
           the machine.
         acceptance:
           - "each page's commands run as written on a clean machine with Docker, recorded in docs/STATUS.md"
-        status: TODO
+        status: IN_PROGRESS (quickstart pages written; commands recorded in docs/STATUS.md)
       - id: X3
         title: "Harbor integration proposal"
         owner: both
