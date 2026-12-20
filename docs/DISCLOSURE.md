@@ -3,26 +3,42 @@
 Aethens can find defects in public benchmarks and environments maintained by others. The project
 handles those findings as follows.
 
-1. **Private first.** Findings about third-party benchmarks are written only to the gitignored
-   `audits/private/` directory. Nothing is published, and no issues, pull requests or comments are
-   opened on other repositories by tools or agents.
-2. **Human verification.** The maintainer checks every finding by hand before contacting anyone, and
-   notes how it could be wrong (for example, a rejected candidate that is not actually valid).
-3. **Private notice.** The maintainer sends a private notice to the benchmark's maintainers with the
-   evidence and repro command, and offers to help with a fix.
-4. **Waiting period.** Nothing is named publicly for 2 to 4 weeks after the notice, longer if the
-   maintainers are actively fixing it. Security-relevant issues follow SECURITY.md timelines.
-5. **Public write-up.** Afterwards, a public post may describe method, numbers, misses and disclosure
-   status. It credits maintainers who responded and does not shame those who did not.
+Verifier and grader bugs in public benchmarks are benchmark QA defects. They are not security
+vulnerabilities or exploits. Transparent, reproducible public findings help benchmark users and
+maintainers fastest.
+
+1. **Open publication first.** Confirmed, manually and live-verified true positives are published
+   in this repository and on the public Ledger. After publication, the maintainer notifies the
+   benchmark maintainers and may raise an issue on their repository. Tools and agents do not open
+   issues, pull requests, or comments on other repositories.
+2. **Quality bar.** Only confirmed, manually and live-verified true positives may be published
+   publicly. Each public finding names the exact commit SHA, the Docker image digest, and minimal
+   reproduction steps. Unverified or suspected findings stay private until verified. That includes
+   gold-fails not yet reproduced on the official upstream harness, and candidate C004 or C007
+   findings.
+3. **Human verification.** The maintainer checks every finding by hand before it is named publicly,
+   and notes how it could be wrong (for example, a rejected candidate that is not actually valid).
+4. **Notify maintainers.** After a confirmed finding is published, the maintainer notifies the
+   benchmark's maintainers with the evidence and repro command, and offers to help with a fix.
+5. **Public write-up.** The write-up describes method, numbers, misses, and disclosure status. It
+   credits maintainers who responded and does not shame those who did not.
+
+Security reports about Aethens itself follow [SECURITY.md](../SECURITY.md). A benchmark QA defect
+is not handled as a security vulnerability.
+
+A clean Aethens report is not a proof that a verifier is sound.
+
+Public files in this repository contain no client or private information, and they make no
+unverified claims. Unverified findings stay in the gitignored `audits/private/` directory.
 
 The write-up for the notices the maintainer has already sent is the Findings section of the README
 and <https://beastrog.github.io/aethens/findings/>. The generated public record is
-<https://beastrog.github.io/aethens/ledger/>. It covers a Terminal-Bench 2 full-reward result
-and [SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733). The harness
-commands for those two notices are in [reproduce-findings.md](reproduce-findings.md). Later findings
-still follow steps 1–4 before they are named. The ledger build fails if an entry is not marked
-public, or if the waiting period above has not passed unless the finding is already publicly
-disclosed.
+<https://beastrog.github.io/aethens/ledger/>. It covers a Terminal-Bench 2 full-reward result,
+[SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733), and the
+confirmed DeepSWE findings in [deepswe-audit.md](deepswe-audit.md). The harness commands for the
+Terminal-Bench 2 and SWE-bench notices are in [reproduce-findings.md](reproduce-findings.md).
+The ledger build fails if an entry is not marked public, or if it lacks a live-verification
+block with the commit SHA, upstream harness, and recorded image digests.
 
 Bench numbers elsewhere on the site and in the README are the project's own measurements. A
-third-party finding is named only in that write-up, after the notice above.
+third-party finding is named only after it meets the quality bar above.

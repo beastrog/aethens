@@ -32,5 +32,5 @@ body:
   - type: markdown
     attributes:
       value: >
-        Please do not name defects in other people's benchmarks here before their maintainers have
-        been told privately; see docs/DISCLOSURE.md.
+        Please do not name unverified defects in other people's benchmarks here.
+        Confirmed, live-verified true positives follow docs/DISCLOSURE.md.

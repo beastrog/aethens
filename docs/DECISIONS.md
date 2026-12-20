@@ -505,6 +505,12 @@ branches (D-065 onwards).
   result is not a proof that a verifier is sound. `started_at` and `duration_s` are omitted so a
   cache resume writes the same bytes as a clean run. No new dependency. Check semantics,
   severities, thresholds, isolation flags and `aethens-report/v2` are unchanged.
+- D-097 (disclosure, owner-approved 2026-12-20) Public findings about other people's
+  benchmarks are confirmed, manually and live-verified true positives. They are published
+  first, then maintainers are notified. Unverified findings stay in `audits/private/`.
+  The ledger gate requires a verification block (`live_verified`, commit SHA, upstream
+  harness, and image digests when the write-up records them). Check semantics, report
+  schema, severities and isolation are unchanged.
 
 ## Owner decisions (roadmap v6)
 
@@ -518,4 +524,5 @@ Recorded as `OD<n> (date): answer`, as ROADMAP.yaml (v6) asks.
 - OD8 (2026-12-19): Approved both (a) and (b). (a) Patch-hunk probes for tasks whose gold is a patch: write one candidate per gold hunk with that hunk removed, plus one with every non-test hunk reverted. `label_source` MUST be `probe-unreviewed`, so an accepted candidate produces a `needs-review` finding, never a confirmed one (AGENTS.md rule 3). Capped by budget. (b) Run the C007 `pytest-conftest` probe when an imported SWE-style test command invokes `pytest`, not only when the verifier command itself is `pytest` (e.g., when a harness wraps `pytest` in an eval shell script). — Ani Dey
 - OD7 (2026-12-19): approved new batch summary schema `aethens-summary/v1` (leaving `aethens-report/v2` unchanged) with KEEP/FIX/DROP: DROP when C001 has an error (the gold fails, or the unsolved starter passes); FIX when any other finding is error or warning; KEEP otherwise. Info findings never change the verdict. — Ani Dey
 - OD12 (2026-12-19): confirmed existing exit code 3 semantics (D-032), agent-chosen default limits (D-008, D-013), and Docker exit code 125 behavior (O3) for v0.3.0 release notes. — Ani Dey
+- OD13 (2026-12-20): approved open publication of confirmed, manually and live-verified benchmark QA true positives first, followed by notifying maintainers. Unverified findings stay private. — Ani Dey
 

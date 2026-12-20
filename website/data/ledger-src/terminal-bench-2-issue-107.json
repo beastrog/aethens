@@ -29,6 +29,18 @@
     "public_url": "https://github.com/harbor-framework/terminal-bench-2/issues/107"
   },
   "public_url_source": "docs/reproduce-findings.md",
+  "verification": {
+    "live_verified": true,
+    "verified_on": "2026-11-27",
+    "verified_on_source": "docs/reproduce-findings.md",
+    "verified_on_source_text": "Confirmed on 27 Nov 2026",
+    "commit_sha": "2fd12b88aafdd04a52c298e3940bcb189f9766d6",
+    "harness": "upstream",
+    "image_digest_source": "docs/reproduce-findings.md",
+    "image_digests": {
+      "constraints-scheduling": "sha256:567ce5a189f8d11ac461790876e934cc7af38391baf89a78f95f4dafc1fec3b0"
+    }
+  },
   "tool_version": "Confirmed with Terminal-Bench's own harness (tests/test.sh). An Aethens version for this confirmation is not recorded in docs/reproduce-findings.md.",
   "tool_version_source": "docs/reproduce-findings.md",
   "tool_version_evidence": [

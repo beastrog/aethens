@@ -24,6 +24,15 @@
     "public_date": "2026-11-27",
     "public_url": "https://github.com/harbor-framework/terminal-bench-2/issues/107"
   },
+  "verification": {
+    "live_verified": true,
+    "verified_on": "2026-11-27",
+    "commit_sha": "2fd12b88aafdd04a52c298e3940bcb189f9766d6",
+    "harness": "upstream",
+    "image_digests": {
+      "constraints-scheduling": "sha256:567ce5a189f8d11ac461790876e934cc7af38391baf89a78f95f4dafc1fec3b0"
+    }
+  },
   "tool_version": "Confirmed with Terminal-Bench's own harness (tests/test.sh). An Aethens version for this confirmation is not recorded in docs/reproduce-findings.md.",
   "known_misses": [
     "This note is one confirmed false accept on constraints-scheduling. It is not a measurement of Terminal-Bench 2 as a whole.",

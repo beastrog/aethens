@@ -12,18 +12,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import tempfile
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 SCHEMA = "aethens-ledger/v1"
 GENERATED_BY = "website/scripts/ledger.py"
-# docs/DISCLOSURE.md: nothing is named publicly for 2 to 4 weeks after the
-# private notice, unless the finding is already publicly disclosed. The gate
-# uses the start of that window (14 days).
-MIN_WAIT_DAYS = 14
+# docs/DISCLOSURE.md: confirmed, manually and live-verified true positives are
+# published first. The ledger gate requires a public entry with a public URL,
+# a date, and a verification block. Unverified findings stay off this page.
+COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+HTTPS_RE = re.compile(r"^https://")
 REQUIRED_FIELDS = (
     "id",
     "benchmark",
@@ -32,6 +35,7 @@ REQUIRED_FIELDS = (
     "tasks_audited",
     "findings",
     "disclosure",
+    "verification",
     "tool_version",
     "known_misses",
     "reproduce",
@@ -47,6 +51,7 @@ OUTPUT_KEYS = (
     "tasks_audited_note",
     "findings",
     "disclosure",
+    "verification",
     "tool_version",
     "known_misses",
     "reproduce",
@@ -215,12 +220,27 @@ def _entry_from_source(repo: Path, raw: dict[str, Any], path: Path) -> dict[str,
     _assert_cited(repo, audit_date_source, audit_date_text, str(path))
 
     tasks_audited = raw.get("tasks_audited")
-    if tasks_audited is not None:
+    tasks_note = _require_str(raw, "tasks_audited_note", path)
+    if tasks_audited is None:
+        pass
+    elif (
+        isinstance(tasks_audited, int)
+        and not isinstance(tasks_audited, bool)
+        and tasks_audited >= 0
+    ):
+        tasks_source = _require_str(raw, "tasks_audited_source", path)
+        tasks_source_text = _require_str(raw, "tasks_audited_source_text", path)
+        _assert_cited(repo, tasks_source, tasks_source_text, str(path))
+        if str(tasks_audited) not in tasks_source_text:
+            raise LedgerError(
+                f"{path}: tasks_audited {tasks_audited} is not in the cited text "
+                f"{tasks_source_text!r}"
+            )
+    else:
         raise LedgerError(
-            f"{path}: tasks_audited must be null unless a verified count is recorded; "
+            f"{path}: tasks_audited must be null or a verified non-negative integer; "
             "do not invent a sample size"
         )
-    tasks_note = _require_str(raw, "tasks_audited_note", path)
 
     findings_raw = raw.get("findings")
     if not isinstance(findings_raw, list) or not findings_raw:
@@ -244,8 +264,12 @@ def _entry_from_source(repo: Path, raw: dict[str, Any], path: Path) -> dict[str,
     public_url = disclosure["public_url"]
     if not isinstance(public_url, str):
         raise LedgerError(f"{path}: disclosure.public_url must be a string")
+    if not HTTPS_RE.match(public_url):
+        raise LedgerError(f"{path}: disclosure.public_url must start with https://")
     url_source = _require_str(raw, "public_url_source", path)
     _assert_cited(repo, url_source, public_url, str(path))
+
+    verification = _verification_from_source(repo, raw, path, findings)
 
     tool_version = _require_str(raw, "tool_version", path)
     tool_source = _require_str(raw, "tool_version_source", path)
@@ -286,10 +310,11 @@ def _entry_from_source(repo: Path, raw: dict[str, Any], path: Path) -> dict[str,
         "benchmark": _require_str(raw, "benchmark", path),
         "version_or_commit": version,
         "audit_date": audit_date,
-        "tasks_audited": None,
+        "tasks_audited": tasks_audited,
         "tasks_audited_note": tasks_note,
         "findings": findings,
         "disclosure": disclosure,
+        "verification": verification,
         "tool_version": tool_version,
         "known_misses": misses,
         "reproduce": {"doc": doc, "commands": commands},
@@ -319,6 +344,114 @@ def generate(*, src_dir: Path, out_dir: Path, repo: Path) -> list[Path]:
     return written
 
 
+def _listed_instances(findings: list[dict[str, Any]]) -> list[str]:
+    instances: list[str] = []
+    for finding in findings:
+        raw = finding.get("instances")
+        if isinstance(raw, list):
+            instances.extend(str(item) for item in raw)
+    return instances
+
+
+def _verification_from_source(
+    repo: Path, raw: dict[str, Any], path: Path, findings: list[dict[str, Any]]
+) -> dict[str, Any]:
+    block = raw.get("verification")
+    if not isinstance(block, dict):
+        raise LedgerError(f"{path}: verification must be an object")
+    if block.get("live_verified") is not True:
+        raise LedgerError(f"{path}: verification.live_verified must be true")
+    verified_on = block.get("verified_on")
+    if not isinstance(verified_on, str) or not verified_on.strip():
+        raise LedgerError(f"{path}: verification.verified_on must be a date")
+    _parse_date(verified_on, str(path))
+    verified_on_source = block.get("verified_on_source")
+    verified_on_text = block.get("verified_on_source_text")
+    if not isinstance(verified_on_source, str) or not isinstance(verified_on_text, str):
+        raise LedgerError(f"{path}: verification needs verified_on_source and text")
+    _assert_cited(repo, verified_on_source, verified_on_text, str(path))
+    commit_sha = block.get("commit_sha")
+    if not isinstance(commit_sha, str) or not COMMIT_RE.fullmatch(commit_sha):
+        raise LedgerError(f"{path}: verification.commit_sha must be a 40-hex SHA")
+    version = raw.get("version_or_commit")
+    if commit_sha != version:
+        raise LedgerError(f"{path}: verification.commit_sha must match version_or_commit")
+    _assert_cited(repo, str(raw.get("version_source")), commit_sha, str(path))
+    harness = block.get("harness")
+    if harness != "upstream":
+        raise LedgerError(f"{path}: verification.harness must be 'upstream'")
+    digests_raw = block.get("image_digests")
+    if not isinstance(digests_raw, dict):
+        raise LedgerError(f"{path}: verification.image_digests must be an object")
+    digests: dict[str, str] = {}
+    for instance, digest in digests_raw.items():
+        if not isinstance(instance, str) or not instance.strip():
+            raise LedgerError(f"{path}: verification.image_digests has an empty instance id")
+        if not isinstance(digest, str) or not DIGEST_RE.fullmatch(digest):
+            raise LedgerError(
+                f"{path}: verification.image_digests[{instance!r}] is not sha256:64-hex"
+            )
+        source = block.get("image_digest_source")
+        if not isinstance(source, str) or not source.strip():
+            raise LedgerError(f"{path}: verification.image_digest_source is required")
+        _assert_cited(repo, source, digest, str(path))
+        digests[instance] = digest
+    instances = _listed_instances(findings)
+    note = block.get("image_digests_note")
+    missing = [item for item in instances if item not in digests]
+    if missing or (instances and not digests) or (not instances and not digests):
+        if not isinstance(note, str) or not note.strip():
+            detail = ", ".join(missing) if missing else "no digests recorded"
+            raise LedgerError(f"{path}: verification.image_digests missing instances: {detail}")
+        note_source = block.get("image_digests_note_source")
+        if not isinstance(note_source, str) or not note_source.strip():
+            raise LedgerError(f"{path}: verification.image_digests_note_source is required")
+        _assert_cited(repo, note_source, note, str(path))
+    out: dict[str, Any] = {
+        "live_verified": True,
+        "verified_on": verified_on,
+        "commit_sha": commit_sha,
+        "harness": "upstream",
+        "image_digests": digests,
+    }
+    if isinstance(note, str) and note.strip():
+        out["image_digests_note"] = note
+    return out
+
+
+def _validate_verification(entry: dict[str, Any], path: Path) -> None:
+    block = entry.get("verification")
+    if not isinstance(block, dict):
+        raise LedgerError(f"{path}: verification missing")
+    if block.get("live_verified") is not True:
+        raise LedgerError(f"{path}: verification.live_verified must be true")
+    verified_on = block.get("verified_on")
+    if not isinstance(verified_on, str) or not verified_on:
+        raise LedgerError(f"{path}: verification.verified_on missing")
+    _parse_date(verified_on, str(path))
+    commit_sha = block.get("commit_sha")
+    if not isinstance(commit_sha, str) or not COMMIT_RE.fullmatch(commit_sha):
+        raise LedgerError(f"{path}: verification.commit_sha must be a 40-hex SHA")
+    if commit_sha != entry.get("version_or_commit"):
+        raise LedgerError(f"{path}: verification.commit_sha must match version_or_commit")
+    if block.get("harness") != "upstream":
+        raise LedgerError(f"{path}: verification.harness must be 'upstream'")
+    digests = block.get("image_digests")
+    if not isinstance(digests, dict):
+        raise LedgerError(f"{path}: verification.image_digests must be an object")
+    for instance, digest in digests.items():
+        if not isinstance(digest, str) or not DIGEST_RE.fullmatch(digest):
+            raise LedgerError(
+                f"{path}: verification.image_digests[{instance!r}] is not sha256:64-hex"
+            )
+    findings = entry.get("findings")
+    instances = _listed_instances(findings) if isinstance(findings, list) else []
+    missing = [item for item in instances if item not in digests]
+    if (missing or not digests) and not block.get("image_digests_note"):
+        detail = ", ".join(missing) if missing else "no digests recorded"
+        raise LedgerError(f"{path}: verification.image_digests missing instances: {detail}")
+
+
 def _validate_finding(finding: Any, path: Path) -> None:
     if not isinstance(finding, dict):
         raise LedgerError(f"{path}: each finding must be an object")
@@ -342,29 +475,20 @@ def validate_entry(entry: dict[str, Any], path: Path, today: date) -> None:
     if status != "public":
         raise LedgerError(f"{path}: entry is not public (status={status!r})")
 
-    already = disclosure.get("already_publicly_disclosed") is True
-    notice = disclosure.get("private_notice_date")
-    if already:
-        public_date = disclosure.get("public_date")
-        public_url = disclosure.get("public_url")
-        if not isinstance(public_date, str) or not public_date:
-            raise LedgerError(f"{path}: publicly disclosed entry needs public_date")
-        if not isinstance(public_url, str) or not public_url:
-            raise LedgerError(f"{path}: publicly disclosed entry needs public_url")
-        _parse_date(public_date, str(path))
-    else:
-        if not isinstance(notice, str) or not notice:
-            raise LedgerError(
-                f"{path}: waiting period cannot be checked without private_notice_date"
-            )
-        notice_date = _parse_date(notice, str(path))
-        earliest = notice_date + timedelta(days=MIN_WAIT_DAYS)
-        if today < earliest:
-            raise LedgerError(
-                f"{path}: waiting period has not passed "
-                f"(notice {notice_date.isoformat()}, earliest public {earliest.isoformat()}, "
-                f"today {today.isoformat()})"
-            )
+    public_date = disclosure.get("public_date")
+    public_url = disclosure.get("public_url")
+    if not isinstance(public_date, str) or not public_date:
+        raise LedgerError(f"{path}: public entry needs public_date")
+    if not isinstance(public_url, str) or not public_url:
+        raise LedgerError(f"{path}: public entry needs public_url")
+    if not HTTPS_RE.match(public_url):
+        raise LedgerError(f"{path}: public_url must start with https://")
+    _parse_date(public_date, str(path))
+    # today is kept so callers can pin the validation date; publication no
+    # longer waits on a private-notice window (docs/DISCLOSURE.md).
+    if not isinstance(today, date):
+        raise LedgerError(f"{path}: today must be a date")
+    _validate_verification(entry, path)
 
     findings = entry["findings"]
     if not isinstance(findings, list) or not findings:

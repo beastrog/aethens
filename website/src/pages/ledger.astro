@@ -43,20 +43,21 @@ const base = import.meta.env.BASE_URL;
 
 <Page
   title="Ledger — Aethens"
-  description="Public record of audited benchmarks. Each entry is generated from a JSON file and names only findings that have already been disclosed."
+  description="Public record of audited benchmarks. Each entry is generated from a JSON file and names only confirmed, live-verified findings."
 >
   <article class="wrap py-16 sm:py-20 max-w-3xl">
     <p class="kicker mb-5"><span>Ledger</span></p>
     <h1 class="font-serif italic font-semibold text-section leading-[1.1]">
-      Audited benchmarks, after disclosure.
+      Audited benchmarks, after live verification.
     </h1>
     <p class="mt-6 text-paper/90">
       This page is generated from <code class="text-gold">website/data/ledger/*.json</code>.
       Each file is produced by <code class="text-gold">website/scripts/ledger.py</code> from
       facts already recorded in the repository. The build fails if an entry is not marked
-      public, or if the waiting period in{" "}
-      <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>
-      {" "}has not passed. A listed finding is evidence from a harness run. It is not a proof
+      public. Confirmed, manually and live-verified true positives are published first, then
+      maintainers are notified; see{" "}
+      <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>.
+      A listed finding is evidence from a harness run. It is not a proof
       that the rest of the benchmark is sound. The narrative notes stay on the{" "}
       <a class="prose-link" href={`${base}findings/`}>Findings</a> page.
     </p>

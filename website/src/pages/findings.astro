@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL;
 
 <Page
   title="Findings — Aethens"
-  description="Published findings on Terminal-Bench 2 and SWE-bench Verified. Each was confirmed with the benchmark's own harness."
+  description="Published findings on Terminal-Bench 2, SWE-bench Verified, and Datacurve DeepSWE. Each was confirmed with a live harness run."
 >
   <article class="wrap py-16 sm:py-20 max-w-3xl">
     <p class="kicker mb-5"><span>Findings</span></p>
@@ -17,8 +17,7 @@ const base = import.meta.env.BASE_URL;
       The CLI can now write unreviewed partial-gold and mutant overlays (<code class="text-gold">aethens probes</code>)
       and convert a local Terminal-Bench 2 checkout (<code class="text-gold">aethens convert-tb2</code>).
       Those commands do not grade either benchmark. Each published result was
-      confirmed with that benchmark’s own harness, not with Aethens’ grader. The policy for findings
-      that are not yet public is
+      confirmed with that benchmark’s own harness, not with Aethens’ grader. The policy for confirmed and unverified findings is
       <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">docs/DISCLOSURE.md</a>.
       Harness commands, and what is not in the repository, are in
       <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/reproduce-findings.md">docs/reproduce-findings.md</a>.
@@ -49,6 +48,18 @@ const base = import.meta.env.BASE_URL;
       tests do not check that a password change logs the user out, so a patch that leaves the
       session authenticated is graded resolved. That is a gap in the instance tests, not a Django
       security issue.
+    </p>
+
+    <h2 id="deepswe" class="mt-14 font-serif italic text-3xl">Datacurve DeepSWE</h2>
+    <p class="mt-4 text-paper/90">
+      Two confirmed true positives at commit
+      <code class="text-gold">0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea</code>:
+      <code class="text-gold">onedump-dump-encryption-pipeline</code> and
+      <code class="text-gold">expr-try-catch-errors</code>.
+      In both tasks the gold patch updated existing tests that <code class="text-gold">tests/test.patch</code>
+      omitted, and the reference patch minus those test hunks scored 0. Image digests, live <code class="text-gold">reward.json</code> results, and
+      limits are in
+      <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md">docs/deepswe-audit.md</a>.
     </p>
     <p class="mt-4 text-sm text-muted">
       The same page on the repository README is the text source for this note.

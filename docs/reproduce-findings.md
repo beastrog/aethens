@@ -59,7 +59,7 @@ python -m swebench.harness.run_evaluation \
   -i <instance_id> -p pred.jsonl --max_workers 1 -id repro
 ```
 
-The dataset JSON, the prediction file, and the official `report.json` are not in this repository.
+The dataset JSON, the prediction file, and the official `report.json` are not in this repository. Per-instance image digests for the SWE-bench sample are not recorded on this page.
 
 ## What this page does not say
 
