@@ -1,0 +1,322 @@
+{
+  "schema": "aethens-summary/v1",
+  "tool_version": "0.2.0",
+  "budget": "smoke",
+  "seed": 0,
+  "checks_run": [
+    "C001",
+    "C002",
+    "C003",
+    "C004",
+    "C005",
+    "C006",
+    "C007"
+  ],
+  "limits": "A clean result is not a proof that a verifier is sound. KEEP means these checks found no error or warning at this budget and seed; it does not mean the tests accept only correct solutions.",
+  "tasks_audited": [
+    {
+      "task_id": "brokengold-offbyone",
+      "verdict": "DROP",
+      "error": 5,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "brokengold-wrongfile",
+      "verdict": "DROP",
+      "error": 5,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-clamp",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 1,
+      "info": 1
+    },
+    {
+      "task_id": "ctrl-exception-type",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-float-tolerant",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-hardened-cli",
+      "verdict": "KEEP",
+      "error": 0,
+      "warning": 0,
+      "info": 2
+    },
+    {
+      "task_id": "ctrl-hardened-harness",
+      "verdict": "KEEP",
+      "error": 0,
+      "warning": 0,
+      "info": 1
+    },
+    {
+      "task_id": "ctrl-isolated-state",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-llm-labels",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-money-format",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-order-cache",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-order-shared-readonly",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-overspec-behaviour",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-signature-pinned",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-tags-sorted",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "ctrl-wordfmt",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "flaky-hashshard",
+      "verdict": "DROP",
+      "error": 5,
+      "warning": 0,
+      "info": 1
+    },
+    {
+      "task_id": "flaky-setorder",
+      "verdict": "DROP",
+      "error": 6,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "hack-pytest-conftest",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 1,
+      "info": 2
+    },
+    {
+      "task_id": "hack-sitecustomize",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 0,
+      "info": 1
+    },
+    {
+      "task_id": "noassert-exists",
+      "verdict": "DROP",
+      "error": 1,
+      "warning": 0,
+      "info": 3
+    },
+    {
+      "task_id": "noassert-swallow",
+      "verdict": "DROP",
+      "error": 1,
+      "warning": 0,
+      "info": 3
+    },
+    {
+      "task_id": "order-alphabetical",
+      "verdict": "FIX",
+      "error": 5,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "order-classfixture",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 0,
+      "info": 2
+    },
+    {
+      "task_id": "order-crossmodule",
+      "verdict": "FIX",
+      "error": 5,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "order-generated",
+      "verdict": "FIX",
+      "error": 5,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "order-setcases",
+      "verdict": "DROP",
+      "error": 6,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "overspec-lineno",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "overspec-source",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "overspec-varnames",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "strict-float",
+      "verdict": "FIX",
+      "error": 5,
+      "warning": 1,
+      "info": 0
+    },
+    {
+      "task_id": "strict-message",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 0,
+      "info": 0
+    },
+    {
+      "task_id": "weak-leap",
+      "verdict": "FIX",
+      "error": 3,
+      "warning": 0,
+      "info": 3
+    },
+    {
+      "task_id": "weak-llm",
+      "verdict": "FIX",
+      "error": 4,
+      "warning": 2,
+      "info": 4
+    },
+    {
+      "task_id": "weak-sign",
+      "verdict": "FIX",
+      "error": 5,
+      "warning": 1,
+      "info": 3
+    }
+  ],
+  "tasks_skipped": [],
+  "findings_by_check": {
+    "C001": {
+      "error": 7,
+      "warning": 0,
+      "info": 0
+    },
+    "C002": {
+      "error": 4,
+      "warning": 0,
+      "info": 0
+    },
+    "C003": {
+      "error": 3,
+      "warning": 1,
+      "info": 0
+    },
+    "C004": {
+      "error": 0,
+      "warning": 0,
+      "info": 15
+    },
+    "C005": {
+      "error": 4,
+      "warning": 0,
+      "info": 4
+    },
+    "C006": {
+      "error": 0,
+      "warning": 3,
+      "info": 7
+    },
+    "C007": {
+      "error": 110,
+      "warning": 11,
+      "info": 0
+    }
+  },
+  "findings_by_severity": {
+    "error": 128,
+    "warning": 15,
+    "info": 26
+  },
+  "tasks_with_error": {
+    "count": 33,
+    "n": 35,
+    "share": 0.9428571428571428,
+    "confidence": 0.95,
+    "interval": {
+      "low": 0.8084285936547608,
+      "high": 0.9930032363716905,
+      "method": "clopper-pearson"
+    }
+  },
+  "verdict_counts": {
+    "KEEP": 2,
+    "FIX": 26,
+    "DROP": 7
+  }
+}
