@@ -96,4 +96,18 @@ export const findings = {
     summary:
       "Already publicly reported. Official swebench==5.0.2 with --predictions_path gold still does not resolve django__django-10097 on the current :latest image created 2026-08-13.",
   },
+  mbppplus: {
+    title: "EvalPlus MBPP+",
+    issueLabel: "docs/REAL_WORLD_RESULTS.md",
+    href: "https://github.com/beastrog/aethens/blob/main/docs/REAL_WORLD_RESULTS.md",
+    summary:
+      "16 confirmed MBPP+ findings: 12 surviving mutants that also pass official evalplus==0.3.1, and 4 Hugging Face export-only defects.",
+  },
+  humanevalplus: {
+    title: "EvalPlus HumanEval+",
+    issueLabel: "docs/REAL_WORLD_RESULTS.md",
+    href: "https://github.com/beastrog/aethens/blob/main/docs/REAL_WORLD_RESULTS.md",
+    summary:
+      "3 confirmed HumanEval+ findings: 2 surviving mutants that also pass official evalplus==0.3.1, and HumanEval/32, a gold-fail already public upstream.",
+  },
 } as const;

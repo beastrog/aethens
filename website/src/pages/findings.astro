@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 
 <Page
   title="Findings — Aethens"
-  description="Published findings on Terminal-Bench 2, SWE-bench Verified, Datacurve DeepSWE, and django__django-10097. Each was confirmed with a live harness run."
+  description="Published findings on Terminal-Bench 2, SWE-bench Verified, Datacurve DeepSWE, django__django-10097, and EvalPlus. Each was confirmed with a live harness run."
 >
   <section class="band aethens-blueprint">
     <div class="rail page-head">
@@ -75,6 +75,15 @@ const base = import.meta.env.BASE_URL;
         FAIL_TO_PASS: 431 success, 7 failure. PASS_TO_PASS: 1427 success, 0 failure.
         Prior reports, root cause, image digest, and the official harness command are in
         <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/swebench-verified-django-10097.md">docs/swebench-verified-django-10097.md</a>.
+      </p>
+      <h2 id="evalplus" class="sec-h2" style="margin-top:36px;">EvalPlus MBPP+ and HumanEval+</h2>
+      <p class="page-sub">
+        19 confirmed findings: 16 on MBPP+ and 3 on HumanEval+. 14 surviving mutants also pass
+        official <code>evalplus==0.3.1</code> base and plus. 4 MBPP+ defects are Hugging Face
+        export-only: official EvalPlus rejects those mutants. HumanEval/32 is a gold-fail that
+        was already public upstream. Dataset commits, image digests, named instances, and
+        reproduction steps are in
+        <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/REAL_WORLD_RESULTS.md">docs/REAL_WORLD_RESULTS.md</a>.
       </p>
       <p class="page-sub">
         The CLI can write unreviewed partial-gold and mutant overlays (<code>aethens probes</code>)

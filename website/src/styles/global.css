@@ -740,7 +740,7 @@ html[data-theme="light"] .brand-mark .blade-right {
 .ev-card:nth-child(odd) {
   border-right: 1px solid var(--border);
 }
-.ev-card:nth-child(-n + 2) {
+.ev-card:nth-child(-n + 4) {
   border-bottom: 1px solid var(--border);
 }
 .ev-top {
