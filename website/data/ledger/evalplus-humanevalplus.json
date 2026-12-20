@@ -54,6 +54,7 @@
   "tool_version": "Aethens 0.2.0 Hugging Face export audits, plus official evalplus==0.3.1 (python -m evalplus.evaluate), HumanEvalPlus v0.1.10.",
   "known_misses": [
     "HumanEval/32 was already public upstream in evalplus/evalplus issues 125, 253, and 334.",
+    "already_publicly_disclosed is false because this Aethens write-up was not previously published in this repository.",
     "On 2026-12-20, official evalplus==0.3.1 also graded the HumanEval/32 reference fail on base and plus.",
     "C004 with the D-065 + D-087 filter reported 5 HumanEval+ survivors, of which 2 were hand-checked true positives.",
     "This page does not claim that HumanEval+ has no other defects.",

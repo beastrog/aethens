@@ -50,7 +50,8 @@
       ],
       "evidence": [
         "4 MBPP+ Hugging Face export-only defects",
-        "generated assertion helper computes `exact_match` but never asserts it"
+        "generated assertion helper computes `exact_match` but never asserts it",
+        "The export helper treats an empty expected list as floats (`all([])` is true)"
       ]
     }
   ],
@@ -100,6 +101,8 @@
   ],
   "known_misses": [
     "4 of the 16 confirmed MBPP+ findings are Hugging Face export-only; official evalplus==0.3.1 rejects those mutants.",
+    "Mbpp/760 and Mbpp/787 overlap upstream evalplus/evalplus issue 336, which reports that those plus suites are passed by a constant function. That is a different claim from the C004 findings published here.",
+    "already_publicly_disclosed is false because this Aethens write-up was not previously published in this repository.",
     "C004 with the D-065 + D-087 filter reported 17 MBPP+ survivors and kept 8 of 16 hand-checked true positives.",
     "This page does not claim that MBPP+ has no other defects.",
     "A clean Aethens report is not a proof that a verifier is sound."

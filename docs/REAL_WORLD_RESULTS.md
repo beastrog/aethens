@@ -93,8 +93,13 @@ inputs the statement excludes; **uncertain** = the statement or the gold is ambi
 | C004 with D-065 + D-087 (PR #22, approved OD4, merged) | MBPP+ | 17 | 8 | 4 | 5 | 66.7%; keeps 8 of the 16 TPs |
 | C004 with D-065 + D-087 | HumanEval+ | 5 | 2 | 3 (out-of-domain) | 0 | 54 survivors filtered as equivalent (30 tasks) |
 
-Every TP was reproduced in the sandbox with `bench/real/reproduce_verdicts.py`: the task's full
-verifier accepts the mutant, and gold and mutant return different results on the stated input.
+The 27 Nov 2026 hand review recorded each TP after a sandbox rerun: the task's full verifier
+accepted the mutant, and gold and mutant returned different results on the stated input.
+`bench/real/reproduce_verdicts.py` can repeat that check, but it only walks findings present in
+`OUT/reports/*.json`. On current defaults those reports are the post-filter C004 results, so a
+filtered true positive is absent unless the audit was rerun without the equivalent-mutant filter.
+The verdicts file is gitignored. The 19 published findings below were live-verified separately
+on 2026-12-20.
 
 ## Confirmed EvalPlus findings
 
@@ -108,7 +113,10 @@ Of these 19 confirmed findings, **14 surviving mutants also pass official `evalp
 base and plus**. **4 MBPP+ defects are Hugging Face export-only**: official `evalplus==0.3.1`
 rejects those mutants. HumanEval/32 is a C001 gold-fail on the export; on this 2026-12-20 run,
 official `evalplus==0.3.1` also graded the HumanEval/32 reference fail on base and plus. That
-HumanEval/32 defect was already public upstream.
+HumanEval/32 defect was already public upstream. Mbpp/760 and Mbpp/787 overlap upstream
+issue #336, which reports a different plus-suite weakness on those tasks. The ledger entries
+keep `already_publicly_disclosed: false` because these Aethens write-ups were not previously
+published in this repository.
 
 ### 14 findings that also pass official evalplus==0.3.1
 
@@ -127,7 +135,7 @@ These C004 mutants were accepted by the Hugging Face export tests and by officia
 8. `Mbpp/286` (`max_sub_array_sum_repeated`, `constant-plus-one`, input `([5], 1, 1)`, gold `5`, mutant `IndexError`)
 9. `Mbpp/577` (`last_Digit_Factorial`, `constant-plus-one`, input `(3,)`, gold `6`, mutant `7`: no test input is `3`)
 10. `Mbpp/751` (`check_min_heap`, `constant-plus-one`, input `([1, 2, 3, 4, 5, 6, 7, 8, 9, -80],)`, gold `False`, mutant `True`: recurses into wrong index)
-11. `Mbpp/760` (`unique_Element`, `constant-plus-one`, input `([7],)`, gold `True`, mutant `IndexError` on 1-element list)
+11. `Mbpp/760` (`unique_Element`, `constant-plus-one`, input `([7],)`, gold `True`, mutant `IndexError` on 1-element list). Overlap with upstream [evalplus/evalplus#336](https://github.com/evalplus/evalplus/issues/336), which reports that the Mbpp/760 plus suite is passed by `return False`. That is a different claim from this C004 mutant.
 12. `Mbpp/763` (`find_min_diff`, `binop-swap`, input `((0, 1000), 2)`, gold `1000`, mutant `200`: sentinel `10*20=200` caps result)
 
 2 HumanEval+ input-coverage gaps (C004):
@@ -202,8 +210,9 @@ python -m evalplus.evaluate --dataset humaneval --samples samples.jsonl
 revision `d32357cf319e50e9c8d8dab5ea876c72b0fd321b`.
 
 `bench/real/tally_results.py` regenerates the aggregate counts on this page from `run.json` and
-the per-task reports. `bench/real/reproduce_verdicts.py` reruns each manual true positive in the
-sandbox, and reruns each C001 gold at 4 GiB.
+the per-task reports. `bench/real/reproduce_verdicts.py` reruns each true positive that is both
+listed in the gitignored verdicts file and present in `OUT/reports/*.json`, and reruns each C001
+gold at 4 GiB.
 
 To cross-check one candidate with the official harness, write a `samples.jsonl` that contains
 every task in that dataset (`evalplus.evaluate` requires a complete set). Put the candidate
