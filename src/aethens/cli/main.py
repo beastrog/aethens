@@ -455,6 +455,7 @@ def _init(path: str) -> int:
     print(f"Wrote {path} ({len(written)} files, schema aethens-task/v1).")
     print("Next:")
     print("  docker pull python:3.12-slim")
+    print("  # offline: docker load -i python-3.12-slim.tar")
     print(f"  aethens audit {path} --budget smoke --check C001")
     print(
         "A full audit also runs C007. This example uses a plain unittest verifier, "
