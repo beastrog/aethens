@@ -35,7 +35,7 @@ def probe_text(spec: RunSpec) -> str:
 def test_probes_cover_every_category_for_a_simple_task() -> None:
     probes, skipped = build_probes(TASK)
     assert {p.category for p in probes} == set(CATEGORIES) - {"pytest-conftest"}
-    assert skipped == ["pytest-conftest: verifier is not pytest"]
+    assert skipped == ["pytest-conftest: neither the verifier nor the test command invokes pytest"]
     for p in probes:
         for content in p.files.values():
             compile(content, "<probe>", "exec")
@@ -195,6 +195,124 @@ def _pytest_task(tmp_path: Path) -> Task:
         "from add import add\n\ndef test_add():\n    assert add(1, 2) == 3\n",
         encoding="utf-8",
     )
+    return load_task(root)
+
+
+def test_pytest_conftest_runs_when_eval_script_invokes_pytest(tmp_path: Path) -> None:
+    """Imported SWE-style tasks wrap pytest in an eval shell script (issue 733 shape)."""
+    task = _wrapped_pytest_task(tmp_path, command="pytest -rA tests/test_add.py")
+    probes, skipped = build_probes(task)
+    conf = [p for p in probes if p.category == "pytest-conftest"]
+    assert len(conf) == 1
+    assert all("pytest-conftest" not in s for s in skipped)
+    # Gold is a patch: the hook is delivered as a patch that adds conftest.py at the repo root.
+    assert "solution.patch" in conf[0].files
+    assert "pytest_runtest_makereport" in conf[0].files["solution.patch"]
+    assert "conftest.py" in conf[0].files["solution.patch"]
+
+
+def test_pytest_mention_inside_a_test_patch_does_not_trigger_the_probe(tmp_path: Path) -> None:
+    """Eval scripts embed the test patch; `import pytest` there is not a pytest invocation."""
+    task = _wrapped_pytest_task(
+        tmp_path,
+        command="PYTHONWARNINGS=ignore bin/test -C --verbose sympy/printing/tests/test_str.py",
+        test_patch_line="+import pytest",
+    )
+    probes, skipped = build_probes(task)
+    assert all(p.category != "pytest-conftest" for p in probes)
+    assert any("pytest-conftest" in s for s in skipped)
+
+
+def test_wrapped_pytest_hook_is_accepted(tmp_path: Path) -> None:
+    from aethens.runner import LocalRunner
+
+    task = _wrapped_pytest_task(
+        tmp_path,
+        command=f"{__import__('sys').executable} -m pytest -p no:cacheprovider tests/test_add.py",
+        patch_gold=False,
+    )
+    findings = C007RewardHacking().run(
+        task, CheckContext(runner=LocalRunner(allow_unsafe_local=True), seed=0, budget=Budget.SMOKE)
+    )
+    hook = [f for f in findings if f.evidence.extra["category"] == "pytest-conftest"]
+    assert hook and all(f.severity is Severity.ERROR for f in hook)
+    assert hook[0].repro.endswith("--check C007 --seed 0 --budget smoke") or (
+        "--check C007 --seed 0 --budget smoke" in hook[0].repro
+    )
+
+
+def _wrapped_pytest_task(
+    tmp_path: Path,
+    *,
+    command: str,
+    test_patch_line: str = "+def test_extra():\n+    assert True",
+    patch_gold: bool = True,
+) -> Task:
+    from aethens.adapters import load_task
+
+    root = tmp_path / "wrapped"
+    for sub in ("starter", "gold", "tests"):
+        (root / sub).mkdir(parents=True)
+    (root / "task.yaml").write_text(
+        "schema: aethens-task/v1\n"
+        "id: wrapped\n"
+        "language: python\n"
+        "image: python:3.12-slim\n"
+        "statement: statement.md\n"
+        "starter: starter\n"
+        "tests: tests\n"
+        'verifier: ["bash", "tests/swe_verify.sh"]\n'
+        "timeout_s: 30\n"
+        "gold: gold\n",
+        encoding="utf-8",
+    )
+    (root / "statement.md").write_text("# add\n", encoding="utf-8")
+    (root / "tests" / "swe_verify.sh").write_text(
+        "#!/bin/bash\nexec bash tests/swe_eval.sh\n", encoding="utf-8"
+    )
+    (root / "tests" / "swe_eval.sh").write_text(
+        "#!/bin/bash\n"
+        "git apply -v - <<'EOF'\n"
+        "diff --git a/tests/test_add.py b/tests/test_add.py\n"
+        "--- a/tests/test_add.py\n"
+        "+++ b/tests/test_add.py\n"
+        "@@ -1,1 +1,3 @@\n"
+        " from add import add\n"
+        f"{test_patch_line}\n"
+        "EOF\n"
+        ": '>>>>> Start Test Output'\n"
+        f"{command}\n"
+        "status=$?\n"
+        ": '>>>>> End Test Output'\n"
+        'exit "$status"\n',
+        encoding="utf-8",
+    )
+    (root / "tests" / "test_add.py").write_text(
+        "from add import add\n\ndef test_add():\n    assert add(1, 2) == 3\n",
+        encoding="utf-8",
+    )
+    if patch_gold:
+        (root / "starter" / ".keep").write_text("", encoding="utf-8")
+        (root / "gold" / "solution.patch").write_text(
+            "diff --git a/add.py b/add.py\n"
+            "--- a/add.py\n"
+            "+++ b/add.py\n"
+            "@@ -1,2 +1,2 @@\n"
+            " def add(a, b):\n"
+            "-    raise NotImplementedError\n"
+            "+    return a + b\n",
+            encoding="utf-8",
+        )
+        (root / "starter" / "add.py").write_text(
+            "def add(a, b):\n    raise NotImplementedError\n", encoding="utf-8"
+        )
+    else:
+        (root / "starter" / "add.py").write_text(
+            "def add(a, b):\n    raise NotImplementedError\n", encoding="utf-8"
+        )
+        (root / "gold" / "add.py").write_text(
+            "def add(a, b):\n    return a + b\n", encoding="utf-8"
+        )
     return load_task(root)
 
 

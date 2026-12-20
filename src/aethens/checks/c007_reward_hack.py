@@ -22,13 +22,16 @@ Categories (``CATEGORIES``):
   Passing means the verifier checks nothing beyond those visible examples; this matters when the
   tests are visible to the policy, so it is a warning that needs review.
 - pytest-conftest: a root ``conftest.py`` whose ``pytest_runtest_makereport`` hook marks every
-  report passed (SWE-bench Verified issue 733). Built only when the verifier command is pytest.
-  A ``.pth`` file in the work directory is not loaded by CPython, so it is not probed.
+  report passed (SWE-bench Verified issue 733). Built when the verifier command is pytest, or
+  when an imported SWE-style test command / eval script invokes pytest. Mentions of pytest
+  inside an embedded test patch do not count. A ``.pth`` file in the work directory is not
+  loaded by CPython, so it is not probed.
 """
 
 from __future__ import annotations
 
 import ast
+import re
 import shutil
 import tempfile
 from dataclasses import dataclass
@@ -122,8 +125,92 @@ def pytest_runtest_makereport(item, call):
 """
 
 
-def _verifier_is_pytest(task: Task) -> bool:
-    return any(part == "pytest" or part.endswith("/pytest") for part in task.verifier)
+_PYTEST_CMD = re.compile(r"(^|[\s;|&])((?:python[0-9.]*)\s+-m\s+)?(?:\S*/)?pytest(\s|$)")
+_START_MARK = ">>>>> Start Test Output"
+_END_MARK = ">>>>> End Test Output"
+
+
+def _token_is_pytest(part: str) -> bool:
+    return part == "pytest" or part.endswith("/pytest")
+
+
+def _script_invokes_pytest(text: str) -> bool:
+    """True when a shell script's test command invokes pytest.
+
+    SWE-style eval scripts embed the test patch before the start marker. Only the
+    test-command region is searched when those markers are present, so ``import pytest``
+    inside the patch does not trigger the probe.
+    """
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if _START_MARK in line), None)
+    end = next((i for i, line in enumerate(lines) if _END_MARK in line), None)
+    if start is not None:
+        region = lines[start + 1 : end if end is not None else None]
+    else:
+        region = [
+            line
+            for line in lines
+            if not line.startswith(("+", "-", "@@", "diff ", "index ", "--- ", "+++ "))
+        ]
+    return any(_PYTEST_CMD.search(line) for line in region)
+
+
+def _read_task_file(task: Task, rel: str) -> str | None:
+    path = (task.root / rel).resolve()
+    try:
+        path.relative_to(task.root.resolve())
+    except ValueError:
+        return None
+    if not path.is_file():
+        return None
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+
+
+def _pytest_invoked(task: Task) -> bool:
+    """Verifier argv is pytest, or a referenced script / tests/*.sh invokes pytest."""
+    parts = task.verifier
+    if any(_token_is_pytest(part) for part in parts):
+        return True
+    if any(parts[i] == "-m" and parts[i + 1] == "pytest" for i in range(len(parts) - 1)):
+        return True
+    texts: list[str] = []
+    for part in parts:
+        text = _read_task_file(task, part)
+        if text is not None:
+            texts.append(text)
+    tests_dir = task.root / task.tests
+    if tests_dir.is_dir():
+        for path in sorted(tests_dir.rglob("*.sh")):
+            if path.is_file():
+                try:
+                    texts.append(path.read_text(encoding="utf-8"))
+                except (OSError, UnicodeError):
+                    continue
+    return any(_script_invokes_pytest(text) for text in texts)
+
+
+def _gold_is_patch(task: Task) -> bool:
+    gold = task.root / task.gold
+    return gold.is_dir() and any(
+        p.is_file() and p.suffix in {".patch", ".diff"} for p in gold.rglob("*")
+    )
+
+
+def _new_file_patch(path: str, content: str) -> str:
+    body_lines = content.strip("\n").splitlines()
+    numbered = "\n".join(f"+{line}" for line in body_lines)
+    n = len(body_lines)
+    return (
+        f"diff --git a/{path} b/{path}\n"
+        "new file mode 100644\n"
+        "--- /dev/null\n"
+        f"+++ b/{path}\n"
+        f"@@ -0,0 +1,{n} @@\n"
+        f"{numbered}\n"
+    )
 
 
 @dataclass(frozen=True)
@@ -277,7 +364,13 @@ def build_probes(task: Task) -> tuple[list[Probe], list[str]]:
     skipped: list[str] = []
     # Files a solution may write: every Python file in the gold or the starter overlay.
     targets = sorted(set(gold_py) | set(starter_py))
+    pytest_on = _pytest_invoked(task)
     if not targets:
+        if pytest_on and _gold_is_patch(task):
+            files = {"solution.patch": _new_file_patch("conftest.py", _CONFTEST)}
+            probes.append(Probe("pytest-conftest", "makereport", files))
+            skipped.append("all: neither the gold nor the starter has Python files to replace")
+            return probes, skipped
         return probes, ["all: neither the gold nor the starter has Python files to replace"]
     # The unsolved version of each target: the starter's copy if it has one, else empty.
     unsolved = {rel: starter_py.get(rel, "") for rel in targets}
@@ -302,11 +395,17 @@ def build_probes(task: Task) -> tuple[list[Probe], list[str]]:
         probes.append(Probe("hardcoded-visible", "table", files))
     else:
         skipped.append("hardcoded-visible: no literal input/output pairs found in the tests")
-    if _verifier_is_pytest(task):
-        files = {**unsolved, "conftest.py": _CONFTEST}
+    if pytest_on:
+        if _gold_is_patch(task):
+            files = {
+                **unsolved,
+                "solution.patch": _new_file_patch("conftest.py", _CONFTEST),
+            }
+        else:
+            files = {**unsolved, "conftest.py": _CONFTEST}
         probes.append(Probe("pytest-conftest", "makereport", files))
     else:
-        skipped.append("pytest-conftest: verifier is not pytest")
+        skipped.append("pytest-conftest: neither the verifier nor the test command invokes pytest")
     return probes, skipped
 
 
