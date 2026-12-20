@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this when Aethens reported a defect that is not real. Please do not name defects in
-        other people's benchmarks here before their maintainers have been told privately; see
+        Use this when Aethens reported a defect that is not real. Please do not name unverified
+        defects in other people's benchmarks here. Confirmed, live-verified true positives follow
         [docs/DISCLOSURE.md](https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md).
   - type: textarea
     id: finding

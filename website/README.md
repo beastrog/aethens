@@ -21,8 +21,8 @@ This is a static Astro site, deployed to GitHub Pages at
 The home page (`src/pages/index.astro`) leads with the public-benchmark notes, then the install command and a self-authored report, then a findings teaser ([Terminal-Bench 2 issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107) and [SWE-bench issue 733](https://github.com/SWE-bench/SWE-bench/issues/733)), a four-item "what it does" strip, and links to the detail pages. The header links to those pages.
 
 1. How it works — the problem (OpenAI SWE-bench Verified retirement, SWE-Bench+, EvalPlus), checks C001–C007, and a real C005 report
-2. Findings — Terminal-Bench 2 (full reward, 3/3, [issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107)) and SWE-bench Verified ([issue 733](https://github.com/SWE-bench/SWE-bench/issues/733))
-3. Ledger — generated from `website/data/ledger/*.json`; the build fails if an entry is not public or its disclosure waiting period has not passed
+2. Findings — Terminal-Bench 2 (full reward, 3/3, [issue 107](https://github.com/harbor-framework/terminal-bench-2/issues/107)), SWE-bench Verified ([issue 733](https://github.com/SWE-bench/SWE-bench/issues/733)), and Datacurve DeepSWE ([docs/deepswe-audit.md](../docs/deepswe-audit.md))
+3. Ledger — generated from `website/data/ledger/*.json`; the build fails if an entry is not public
 4. Accuracy — internal bench, C007, external HumanEval / HumanEval+ (C004 precision 0.8158 with the equivalent-mutant filter, 0.4615 without; both from `bench/external/results.json`), then the comparison with rlgate, BenchJack, and Assay (18 Nov 2026)
 5. Docs — getting started, CLI, checks, GitHub Action, report format, FAQ
 6. Roadmap — what 0.2.0 is not, expert audits, hosted CI marked "Not available", open-source status
@@ -44,8 +44,7 @@ When a new bench run lands, update the date and note in `meta.json` and rebuild.
 The ledger page reads `website/data/ledger/*.json`. Those files are produced by
 `python3 website/scripts/ledger.py generate` from `website/data/ledger-src/`. Do not edit the
 generated JSON by hand. `npm run ledger` (also run by `npm run build`) regenerates into a
-temporary directory, checks the committed files match, and fails if an entry is not public or
-its disclosure waiting period has not passed.
+temporary directory, checks the committed files match, and fails if an entry is not public.
 
 ## Run locally
 

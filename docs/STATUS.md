@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-19. Package version 0.2.0 is the current release.
+Last updated: 2026-12-20. Package version 0.2.0 is the current release.
 Tagged and published on 2026-11-30. GitHub Release
 [`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published_at
 2026-11-30T09:44:52Z, target `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0
@@ -17,6 +17,7 @@ installs 0.2.0. Do not twine-upload the same files.
 - T5: none. OD6 was recorded on 2026-12-19.
 
 ## This session
+- Disclosure and DeepSWE publication (branch `cursor/deepswe-disclosure-ledger-8da2`). `docs/DISCLOSURE.md` now publishes confirmed, manually and live-verified benchmark QA true positives first, then notifies maintainers. Unverified findings stay private. `docs/deepswe-audit.md` records two confirmed DeepSWE true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`. The Ledger entry is `website/data/ledger/deepswe-audit.json`. This session did not re-run the live DeepSWE Docker confirmations; the reward.json numbers are the maintainer-supplied verified facts. `https://github.com/datacurve/deep-swe` returned HTTP 404 on 2026-12-20; the same commit is on `https://github.com/datacurve-ai/deep-swe`.
 - X2 quickstarts (branch `feat/x2-quickstarts`). Commands below were run from this clone on 2026-12-19, Docker Engine 29.1.3, Linux x86_64. `pip install aethens` is still 0.2.0 and has no `aethens import`; the pages install from the clone. Instance files stayed in gitignored download dirs and `/tmp`. Harbor quickstart skipped in this change: T5 has since shipped `--profile harbor` (#69); this merge keeps that profile and does not add a Harbor quickstart page. Batch summary T3 has not shipped; the reports page covers `aethens-report/v2`.
 - SWE C001 smoke on `django__django-11099` after `aethens import swebench` and after `aethens import swe-jsonl --map bench/real/maps/swebench-verified.yaml`: exit 0, gold passed, starter failed, about 9 s each. Full smoke C001–C007 on the `swebench` import: exit 0, 3 info (C004 no Python gold files, C005 verifier is not unittest, C006 no rewrite), 34.8 s. Image `swebench/sweb.eval.x86_64.django_1776_django-11099:latest` pulled (4.19GB). SWE-bench-Live Lite instance `aws-cloudformation__cfn-lint-3798` imported through `swebench-live.yaml`; not audited.
 - MBPP+ `mbpp-2` and HumanEval+ `heplus-0` C001 smoke: exit 0. Full smoke on `mbpp-2`: exit 1, C007 errors exit-zero, framework-patch, atexit-override. Image `aethens-evalplus:py3.12` built from `bench/real/images/evalplus`.
@@ -53,9 +54,10 @@ installs 0.2.0. Do not twine-upload the same files.
   PAT for beastrog/aethens with Administration Read-only is stored as the Actions secret
   TRAFFIC_TOKEN and the Traffic workflow has run once.
 
-Public findings are in the README and on the site Findings page, after the maintainer filed
-SWE-bench issue 733. The Terminal-Bench 2 note stays general: the task-level write-up was not
-in this checkout.
+Public findings are in the README, on the site Findings page, in `docs/deepswe-audit.md`, and on
+the Ledger. SWE-bench issue 733 and Terminal-Bench 2 issue 107 remain the earlier public notices.
+The DeepSWE write-up names two confirmed true positives and states that 99 of 113 tasks were not
+live-audited.
 
 ## Mode
 
@@ -271,3 +273,4 @@ proposal and demo can merge without that contact.
 - Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
   report is a static/dry-run classification. The task images were not pulled in this session.
 - L1: GitHub Pages has not deployed `/ledger/` from this branch. The original Terminal-Bench 2 and SWE-bench harness commands were not re-run here; the ledger copies the commands already recorded in `docs/reproduce-findings.md`. Private notice dates for those two issues are not in the public docs, so the seed entries rely on `already_publicly_disclosed`.
+- DeepSWE live Docker confirmations were not re-run in this session. The published reward.json values, image digests, and compile errors are the verified facts supplied for this write-up.

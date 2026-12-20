@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import shutil
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from types import ModuleType
 
@@ -65,6 +65,7 @@ def test_ledger_script_and_page_exist() -> None:
     assert LEDGER_SRC.is_dir()
     assert (LEDGER_DIR / "terminal-bench-2-issue-107.json").is_file()
     assert (LEDGER_DIR / "swe-bench-issue-733.json").is_file()
+    assert (LEDGER_DIR / "deepswe-audit.json").is_file()
 
 
 def test_committed_json_matches_generator_output(tmp_path: Path) -> None:
@@ -150,6 +151,43 @@ def test_seed_entries_use_only_verified_repo_facts() -> None:
         assert instance in reproduce
 
 
+def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
+    audit = (REPO / "docs" / "deepswe-audit.md").read_text(encoding="utf-8")
+    by_id = {str(entry["id"]): entry for entry in _entries()}
+    deepswe = by_id["deepswe-audit"]
+    assert deepswe["benchmark"] == "Datacurve DeepSWE"
+    assert deepswe["version_or_commit"] == "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea"
+    assert deepswe["audit_date"] == "2026-12-20"
+    assert deepswe["tasks_audited"] == 14
+    disclosure = deepswe["disclosure"]
+    assert isinstance(disclosure, dict)
+    assert disclosure["status"] == "public"
+    assert disclosure["public_url"] == (
+        "https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md"
+    )
+    findings = deepswe["findings"]
+    assert isinstance(findings, list) and len(findings) == 1
+    finding = findings[0]
+    assert isinstance(finding, dict)
+    assert finding["count"] == 2
+    assert finding["instances"] == [
+        "onedump-dump-encryption-pipeline",
+        "expr-try-catch-errors",
+    ]
+    for needle in (
+        "onedump-dump-encryption-pipeline",
+        "expr-try-catch-errors",
+        "sha256:5f8249a0487db09c4f3527bb9b7bd1e995ce6ad43c0a677c0e2057fa58b0b2b6",
+        "sha256:8fc7209012a27d12aeaa96f4bd30579442c2817c64bca45bf10e634950892486",
+        "99 of 113 tasks were not live-audited",
+        "sitecustomize-hook",
+    ):
+        assert needle in audit
+    for banned in ("psf__requests-1724", "django__django-10097"):
+        assert banned not in audit
+        assert banned not in (LEDGER_DIR / "deepswe-audit.json").read_text(encoding="utf-8")
+
+
 def test_page_reads_json_and_does_not_hardcode_finding_counts() -> None:
     text = PAGE.read_text(encoding="utf-8")
     assert "data/ledger" in text or "ledger/" in text
@@ -188,32 +226,28 @@ def test_validate_fails_when_an_entry_is_not_public(tmp_path: Path) -> None:
         ledger.validate(ledger_dir=dest, today=date(2026, 12, 19))
 
 
-def test_validate_fails_when_waiting_period_has_not_passed(tmp_path: Path) -> None:
+def test_validate_accepts_a_public_entry_without_a_waiting_period(tmp_path: Path) -> None:
     ledger = _load_ledger()
     dest = tmp_path / "ledger"
     shutil.copytree(LEDGER_DIR, dest)
-    path = dest / "swe-bench-issue-733.json"
+    path = dest / "deepswe-audit.json"
     entry = json.loads(path.read_text(encoding="utf-8"))
-    notice = date(2026, 12, 10)
     entry["disclosure"]["already_publicly_disclosed"] = False
-    entry["disclosure"]["private_notice_date"] = notice.isoformat()
+    entry["disclosure"]["private_notice_date"] = None
     path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
-    too_soon = notice + timedelta(days=13)
-    with pytest.raises(ledger.LedgerError, match="waiting period"):
-        ledger.validate(ledger_dir=dest, today=too_soon)
-    ledger.validate(ledger_dir=dest, today=notice + timedelta(days=14))
+    ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
 
 
-def test_validate_allows_already_public_entries_inside_the_window(tmp_path: Path) -> None:
+def test_validate_fails_when_a_public_entry_has_no_public_url(tmp_path: Path) -> None:
     ledger = _load_ledger()
     dest = tmp_path / "ledger"
     shutil.copytree(LEDGER_DIR, dest)
-    path = dest / "terminal-bench-2-issue-107.json"
+    path = dest / "deepswe-audit.json"
     entry = json.loads(path.read_text(encoding="utf-8"))
-    entry["disclosure"]["already_publicly_disclosed"] = True
-    entry["disclosure"]["private_notice_date"] = "2026-12-18"
+    entry["disclosure"]["public_url"] = ""
     path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
-    ledger.validate(ledger_dir=dest, today=date(2026, 12, 19))
+    with pytest.raises(ledger.LedgerError, match="public_url"):
+        ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
 
 
 def test_cli_validate_exits_nonzero_for_a_private_entry(tmp_path: Path) -> None:

@@ -54,7 +54,7 @@ If your change would alter a check's meaning, the report schema, a severity, a t
 
 If you ran Aethens on your own tasks, the "I ran Aethens on X" issue template is the most useful feedback you can give. To report a finding Aethens got wrong, use the false-positive template and include the report JSON plus the one-line repro command.
 
-Please do not name defects in other people's benchmarks in a public issue before their maintainers have been told privately; see [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
+Please do not name unverified defects in other people's benchmarks in a public issue. Confirmed, live-verified true positives follow [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
 
 ## Security
 

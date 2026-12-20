@@ -14,16 +14,15 @@ import argparse
 import json
 import sys
 import tempfile
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 SCHEMA = "aethens-ledger/v1"
 GENERATED_BY = "website/scripts/ledger.py"
-# docs/DISCLOSURE.md: nothing is named publicly for 2 to 4 weeks after the
-# private notice, unless the finding is already publicly disclosed. The gate
-# uses the start of that window (14 days).
-MIN_WAIT_DAYS = 14
+# docs/DISCLOSURE.md: confirmed, manually and live-verified true positives are
+# published first. The ledger gate requires a public entry with a public URL
+# and date. Unverified findings stay off this page.
 REQUIRED_FIELDS = (
     "id",
     "benchmark",
@@ -215,12 +214,28 @@ def _entry_from_source(repo: Path, raw: dict[str, Any], path: Path) -> dict[str,
     _assert_cited(repo, audit_date_source, audit_date_text, str(path))
 
     tasks_audited = raw.get("tasks_audited")
-    if tasks_audited is not None:
+    tasks_note = _require_str(raw, "tasks_audited_note", path)
+    if tasks_audited is None:
+        pass
+    elif (
+        isinstance(tasks_audited, int)
+        and not isinstance(tasks_audited, bool)
+        and tasks_audited >= 0
+    ):
+        tasks_source = _require_str(raw, "tasks_audited_source", path)
+        tasks_source_text = _require_str(raw, "tasks_audited_source_text", path)
+        _assert_cited(repo, tasks_source, tasks_source_text, str(path))
+        if str(tasks_audited) not in tasks_source_text and str(tasks_audited) not in _source_text(
+            repo, tasks_source
+        ):
+            raise LedgerError(
+                f"{path}: tasks_audited {tasks_audited} is not recorded in {tasks_source}"
+            )
+    else:
         raise LedgerError(
-            f"{path}: tasks_audited must be null unless a verified count is recorded; "
+            f"{path}: tasks_audited must be null or a verified non-negative integer; "
             "do not invent a sample size"
         )
-    tasks_note = _require_str(raw, "tasks_audited_note", path)
 
     findings_raw = raw.get("findings")
     if not isinstance(findings_raw, list) or not findings_raw:
@@ -286,7 +301,7 @@ def _entry_from_source(repo: Path, raw: dict[str, Any], path: Path) -> dict[str,
         "benchmark": _require_str(raw, "benchmark", path),
         "version_or_commit": version,
         "audit_date": audit_date,
-        "tasks_audited": None,
+        "tasks_audited": tasks_audited,
         "tasks_audited_note": tasks_note,
         "findings": findings,
         "disclosure": disclosure,
@@ -342,29 +357,16 @@ def validate_entry(entry: dict[str, Any], path: Path, today: date) -> None:
     if status != "public":
         raise LedgerError(f"{path}: entry is not public (status={status!r})")
 
-    already = disclosure.get("already_publicly_disclosed") is True
-    notice = disclosure.get("private_notice_date")
-    if already:
-        public_date = disclosure.get("public_date")
-        public_url = disclosure.get("public_url")
-        if not isinstance(public_date, str) or not public_date:
-            raise LedgerError(f"{path}: publicly disclosed entry needs public_date")
-        if not isinstance(public_url, str) or not public_url:
-            raise LedgerError(f"{path}: publicly disclosed entry needs public_url")
-        _parse_date(public_date, str(path))
-    else:
-        if not isinstance(notice, str) or not notice:
-            raise LedgerError(
-                f"{path}: waiting period cannot be checked without private_notice_date"
-            )
-        notice_date = _parse_date(notice, str(path))
-        earliest = notice_date + timedelta(days=MIN_WAIT_DAYS)
-        if today < earliest:
-            raise LedgerError(
-                f"{path}: waiting period has not passed "
-                f"(notice {notice_date.isoformat()}, earliest public {earliest.isoformat()}, "
-                f"today {today.isoformat()})"
-            )
+    public_date = disclosure.get("public_date")
+    public_url = disclosure.get("public_url")
+    if not isinstance(public_date, str) or not public_date:
+        raise LedgerError(f"{path}: public entry needs public_date")
+    if not isinstance(public_url, str) or not public_url:
+        raise LedgerError(f"{path}: public entry needs public_url")
+    _parse_date(public_date, str(path))
+    # today is kept so callers can pin the validation date; publication no
+    # longer waits on a private-notice window (docs/DISCLOSURE.md).
+    _ = today
 
     findings = entry["findings"]
     if not isinstance(findings, list) or not findings:
