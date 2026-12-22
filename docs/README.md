@@ -58,7 +58,7 @@ Numbers in [EXTERNAL_BENCH.md](EXTERNAL_BENCH.md) are generated from JSON. Do no
 
 | Document | What it is |
 |---|---|
-| [COMPETITIVE.md](COMPETITIVE.md) | Survey of other auditor tools, 18 Nov 2026, from public sources |
+| [COMPETITIVE.md](COMPETITIVE.md) | Competitive landscape: 18 Nov 2026 survey, plus a 22 Dec 2026 update from public sources |
 | [DECISIONS.md](DECISIONS.md) | Design decisions and new dependencies |
 | [STATUS.md](STATUS.md) | What is done, what is next, and what was not verified |
 | [IDEAS.md](IDEAS.md) | Ideas not scheduled to build |

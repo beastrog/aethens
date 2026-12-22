@@ -17,6 +17,10 @@ repeats it. A clean report is not a proof that a verifier is sound.
 Who it is for: maintainers of benchmarks and environments, teams that train or
 evaluate on code tasks, and labs that want to run the same checks themselves.
 
+The durable advantage is verified real-world findings, language-agnostic Harbor
+QA, and repeat customer trust. Deterministic checks alone are not the moat:
+other tools already ship overlapping probes. See [COMPETITIVE.md](COMPETITIVE.md).
+
 ## Scope
 
 In the tree now:
@@ -37,9 +41,15 @@ In the tree now:
 - `aethens probes` and `aethens convert-tb2`. They prepare files. They do not
   grade SWE-bench or Terminal-Bench. An audit still uses the sandbox below.
 
-Not in scope: generating candidates with a model, languages other than Python,
-adapters for Gymnasium, verifiers, inspect_evals, or OpenEnv, dashboards, a
-hosted service, telemetry, and `aethens-shield`.
+The current published CLI still audits Python `aethens-task/v1` tasks, plus the
+importers and the opt-in Harbor profile already in this tree. The next
+engineering priority (OD15, 2026-12-22) is language-agnostic Harbor support for
+Go, TypeScript, Rust, and JavaScript, ahead of new Python-only checks.
+
+Still not in this release: generating candidates with a model, languages other
+than Python except that Harbor work, adapters for Gymnasium, verifiers,
+inspect_evals, or OpenEnv, dashboards, a hosted service, telemetry, and
+`aethens-shield`.
 
 ## Architecture
 

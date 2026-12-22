@@ -1,24 +1,65 @@
 # Status
 
-Last updated: 2026-12-20. Package version in this tree is 0.3.0. Not tagged and
-not published in this change. The current published release is still 0.2.0.
-Tagged and published on 2026-11-30. GitHub Release
-[`v0.2.0`](https://github.com/beastrog/aethens/releases/tag/v0.2.0) (published_at
-2026-11-30T09:44:52Z, target `9cc8b66d3759c29f784e33a0d3a6dd12d99a169c`). PyPI 0.2.0
-wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. Until `v0.3.0` is
-published, `pip install aethens` installs 0.2.0. Do not twine-upload. The owner
-tags and publishes after this release PR is approved.
+Last updated: 2026-12-22. Package version in this tree is 0.3.0. README install
+text on `main` says `pip install aethens` installs 0.3.0 and pins the Action at
+`v0.3.0`. This docs change does not create a tag, a GitHub Release, or a PyPI
+upload.
 
 ## Decisions needed
 
+- DeepSWE public promotion (owner): OD14 holds further public promotion of the
+  Datacurve DeepSWE findings under the commercial-vendor 7-day heads-up policy,
+  pending owner sign-off. The existing write-up and Ledger entry stay so
+  `ledger.py check` keeps passing. Agents do not send the heads-up (AGENTS.md
+  rule 12).
+- H3 loader cap (owner): raising or special-casing the 5 MiB Harbor load cap is
+  a threshold change. Recommendation: keep the default `aethens-task/v1` 5 MiB
+  cap, and add a Harbor-only path for the oversized files the DeepSWE scan
+  already named, after the owner records the new Harbor limit.
+- H4 version (owner): ship language-agnostic Harbor QA as v0.3.1 or v0.4.0.
+  Recommendation: v0.4.0, because Harbor support for Go, TypeScript, Rust, and
+  JavaScript is a new capability, not a patch.
 - X3 Harbor contact (owner): `docs/proposals/harbor.md` is written and the local demo
   commands were run. Whether and how to contact the Harbor maintainers is still the
   owner's decision. Agents do not send that contact (AGENTS.md rule 12). Options are
   listed at the end of the proposal. Recommendation: do not send this public file to
-  Harbor until the owner chooses a contact path.
+  Harbor until the owner chooses a contact path. The later Manifest / Harbor Hub
+  pitch (H6) also waits on the owner.
 - T5: none. OD6 was recorded on 2026-12-19.
 
+## Next engineering (OD15, 2026-12-22)
+
+#1 priority for v0.3.1 / v0.4.0, ahead of new Python-only checks:
+
+1. Language-agnostic Harbor support for Go, TypeScript, Rust, and JavaScript
+   (H1). DeepSWE is 113 Harbor v1.1 tasks (`typescript: 35, go: 34, python: 34,
+   rust: 5, javascript: 5`). 79 of 113 are not Python, about 70%. The published
+   audit live-checked 16 tasks (14 Python and 2 Go).
+2. C007 `sitecustomize.py` false positives from the Harbor audit wrapper (H2).
+   The DeepSWE write-up recorded 5 such false positives; `reward.json` stayed 0.
+3. The 5 MiB loader cap that blocked 1 of 113 DeepSWE tasks (H3).
+
+## Next commercial and distribution (OD16, 2026-12-22)
+
+Owner-directed. Agents do not contact customers, Manifest, or Harbor
+maintainers. Customer names stay out of this file.
+
+- 3 paid pilot audits ($1k–$10k) with RL-environment / eval builders within
+  60–90 days (H5).
+- Manifest / Harbor Hub QA integration pitch once language-agnostic Harbor
+  checks land (H6). Public sources for the 15 Dec 2026 Manifest launch are in
+  `docs/COMPETITIVE.md`.
+- Paid hosted / batch tier: hosted batch audits, LLM-generated adversarial or
+  wrong solutions, and human-verified signed audit reports. The core CLI stays
+  Apache-2.0 and free (H7). That work is not started in this repository.
+
 ## This session
+- Owner decisions of 2026-12-22 (OD14, OD15, OD16). Split disclosure policy in
+  `docs/DISCLOSURE.md` and D-097. Language-agnostic Harbor is the current
+  roadmap phase. Competitive landscape updated from public sources read on
+  2026-12-22. `README.md` and website theme files were not edited. Ledger
+  schema unchanged.
+
 - Release PR for 0.3.0. Package version is 0.3.0 in `pyproject.toml`,
   `src/aethens/__init__.py`, and `uv.lock`. CHANGELOG has `[0.3.0] - 2026-12-20`.
   README and Action examples pin `v0.3.0` and say PyPI still serves 0.2.0 until
@@ -221,6 +262,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   Finding ids, severities and exit codes matched. C002 coverage differed only in `run_seconds`.
 
 ## Next (owner actions)
+- OD14, OD15, and OD16 (2026-12-22) are recorded in `docs/DECISIONS.md`. Current
+  engineering work is phase H in `ROADMAP.yaml`.
 - D-064 (what timeout_s measures, 60 s grace) and D-065 (C004 equivalent-mutant filter) were
   approved by the owner on 27 Nov 2026; no semantics approvals are pending.
 - Decide the open review items, above all O1 (no size limit on /work writes) and O2 (containers
@@ -336,6 +379,8 @@ X3 stays in review until the owner decides the Harbor contact question. The
 proposal and demo can merge without that contact.
 
 ## Not verified
+- Competitive claims in `docs/COMPETITIVE.md` for Manifest, rlgate, and Patronus Envil were read from public pages on 2026-12-22. Those tools were not run on Aethens inputs. rlgate's README states 76 rules, native Harbor support, and optional `--deep-review`; that count was not independently tallied from `docs/rules.md`.
+- Language-agnostic Harbor support, the C007 `sitecustomize.py` Harbor-wrapper fix, and any change to the 5 MiB loader cap are planned, not built, in this change.
 - T2 local SWE-bench Verified runs of the seven issue-733 pytest instances and of `sympy__sympy-14248`. Instance files stay out of git, and this session did not pull the `sweb.eval` images. Fixture and unit tests cover the probe shapes. A later T1/T2 local run should record C007 on each of the seven instances, including whether `sphinx-doc__sphinx-9711` is missed because its eval script invokes `tox`.
 - Harbor `harbor check` / Terminal-Bench `/review` on the X3 synthetic task (needs
   Harbor, a judge agent, and model credentials; not run).
