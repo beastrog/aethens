@@ -1,0 +1,48 @@
+---
+import { DOMAIN_LIVE } from "../config/site";
+import MonolithMedia from "./MonolithMedia.astro";
+
+const items = [
+  {
+    title: "7-day deletion guarantee",
+    body: "All client task data and artifacts are deleted seven days after delivery.",
+  },
+  {
+    title: "Offline, isolated execution",
+    body: "Docker sandbox, no outbound network, and zero model training on client code or tasks.",
+  },
+  {
+    title: "NDA-ready",
+    body: "An NDA is available before any private suite is shared.",
+  },
+];
+---
+
+<section id="trust" class="band" aria-labelledby="trust-heading">
+  {
+    DOMAIN_LIVE ? (
+      <div class="monolith-band" aria-hidden="true">
+        <MonolithMedia name="vault-gate" />
+        <div class="monolith-band-copy">
+          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Vault</p>
+          <h2 class="sec-h2">Held for delivery. Deleted on day seven.</h2>
+          <p class="page-sub">Client task data and artifacts leave the vault after the guarantee window.</p>
+        </div>
+      </div>
+    ) : null
+  }
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Security and trust</p>
+    <h2 id="trust-heading" class="sec-h2">Client tasks stay isolated, then they are deleted.</h2>
+    <div class="trust-grid">
+      {
+        items.map((item) => (
+          <article class="trust-card">
+            <h3 class="trust-title">{item.title}</h3>
+            <p class="page-sub">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

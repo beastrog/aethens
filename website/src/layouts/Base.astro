@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/monolith.css";
 import { DOMAIN_LIVE, intendedSiteUrl, pagesSiteUrl } from "../config/site";
 import { assetUrl } from "../lib/asset";
 
@@ -15,7 +16,7 @@ const ogImage = new URL(assetUrl("images/hero-horizon.jpg"), `${publicOrigin}/`)
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-domain-live={DOMAIN_LIVE ? "true" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

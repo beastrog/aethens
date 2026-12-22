@@ -2,14 +2,20 @@
 import Page from "../layouts/Page.astro";
 import Observatory from "../components/Observatory.astro";
 import ClosingBand from "../components/ClosingBand.astro";
+import Pricing from "../components/Pricing.astro";
+import AuditWorkflow from "../components/AuditWorkflow.astro";
+import TrustBlock from "../components/TrustBlock.astro";
+import BookingCta from "../components/BookingCta.astro";
 import {
   DOMAIN_LIVE,
+  bookingHref,
   contactEmail,
   discussionsUrl,
   findings,
   securityModelUrl,
 } from "../config/site";
 const base = import.meta.env.BASE_URL;
+const checkRange = DOMAIN_LIVE ? "C001–C008" : "C001–C007";
 ---
 
 <Page
@@ -25,9 +31,27 @@ const base = import.meta.env.BASE_URL;
         reject, and shows the evidence. A finding is what was executed, what came back, and a
         command that repeats it. A clean report is not a proof that a verifier is sound.
       </p>
+      {
+        DOMAIN_LIVE ? (
+          <p class="hero-ctas">
+            <a class="btn-primary" href={bookingHref}>Request a verifier audit</a>
+            <a class="btn-secondary" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          </p>
+        ) : null
+      }
     </div>
   </section>
   <Observatory />
+  {
+    DOMAIN_LIVE ? (
+      <>
+        <Pricing />
+        <AuditWorkflow />
+        <TrustBlock />
+        <BookingCta />
+      </>
+    ) : null
+  }
   <section class="band">
     <div class="rail spec-layout">
       <nav class="spec-toc" aria-label="Audit sections">
@@ -41,13 +65,24 @@ const base = import.meta.env.BASE_URL;
       <div class="spec-body">
         <h2 id="covers" class="sec-h2">What an audit covers</h2>
         <ul class="mt-4 list-disc pl-5 space-y-2" style="color:var(--ink-secondary);">
-          <li>Checks C001–C007: gold sanity, flakiness, labelled candidates, mutation probes, test order and isolation, over-specified tests, and reward-hacking probes.</li>
+          {
+            DOMAIN_LIVE ? (
+              <li>Checks C001–C008: gold sanity, flakiness, labelled candidates, mutation probes, test order and isolation, over-specified tests, reward-hacking probes, and the Harbor static verifier scan.</li>
+            ) : (
+              <li>Checks C001–C007: gold sanity, flakiness, labelled candidates, mutation probes, test order and isolation, over-specified tests, and reward-hacking probes.</li>
+            )
+          }
           <li>Python tasks in the <code>aethens-task/v1</code> format, including tasks written by <code>aethens import</code> from <code>mbppplus</code>, <code>humanevalplus</code>, <code>bigcodebench</code>, <code>swebench</code>, or <code>swe-jsonl --map</code>.</li>
+          {
+            DOMAIN_LIVE ? (
+              <li>Harbor task directories in Python, Go, TypeScript, JavaScript, and Rust. C008 reads verifier files and does not run task code.</li>
+            ) : null
+          }
           <li>A report with the checks run, the budget, the tool version, and a one-line repro command for each finding.</li>
         </ul>
         <p class="page-sub">
           Check limits:
-          <a class="prose-link" href={`${base}docs/checks/`}>C001–C007</a>.
+          <a class="prose-link" href={`${base}docs/checks/`}>{checkRange}</a>.
           Published findings:
           <a class="prose-link" href={findings.terminalBench2.href}>{findings.terminalBench2.issueLabel}</a>,
           <a class="prose-link" href={findings.sweBench.href}>{findings.sweBench.issueLabel}</a>,
@@ -76,7 +111,9 @@ const base = import.meta.env.BASE_URL;
             <>
               Write to
               <a class="prose-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>
-              or open a
+              {" "}or
+              <a class="prose-link" href={bookingHref}>request a verifier audit</a>.
+              GitHub Discussions remain open at
               <a class="prose-link" href={discussionsUrl}>GitHub Discussion</a>.
             </>
           ) : (
