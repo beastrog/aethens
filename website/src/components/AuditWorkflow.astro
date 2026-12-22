@@ -1,0 +1,58 @@
+---
+import { DOMAIN_LIVE } from "../config/site";
+import MonolithMedia from "./MonolithMedia.astro";
+
+const steps = [
+  {
+    day: "Day 1",
+    title: "Intake and scope",
+    body: "Confirm the suite, languages, and what a finding must include. NDA first if the tasks are private.",
+  },
+  {
+    day: "Days 2–3",
+    title: "Isolated sandbox and manual audit",
+    body: "Run the checks in a Docker sandbox with no outbound network, then review the verifier by hand.",
+  },
+  {
+    day: "Day 4",
+    title: "Ranked report, repros, and fix diffs",
+    body: "Severity-ranked findings, a one-line repro for each, and suggested fix diffs.",
+  },
+  {
+    day: "Day 5",
+    title: "CI gate and engineering handoff",
+    body: "Wire the gate, then a 20-minute engineering handoff on the report and the remaining limits.",
+  },
+];
+---
+
+<section id="workflow" class="band" aria-labelledby="workflow-heading">
+  {
+    DOMAIN_LIVE ? (
+      <div class="monolith-band" aria-hidden="true">
+        <MonolithMedia name="audit-chamber" />
+        <div class="monolith-band-copy">
+          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Chamber</p>
+          <h2 class="sec-h2">The audit runs in a closed chamber.</h2>
+          <p class="page-sub">Isolated sandbox, no outbound network, then a manual verifier review.</p>
+        </div>
+      </div>
+    ) : null
+  }
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>5-day audit</p>
+    <h2 id="workflow-heading" class="sec-h2">Four steps. Five business days.</h2>
+    <ol class="workflow-steps">
+      {
+        steps.map((step, index) => (
+          <li class="workflow-step">
+            <p class="workflow-index">{String(index + 1).padStart(2, "0")}</p>
+            <p class="kicker">{step.day}</p>
+            <h3 class="workflow-title">{step.title}</h3>
+            <p class="page-sub">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

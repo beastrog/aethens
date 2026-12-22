@@ -1,0 +1,336 @@
+/* DOMAIN_LIVE commercial surface: carved obsidian, Aegean cobalt, ice-cyan. */
+
+html[data-domain-live="true"] {
+  --bg-canvas: #03050a;
+  --bg-surface: #070b14;
+  --bg-elevated: #0b1220;
+  --bg-inset: #020308;
+  --bg-hover: #10192b;
+  --border-subtle: rgba(126, 196, 232, 0.08);
+  --border: rgba(126, 196, 232, 0.14);
+  --border-strong: rgba(168, 220, 245, 0.28);
+  --border-focus: #7ee0ff;
+  --ink-primary: #eef5fb;
+  --ink-secondary: #b7c7d8;
+  --ink-muted: #8aa0b5;
+  --accent: #6ec8ef;
+  --accent-strong: #2f6fbf;
+  --accent-hover: #9be7ff;
+  --accent-tint: rgba(110, 200, 239, 0.12);
+  --accent-border: rgba(126, 224, 255, 0.38);
+  --flute: repeating-linear-gradient(
+    90deg,
+    transparent 0 18px,
+    rgba(126, 196, 232, 0.045) 18px 19px,
+    transparent 19px 36px
+  );
+}
+
+html[data-domain-live="true"][data-theme="light"] {
+  --bg-canvas: #e7eef4;
+  --bg-surface: #f4f8fb;
+  --bg-elevated: #ffffff;
+  --bg-inset: #d9e3ec;
+  --bg-hover: #dce7f0;
+  --border-subtle: rgba(16, 36, 58, 0.08);
+  --border: rgba(16, 36, 58, 0.12);
+  --border-strong: rgba(16, 36, 58, 0.22);
+  --border-focus: #1d5f99;
+  --ink-primary: #101820;
+  --ink-secondary: #2c3d4e;
+  --ink-muted: #4d6173;
+  --accent: #1d5f99;
+  --accent-strong: #164872;
+  --accent-hover: #123a5c;
+  --accent-tint: rgba(29, 95, 153, 0.1);
+  --accent-border: rgba(29, 95, 153, 0.28);
+  --flute: repeating-linear-gradient(
+    90deg,
+    transparent 0 18px,
+    rgba(29, 95, 153, 0.05) 18px 19px,
+    transparent 19px 36px
+  );
+}
+
+html[data-domain-live="true"] body {
+  background-color: var(--bg-canvas);
+  background-image:
+    var(--flute),
+    radial-gradient(1200px 480px at 50% -10%, rgba(47, 111, 191, 0.16), transparent 62%);
+}
+
+html[data-domain-live="true"] .site-header {
+  border-bottom-color: var(--accent-border);
+  box-shadow: inset 0 -1px 0 rgba(126, 224, 255, 0.12);
+}
+
+html[data-domain-live="true"] .hero-stage--monolith {
+  min-height: min(96vh, 920px);
+}
+
+html[data-domain-live="true"] .hero-stage--monolith .hero-photo,
+html[data-domain-live="true"] .monolith-media {
+  position: absolute;
+  inset: 0;
+}
+
+html[data-domain-live="true"] .monolith-media {
+  margin: 0;
+  overflow: hidden;
+  background: #02040a;
+}
+
+html[data-domain-live="true"] .monolith-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+html[data-domain-live="true"] .monolith-media--hero-monolith img {
+  object-position: 78% 55%;
+}
+
+html[data-domain-live="true"] .monolith-media--audit-chamber img {
+  object-position: center 58%;
+}
+
+html[data-domain-live="true"] .monolith-media--vault-gate img {
+  object-position: center 48%;
+}
+
+html[data-domain-live="true"] .monolith-media-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(2, 4, 10, 0.08), rgba(2, 4, 10, 0.42)),
+    radial-gradient(70% 55% at 72% 78%, rgba(47, 140, 220, 0.42), transparent 60%),
+    radial-gradient(40% 30% at 18% 20%, rgba(126, 224, 255, 0.12), transparent 70%),
+    repeating-linear-gradient(
+      90deg,
+      #0a1220 0 34px,
+      #163154 34px 37px,
+      #08101c 37px 72px
+    ),
+    linear-gradient(165deg, #03060d 0%, #0a1730 46%, #123056 100%);
+}
+
+html[data-domain-live="true"] .monolith-media-fallback::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18%;
+  background:
+    linear-gradient(180deg, transparent, rgba(2, 4, 10, 0.55)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(126, 196, 232, 0.08) 0 34px,
+      rgba(126, 224, 255, 0.22) 34px 37px,
+      rgba(8, 16, 28, 0.2) 37px 72px
+    );
+  border-top: 1px solid rgba(126, 224, 255, 0.22);
+}
+
+html[data-domain-live="true"] .monolith-media:not(.is-fallback) .monolith-media-fallback {
+  background:
+    linear-gradient(180deg, rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.62)),
+    linear-gradient(90deg, rgba(2, 4, 10, 0.78) 0%, rgba(2, 4, 10, 0.42) 42%, rgba(2, 4, 10, 0.12) 72%);
+}
+
+html[data-domain-live="true"] .monolith-media:not(.is-fallback) .monolith-media-fallback::after {
+  display: none;
+}
+
+html[data-domain-live="true"] .hero-stage--monolith .hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(2, 4, 10, 0.38) 0%, rgba(2, 4, 10, 0.12) 40%, rgba(2, 4, 10, 0.72) 100%),
+    linear-gradient(90deg, rgba(2, 4, 10, 0.82) 0%, rgba(2, 4, 10, 0.48) 38%, rgba(2, 4, 10, 0.08) 68%);
+}
+
+html[data-domain-live="true"] .hero-h1,
+html[data-domain-live="true"] .hero-sub,
+html[data-domain-live="true"] .hero-caveat,
+html[data-domain-live="true"] .monolith-band-copy .sec-h2,
+html[data-domain-live="true"] .monolith-band-copy .page-sub {
+  text-shadow: 0 1px 18px rgba(2, 4, 10, 0.72), 0 1px 0 rgba(2, 4, 10, 0.55);
+}
+
+html[data-domain-live="true"] .kicker-dot {
+  width: 28px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+html[data-domain-live="true"] .offer-card,
+html[data-domain-live="true"] .trust-card,
+html[data-domain-live="true"] .workflow-step,
+html[data-domain-live="true"] .booking-band {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 28%),
+    var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 40px rgba(0, 0, 0, 0.22);
+  transition:
+    border-color var(--dur-base) var(--ease-instrument),
+    transform var(--dur-base) var(--ease-instrument),
+    box-shadow var(--dur-base) var(--ease-instrument);
+}
+
+html[data-domain-live="true"] .offer-grid,
+html[data-domain-live="true"] .trust-grid,
+html[data-domain-live="true"] .team-grid,
+html[data-domain-live="true"] .workflow-steps {
+  gap: 16px;
+  border: 0;
+}
+
+html[data-domain-live="true"] .offer-grid--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+html[data-domain-live="true"] .team-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 28%),
+    var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 40px rgba(0, 0, 0, 0.22);
+  padding: 28px 24px;
+}
+
+html[data-domain-live="true"] .team-card + .team-card {
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+
+html[data-domain-live="true"] .offer-card,
+html[data-domain-live="true"] .trust-card,
+html[data-domain-live="true"] .workflow-step {
+  padding: 28px 24px;
+}
+
+html[data-domain-live="true"] .offer-card + .offer-card,
+html[data-domain-live="true"] .trust-card + .trust-card,
+html[data-domain-live="true"] .workflow-step + .workflow-step {
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+
+html[data-domain-live="true"] .offer-card::before,
+html[data-domain-live="true"] .trust-card::before,
+html[data-domain-live="true"] .workflow-step::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent-hover), transparent 78%);
+  opacity: 0.55;
+}
+
+html[data-domain-live="true"] .offer-anchor {
+  color: var(--accent-hover);
+}
+
+html[data-domain-live="true"][data-theme="light"] .offer-anchor {
+  color: var(--accent-strong);
+}
+
+html[data-domain-live="true"] .btn-primary {
+  background: linear-gradient(180deg, #eef7ff, #c5e7f7);
+  border-color: #d7f1fb;
+  color: #041018;
+}
+
+html[data-domain-live="true"] .btn-primary:hover {
+  background: #9be7ff;
+  border-color: #9be7ff;
+  color: #041018;
+}
+
+html[data-domain-live="true"] .btn-secondary:hover,
+html[data-domain-live="true"] .offer-card:hover,
+html[data-domain-live="true"] .trust-card:hover,
+html[data-domain-live="true"] .workflow-step:hover {
+  border-color: var(--accent-border);
+}
+
+html[data-domain-live="true"] .offer-card:hover,
+html[data-domain-live="true"] .trust-card:hover,
+html[data-domain-live="true"] .workflow-step:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 22px 44px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(126, 224, 255, 0.12);
+}
+
+html[data-domain-live="true"] .monolith-band {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-domain-live="true"] .monolith-band .monolith-media {
+  position: absolute;
+}
+
+html[data-domain-live="true"] .monolith-band-copy {
+  position: relative;
+  z-index: 1;
+  width: min(var(--container-max), 100%);
+  margin-inline: auto;
+  padding: 72px var(--container-pad);
+  color: #eef5fb;
+}
+
+html[data-domain-live="true"] .monolith-band-copy .page-sub,
+html[data-domain-live="true"] .monolith-band-copy .sec-h2,
+html[data-domain-live="true"] .monolith-band-copy .kicker {
+  color: inherit;
+}
+
+html[data-domain-live="true"] .booking-band {
+  padding: 36px 32px;
+}
+
+html[data-domain-live="true"] .receipt,
+html[data-domain-live="true"] .sheet {
+  box-shadow: inset 0 1px 0 rgba(126, 224, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-domain-live="true"] .offer-card:hover,
+  html[data-domain-live="true"] .trust-card:hover,
+  html[data-domain-live="true"] .workflow-step:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 960px) {
+  html[data-domain-live="true"] .offer-card + .offer-card,
+  html[data-domain-live="true"] .trust-card + .trust-card,
+  html[data-domain-live="true"] .workflow-step + .workflow-step {
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+  }
+
+  html[data-domain-live="true"] .monolith-media--hero-monolith img {
+    object-position: 70% 48%;
+  }
+
+  html[data-domain-live="true"] .hero-stage--monolith .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(2, 4, 10, 0.5) 0%, rgba(2, 4, 10, 0.28) 36%, rgba(2, 4, 10, 0.82) 100%),
+      linear-gradient(90deg, rgba(2, 4, 10, 0.78) 0%, rgba(2, 4, 10, 0.42) 70%, rgba(2, 4, 10, 0.22) 100%);
+  }
+}

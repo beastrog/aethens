@@ -1,19 +1,31 @@
 ---
 import { assetUrl } from "../lib/asset";
-import { DOMAIN_LIVE } from "../config/site";
+import { DOMAIN_LIVE, bookingHref } from "../config/site";
+import MonolithMedia from "./MonolithMedia.astro";
 
 const base = import.meta.env.BASE_URL;
 ---
 
-<section id="top" class="hero-stage" aria-labelledby="hero-heading" data-hero-parallax>
-  <img
-    class="hero-photo"
-    src={assetUrl("images/hero-horizon.jpg")}
-    alt=""
-    width="1280"
-    height="720"
-    fetchpriority="high"
-  />
+<section
+  id="top"
+  class:list={["hero-stage", DOMAIN_LIVE && "hero-stage--monolith"]}
+  aria-labelledby="hero-heading"
+  data-hero-parallax
+>
+  {
+    DOMAIN_LIVE ? (
+      <MonolithMedia name="hero-monolith" class="hero-photo" />
+    ) : (
+      <img
+        class="hero-photo"
+        src={assetUrl("images/hero-horizon.jpg")}
+        alt=""
+        width="1280"
+        height="720"
+        fetchpriority="high"
+      />
+    )
+  }
   {
     DOMAIN_LIVE ? (
       <div class="hero-stars" aria-hidden="true" data-hero-stars></div>
@@ -32,8 +44,19 @@ const base = import.meta.env.BASE_URL;
       <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>
     </div>
     <div class="hero-ctas">
-      <a class="btn-primary" href={`${base}ledger/`}>Open the Ledger</a>
-      <a class="btn-secondary" href={`${base}audits/`}>Ask for an audit</a>
+      {
+        DOMAIN_LIVE ? (
+          <>
+            <a class="btn-primary" href={bookingHref}>Request a verifier audit</a>
+            <a class="btn-secondary" href={`${base}ledger/`}>Open the Ledger</a>
+          </>
+        ) : (
+          <>
+            <a class="btn-primary" href={`${base}ledger/`}>Open the Ledger</a>
+            <a class="btn-secondary" href={`${base}audits/`}>Ask for an audit</a>
+          </>
+        )
+      }
     </div>
     <p class="hero-caveat">
       A clean report is not a proof that a verifier is sound. Each check states its limit.

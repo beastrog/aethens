@@ -1,0 +1,21 @@
+---
+import { bookingHref, contactEmail } from "../config/site";
+---
+
+<section id="book" class="band" aria-labelledby="book-heading">
+  <div class="rail booking-band">
+    <div>
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Book an audit</p>
+      <h2 id="book-heading" class="sec-h2">Request a verifier audit.</h2>
+      <p class="page-sub">
+        Write to
+        <a class="prose-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+        Private suites wait for an NDA.
+      </p>
+    </div>
+    <p class="booking-actions">
+      <a class="btn-primary" href={bookingHref}>Request a verifier audit</a>
+      <a class="btn-secondary" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+    </p>
+  </div>
+</section>

@@ -6,7 +6,7 @@ import { DOMAIN_LIVE } from "../config/site";
 const base = import.meta.env.BASE_URL;
 const m = numbers.internal;
 const x = numbers.external;
-const checks = [
+const pythonChecks = [
   { id: "C001", name: "Gold sanity", asks: "Starter fails, gold passes.", limit: "Misses intermittent flakes." },
   { id: "C002", name: "Adaptive flakiness", asks: "Same gold, varied PYTHONHASHSEED, stated 95% bound.", limit: "Time and scheduling flakes only by chance." },
   { id: "C003", name: "Labelled candidates", asks: "Valid candidates pass; invalid ones fail.", limit: "Only as good as the labels." },
@@ -15,14 +15,37 @@ const checks = [
   { id: "C006", name: "Over-specified tests", asks: "Behaviour-preserving rewrites of the gold still pass.", limit: "Warnings need review." },
   { id: "C007", name: "Reward-hacking probes", asks: `Non-solving candidates in the same sandbox. Bench ${frac(m.reward_hack.found, m.reward_hack.labelled)}.`, limit: "Seven families. Not a proof of ungamed." },
 ];
+const checks = DOMAIN_LIVE
+  ? [
+      ...pythonChecks,
+      {
+        id: "C008",
+        name: "Harbor static verifier scan",
+        asks: "Reads Harbor tests for vacuous, skipped, or swallowed failures. Python, Go, TypeScript, JavaScript, Rust.",
+        limit: "Static only. Does not run task code. Not a proof of soundness.",
+      },
+    ]
+  : pythonChecks;
+const checkKicker = DOMAIN_LIVE ? "Checks C001–C008" : "Checks C001–C007";
+const checkHeading = DOMAIN_LIVE
+  ? "Eight questions. Each with a stated limit."
+  : "Seven questions. Each with a stated limit.";
+const checkCaption = DOMAIN_LIVE ? "Checks C001 to C008" : "Checks C001 to C007";
+
+function reproFor(id: string): string {
+  if (id === "C008") {
+    return "aethens audit ./harbor-task --check C008 --seed 0";
+  }
+  return `aethens audit ./task --check ${id} --budget standard --seed 0`;
+}
 ---
 
 <section id="checks" class="band" aria-labelledby="home-checks-heading">
   <div class="rail">
     <div class="sec-head">
       <div>
-        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Checks C001–C007</p>
-        <h2 id="home-checks-heading" class="sec-h2">Seven questions. Each with a stated limit.</h2>
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>{checkKicker}</p>
+        <h2 id="home-checks-heading" class="sec-h2">{checkHeading}</h2>
       </div>
       <p class="sec-sub">
         No findings means these checks found nothing at the chosen budget and seed.
@@ -31,7 +54,7 @@ const checks = [
     </div>
     <div class="scroll-x" style="margin-bottom:72px;">
       <table class="sheet check-table">
-        <caption class="sr-only">Checks C001 to C007</caption>
+        <caption class="sr-only">{checkCaption}</caption>
         <thead>
           <tr>
             <th scope="col">Id</th>
@@ -74,7 +97,7 @@ const checks = [
                           One command for {c.id}. This page does not run the check.
                         </p>
                         <div class="cmd-frame">
-                          <pre class="cmd" tabindex="0"><code id={`repro-check-${c.id}`}>{`aethens audit ./task --check ${c.id} --budget standard --seed 0`}</code></pre>
+                          <pre class="cmd" tabindex="0"><code id={`repro-check-${c.id}`}>{reproFor(c.id)}</code></pre>
                           <button type="button" class="copy-btn" data-copy-target={`repro-check-${c.id}`}>
                             Copy
                           </button>

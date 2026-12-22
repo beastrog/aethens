@@ -1,13 +1,14 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
+import { readDomainLive } from "./src/config/domain-live.mjs";
 
-// Project site on GitHub Pages: https://beastrog.github.io/aethens/
-// Canonical URL constants live in src/config/site.ts.
-// TODO(domain, 2026-12-20): after aethens.dev is bought and verified, set
-// site to "https://aethens.dev", base to "/", and DOMAIN_LIVE in site.ts.
+// GitHub Pages (DOMAIN_LIVE false): https://beastrog.github.io/aethens/
+// Vercel aethens.dev (PUBLIC_DOMAIN_LIVE=true or DOMAIN_LIVE=true): https://aethens.dev/
+const domainLive = readDomainLive();
+
 export default defineConfig({
-  site: "https://beastrog.github.io",
-  base: "/aethens",
+  site: domainLive ? "https://aethens.dev" : "https://beastrog.github.io",
+  base: domainLive ? "/" : "/aethens",
   trailingSlash: "always",
   compressHTML: false,
   vite: {

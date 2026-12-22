@@ -72,6 +72,8 @@ The bundled IBM Plex and Newsreader fonts are under the SIL Open Font License 1.
 
 The three site artworks (`website/public/images/hero-horizon.jpg`, `greek-observatory.jpg`, `aegean-horizon.jpg`) are bespoke AI-generated images created for Aethens. They were committed on `design/horizon-redesign` in `88b374d`, `4b931c7`, and `bda8bb3`, and are distributed under this repository's Apache-2.0 licence.
 
+The three `DOMAIN_LIVE=true` monolith stills (`website/public/img/hero-monolith.jpg`, `audit-chamber.jpg`, `vault-gate.jpg`) are bespoke AI-generated images created for Aethens and supplied by the owner on 2026-12-22. They are distributed under this repository's Apache-2.0 licence. The GitHub Pages build does not load them.
+
 ## GitHub Actions
 
 Third-party actions used in `.github/workflows/`, all pinned by commit SHA. Licences checked from each action repository's GitHub licence metadata on 2026-11-27.

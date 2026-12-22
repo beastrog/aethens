@@ -1,6 +1,6 @@
 ---
 import BrandMark from "./BrandMark.astro";
-import { discussionsUrl, packageTag, repoUrl } from "../config/site";
+import { DOMAIN_LIVE, contactEmail, discussionsUrl, packageTag, repoUrl } from "../config/site";
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -26,6 +26,14 @@ const base = import.meta.env.BASE_URL;
         <a href={`${base}docs/`}>Docs</a>
         <a href={`${base}accuracy/`}>Accuracy</a>
         <a href={`${base}how-it-works/`}>How it works</a>
+        {
+          DOMAIN_LIVE ? (
+            <>
+              <a href={`${base}#offers`}>Pricing</a>
+              <a href={`${base}#team`}>Team</a>
+            </>
+          ) : null
+        }
       </div>
     </div>
     <div class="footer-col">
@@ -36,6 +44,11 @@ const base = import.meta.env.BASE_URL;
         <a href="https://pypi.org/project/aethens/">PyPI</a>
         <a href="https://github.com/beastrog/aethens/blob/main/SECURITY.md">SECURITY.md</a>
         <a href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">DISCLOSURE.md</a>
+        {
+          DOMAIN_LIVE ? (
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          ) : null
+        }
       </div>
     </div>
   </div>

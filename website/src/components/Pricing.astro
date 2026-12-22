@@ -1,0 +1,57 @@
+---
+import { bookingHref } from "../config/site";
+---
+
+<section id="offers" class="band" aria-labelledby="offers-heading">
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Engagements</p>
+    <h2 id="offers-heading" class="sec-h2">Starting anchors for a written audit.</h2>
+    <p class="page-sub">
+      The open-source CLI stays Apache-2.0. These are starting prices for a scoped engagement.
+      Larger or multi-repo suites are scoped custom. There is no public upper cap.
+    </p>
+    <div class="offer-grid offer-grid--three">
+      <article class="offer-card">
+        <p class="kicker">5 business days</p>
+        <h3 class="sec-h2 offer-title">Verifier Audit</h3>
+        <p class="offer-scope">50–100 tasks</p>
+        <p class="offer-anchor">Starting at $2,500</p>
+        <p class="page-sub">
+          Automated and manual verifier audit across Python, Go, TypeScript/JS, and Rust suites.
+          Severity-ranked findings with repros, fix diffs, CI gate setup, and a 20-minute
+          engineering handoff.
+        </p>
+        <p class="page-sub">Larger or multi-repo suites scoped custom.</p>
+        <p class="offer-action">
+          <a class="btn-primary" href={bookingHref}>Request a verifier audit</a>
+        </p>
+      </article>
+      <article class="offer-card">
+        <p class="kicker">Ongoing</p>
+        <h3 class="sec-h2 offer-title">Monthly QA Retainer</h3>
+        <p class="offer-scope">Active eval and RL teams</p>
+        <p class="offer-anchor">Starting at $2,000/mo</p>
+        <p class="page-sub">
+          Ongoing PR and release verifier QA, regression protection, and benchmark hygiene for
+          teams that ship task suites continuously.
+        </p>
+        <p class="offer-action">
+          <a class="btn-secondary" href={bookingHref}>Ask about a retainer</a>
+        </p>
+      </article>
+      <article class="offer-card">
+        <p class="kicker">Custom</p>
+        <h3 class="sec-h2 offer-title">Enterprise</h3>
+        <p class="offer-scope">Multi-repo · private Harbor · SLAs</p>
+        <p class="offer-anchor">Custom</p>
+        <p class="page-sub">
+          Multi-repo suites, private Harbor environments, dedicated capacity, and written SLAs.
+          Scope and pricing are set after a short intake; NDA available first.
+        </p>
+        <p class="offer-action">
+          <a class="btn-secondary" href={bookingHref}>Talk about enterprise</a>
+        </p>
+      </article>
+    </div>
+  </div>
+</section>

@@ -1,7 +1,16 @@
 ---
 import "../styles/global.css";
-import { DOMAIN_LIVE, intendedSiteUrl, pagesSiteUrl } from "../config/site";
+import "../styles/monolith.css";
+import {
+  DOMAIN_LIVE,
+  contactEmail,
+  intendedSiteUrl,
+  pagesSiteUrl,
+  packageVersion,
+  repoUrl,
+} from "../config/site";
 import { assetUrl } from "../lib/asset";
+import { publicSlot } from "../lib/publicSlot";
 
 interface Props {
   title: string;
@@ -11,30 +20,115 @@ const { title, description } = Astro.props;
 const canonicalOrigin = DOMAIN_LIVE ? intendedSiteUrl : "https://beastrog.github.io";
 const canonical = new URL(Astro.url.pathname, canonicalOrigin).href;
 const publicOrigin = DOMAIN_LIVE ? intendedSiteUrl : pagesSiteUrl;
-const ogImage = new URL(assetUrl("images/hero-horizon.jpg"), `${publicOrigin}/`).href;
+const monolithOg = DOMAIN_LIVE ? publicSlot("img/hero-monolith") : null;
+const ogImagePath = monolithOg ?? "images/hero-horizon.jpg";
+const ogImage = new URL(assetUrl(ogImagePath), `${publicOrigin}/`).href;
+const siteName = DOMAIN_LIVE ? "Aethens" : "Aethens (open source)";
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Aethens",
+  url: publicOrigin,
+  email: DOMAIN_LIVE ? contactEmail : undefined,
+  sameAs: [repoUrl, "https://pypi.org/project/aethens/"],
+  logo: new URL(assetUrl("brand/logo-mark.svg"), `${publicOrigin}/`).href,
+};
+
+const softwareJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Aethens",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Linux, macOS",
+  softwareVersion: packageVersion,
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+  url: publicOrigin,
+  downloadUrl: "https://pypi.org/project/aethens/",
+  codeRepository: repoUrl,
+  description:
+    "Open-source Python CLI and GitHub Action that audits the verifiers of RL environments and code-task benchmarks.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+};
+
+const serviceJsonLd = DOMAIN_LIVE
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: "Aethens Verifier Audit",
+      serviceType: "Verifier audit",
+      provider: {
+        "@type": "Organization",
+        name: "Aethens",
+        url: intendedSiteUrl,
+        email: contactEmail,
+      },
+      areaServed: "Worldwide",
+      url: `${intendedSiteUrl}/audits/`,
+      description:
+        "Scoped verifier audits for Python and Harbor suites (Go, TypeScript, JavaScript, Rust), with severity-ranked findings, repros, and a 5-business-day workflow. Starting at $2,500.",
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Verifier Audit",
+          priceCurrency: "USD",
+          price: "2500",
+          description: "Starting at $2,500 for a 50–100 task verifier audit.",
+        },
+        {
+          "@type": "Offer",
+          name: "Monthly QA Retainer",
+          priceCurrency: "USD",
+          price: "2000",
+          description: "Starting at $2,000/mo for ongoing verifier QA.",
+        },
+        {
+          "@type": "Offer",
+          name: "Enterprise",
+          description: "Custom multi-repo, private Harbor, and SLA engagements.",
+        },
+      ],
+    }
+  : null;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-domain-live={DOMAIN_LIVE ? "true" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {DOMAIN_LIVE ? <meta name="robots" content="index, follow" /> : null}
     <meta name="theme-color" content="#05070b" />
     <meta name="color-scheme" content="dark light" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="Aethens — audit the tests that score your agents" />
     <link rel="canonical" href={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Aethens — audit the tests that score your agents" />
     <link rel="icon" href={assetUrl("brand/favicon.svg")} type="image/svg+xml" />
     <link rel="icon" href={assetUrl("favicon.svg")} type="image/svg+xml" />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />
+    {
+      serviceJsonLd ? (
+        <script type="application/ld+json" set:html={JSON.stringify(serviceJsonLd)} />
+      ) : null
+    }
     <script is:inline>
       (function () {
         try {

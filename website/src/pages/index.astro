@@ -9,6 +9,13 @@ import Quickstart from "../components/Quickstart.astro";
 import Security from "../components/Security.astro";
 import ClosingBand from "../components/ClosingBand.astro";
 import SectionLinks from "../components/SectionLinks.astro";
+import ProductOverview from "../components/ProductOverview.astro";
+import Deliverables from "../components/Deliverables.astro";
+import Pricing from "../components/Pricing.astro";
+import AuditWorkflow from "../components/AuditWorkflow.astro";
+import TrustBlock from "../components/TrustBlock.astro";
+import Team from "../components/Team.astro";
+import BookingCta from "../components/BookingCta.astro";
 import numbers from "../data/numbers.json";
 import { fmtScore, frac } from "../lib/format";
 import { DOMAIN_LIVE, packageTag } from "../config/site";
@@ -16,7 +23,7 @@ import { DOMAIN_LIVE, packageTag } from "../config/site";
 const m = numbers.internal;
 const x = numbers.external;
 const base = import.meta.env.BASE_URL;
-const checks = [
+const pythonChecks = [
   { id: "C001", name: "Gold sanity", meta: "starter must fail · gold must pass" },
   { id: "C002", name: "Adaptive flakiness", meta: "PYTHONHASHSEED varied · 95% flake bound" },
   { id: "C003", name: "Labelled candidates", meta: "valid and invalid overlays" },
@@ -25,12 +32,23 @@ const checks = [
   { id: "C006", name: "Over-specified tests", meta: "behaviour-preserving rewrites" },
   { id: "C007", name: "Reward-hacking probes", meta: "non-solving candidates, same sandbox" },
 ];
+const checks = DOMAIN_LIVE
+  ? [
+      ...pythonChecks,
+      { id: "C008", name: "Harbor static scan", meta: "vacuous, skipped, swallowed failures · no task code" },
+    ]
+  : pythonChecks;
+const checkRange = DOMAIN_LIVE ? "C001 to C008" : "C001 to C007";
+const checkRangeDash = DOMAIN_LIVE ? "C001–C008" : "C001–C007";
+const pageTitle = DOMAIN_LIVE
+  ? "Aethens — verifier audits for RL environments and code benchmarks"
+  : "Aethens — audit the tests that score your agents";
+const pageDescription = DOMAIN_LIVE
+  ? "Aethens audits the verifiers that score AI agents. Open-source CLI plus scoped verifier audits starting at $2,500, monthly retainers from $2,000/mo, and custom enterprise. 5-day workflow, 7-day deletion, NDA-ready."
+  : "Aethens runs a task’s verifier against solutions it should accept and solutions it should reject, and writes the evidence. Open-source Python CLI and GitHub Action.";
 ---
 
-<Page
-  title="Aethens — audit the tests that score your agents"
-  description="Aethens runs a task’s verifier against solutions it should accept and solutions it should reject, and writes the evidence. Open-source Python CLI and GitHub Action."
->
+<Page title={pageTitle} description={pageDescription}>
   <Hero />
   <section class="band">
     <div class="rail split-stage">
@@ -49,7 +67,7 @@ const checks = [
           <a class="prose-link" href={`${base}accuracy/`}>Accuracy page</a>.
         </p>
       </div>
-      <div class="receipt" aria-label="Checks C001 to C007">
+      <div class="receipt" aria-label={`Checks ${checkRange}`}>
         <div class="receipt-head">
           <span class="receipt-cmd">$ aethens audit ./task --budget standard --seed 0</span>
           <span class="receipt-tag">DOCKER · NO NETWORK</span>
@@ -79,7 +97,7 @@ const checks = [
                     <p class="inspect-kicker">Example repro</p>
                     <p class="inspect-note">This page does not run the check.</p>
                     <div class="cmd-frame">
-                      <pre class="cmd" tabindex="0"><code id={`repro-receipt-${c.id}`}>{`aethens audit ./task --check ${c.id} --budget standard --seed 0`}</code></pre>
+                      <pre class="cmd" tabindex="0"><code id={`repro-receipt-${c.id}`}>{c.id === "C008" ? "aethens audit ./harbor-task --check C008 --seed 0" : `aethens audit ./task --check ${c.id} --budget standard --seed 0`}</code></pre>
                       <button type="button" class="copy-btn" data-copy-target={`repro-receipt-${c.id}`}>
                         Copy
                       </button>
@@ -112,6 +130,19 @@ const checks = [
   <FindingsStrip />
   <Observatory />
   <HomeChecks />
+  {
+    DOMAIN_LIVE ? (
+      <>
+        <ProductOverview />
+        <Deliverables />
+        <Pricing />
+        <AuditWorkflow />
+        <TrustBlock />
+        <Team />
+        <BookingCta />
+      </>
+    ) : null
+  }
   <section class="band">
     <div class="rail dual-grid">
       <div class="dual-pane">
@@ -141,7 +172,7 @@ aethens audit ./tasks/my-task --budget standard --fail-on error</code></pre>
           <h3 class="sec-h2" style="font-size:1.5rem;">The tool is the product.</h3>
           <p class="page-sub">
             Apache-2.0. Python tasks in <code>aethens-task/v1</code>. Import MBPP+, HumanEval+,
-            BigCodeBench, or a SWE-bench-shaped JSONL. Run C001–C007 yourself.
+            BigCodeBench, or a SWE-bench-shaped JSONL. Run {checkRangeDash} yourself.
           </p>
           <p style="margin-top:20px;"><a class="btn-secondary" href={`${base}docs/`}>Read the docs</a></p>
         </div>

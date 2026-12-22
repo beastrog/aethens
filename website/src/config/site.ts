@@ -1,19 +1,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { DOMAIN_LIVE_DEFAULT, readDomainLive } from "./domain-live.mjs";
 
 /**
  * Public site constants.
  *
- * Domain and mailbox swap happen after aethens.dev is registered and verified.
- * Until then the live site stays on GitHub Pages.
- *
- * TODO(domain): after DNS and GitHub Pages custom-domain verification succeed:
- *   1. set DOMAIN_LIVE to true
- *   2. set astro.config.mjs `site` to "https://aethens.dev" and `base` to "/"
- *   3. confirm contactEmail delivers
+ * GitHub Pages keeps DOMAIN_LIVE_DEFAULT false and the `/aethens/` base path.
+ * The Vercel `aethens.dev` build sets PUBLIC_DOMAIN_LIVE=true or DOMAIN_LIVE=true,
+ * which also switches Astro `site` to https://aethens.dev and `base` to `/`.
  */
 
-export const DOMAIN_LIVE = false;
+export { DOMAIN_LIVE_DEFAULT };
+
+export const DOMAIN_LIVE = readDomainLive();
 
 /** Intended production origin once the domain is verified. */
 export const intendedSiteUrl = "https://aethens.dev";
@@ -25,10 +24,22 @@ export const pagesSiteUrl = "https://beastrog.github.io/aethens";
 export const siteUrl = DOMAIN_LIVE ? intendedSiteUrl : pagesSiteUrl;
 
 /**
- * Audit contact mailbox. Shown only after DOMAIN_LIVE is true and the mailbox
- * is confirmed. Until then /audits/ points at GitHub Discussions.
+ * Direct contact mailbox. Shown on the commercial aethens.dev build.
+ * GitHub Pages keeps pointing /audits/ at GitHub Discussions.
  */
-export const contactEmail = "audits@aethens.dev";
+export const contactEmail = "adey@aethens.dev";
+
+/**
+ * Public aethens.dev CTAs always use the mailbox. Keep BOOKING_URL empty so
+ * every Request / Book button routes to mailto:adey@aethens.dev. Do not put a
+ * third-party scheduling URL on the public site.
+ */
+export const BOOKING_URL = "";
+
+export const bookingMailto = `mailto:${contactEmail}?subject=${encodeURIComponent("Aethens Verifier Audit")}`;
+
+/** Public CTA target: mailto while BOOKING_URL is empty. */
+export const bookingHref = BOOKING_URL.trim() === "" ? bookingMailto : BOOKING_URL.trim();
 
 function findPyproject(): string {
   let dir = process.cwd();

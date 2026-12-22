@@ -1,0 +1,24 @@
+---
+import { assetUrl } from "../lib/asset";
+import { publicSlot } from "../lib/publicSlot";
+
+interface Props {
+  name: "hero-monolith" | "audit-chamber" | "vault-gate";
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const file = publicSlot(`img/${name}`);
+---
+
+<figure
+  class:list={["monolith-media", `monolith-media--${name}`, className, !file && "is-fallback"]}
+  data-slot={name}
+>
+  {
+    file ? (
+      <img src={assetUrl(file)} alt="" width="1280" height="720" />
+    ) : null
+  }
+  <div class="monolith-media-fallback" aria-hidden="true"></div>
+</figure>

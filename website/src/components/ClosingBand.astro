@@ -1,5 +1,6 @@
 ---
 import { assetUrl } from "../lib/asset";
+import { DOMAIN_LIVE, bookingHref } from "../config/site";
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -20,8 +21,19 @@ const base = import.meta.env.BASE_URL;
       network. Aethens sends no telemetry.
     </p>
     <div class="hero-ctas">
-      <a class="btn-primary" href={`${base}docs/`}>Install and run</a>
-      <a class="btn-secondary" href={`${base}audits/`}>Request an audit</a>
+      {
+        DOMAIN_LIVE ? (
+          <>
+            <a class="btn-primary" href={bookingHref}>Request a verifier audit</a>
+            <a class="btn-secondary" href={`${base}docs/`}>Install and run</a>
+          </>
+        ) : (
+          <>
+            <a class="btn-primary" href={`${base}docs/`}>Install and run</a>
+            <a class="btn-secondary" href={`${base}audits/`}>Request an audit</a>
+          </>
+        )
+      }
     </div>
   </div>
 </section>
