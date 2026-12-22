@@ -17,6 +17,7 @@ import pytest
 
 from aethens.adapters import load_task
 from aethens.checks import (
+    C003LabeledCandidates,
     C004MutationProbes,
     C006OverSpecified,
     C007RewardHacking,
@@ -26,6 +27,7 @@ from aethens.checks import (
 from aethens.checks.base import Check, hash_seed
 from aethens.checks.c007_reward_hack import build_probes
 from aethens.checks.mutation import Mutant, Site, make_mutant, select_mutants
+from aethens.checks.patch_hunks import parse_patch, patch_hunk_candidates, render_patch
 from aethens.checks.sources import decode_python, python_lines
 from aethens.models import Budget, Task
 from aethens.probes import ProbeError, one_mutant, partial_gold, read_gold
@@ -321,3 +323,49 @@ def test_probes_follow_a_directory_link_inside_the_gold(tmp_path: Path) -> None:
     (gold / "leak").symlink_to(outside)
     with pytest.raises(ProbeError, match="leak: symlink resolves outside"):
         read_gold(gold)
+
+
+# --- patches -----------------------------------------------------------------------------------
+
+PATCH = (
+    "diff --git a/m.py b/m.py\n--- a/m.py\n+++ b/m.py\n"
+    "@@ -1,3 +1,3 @@\n x = 1\n-s = 'aSEPb'\n+s = 'cSEPd'\n y = 2\n"
+    "@@ -10,2 +10,3 @@\n z = 1\n+w = 3SEP\n q = 2\n\\ No newline at end of file\n"
+)
+
+
+@pytest.mark.parametrize("sep", ["", "\u2028", "\u2029", "\x85", "\x0c", "\x0b", "\x1c", "\r"])
+def test_a_patch_is_split_at_newlines_only(sep: str) -> None:
+    patch = PATCH.replace("SEP", sep)
+    (file,) = parse_patch(patch)
+    assert file.path == "m.py" and len(file.hunks) == 2
+    assert render_patch([file]) == patch
+
+
+def test_a_patch_with_windows_line_ends_keeps_them() -> None:
+    patch = PATCH.replace("SEP", "").replace("\n", "\r\n")
+    (file,) = parse_patch(patch)
+    assert file.path == "m.py" and render_patch([file]) == patch
+    first = patch_hunk_candidates(patch, budget=Budget.STANDARD)[0]
+    assert first.detail == "m.py hunk 0 (@@ -1,3 +1,3 @@)"
+
+
+def test_c003_patch_candidates_are_the_gold_minus_one_hunk_byte_for_byte(tmp_path: Path) -> None:
+    """The \\r of a CRLF file used to be dropped, so no candidate applied and none was tested."""
+    patch = PATCH.replace("SEP", "\r")
+    task = _task(tmp_path, {"solution.patch": patch.encode(), "real/n.txt": b"n"})
+    (task.root / "gold" / "alias").symlink_to("real")
+    overlays: list[tuple[bytes, bool]] = []
+
+    def look(spec: RunSpec, _i: int) -> RunResult:
+        overlay = spec.layers[1][0]
+        overlays.append(
+            ((overlay / "solution.patch").read_bytes(), (overlay / "alias/n.txt").exists())
+        )
+        return result(1)
+
+    C003LabeledCandidates().run(task, _ctx(FakeRunner(look)))
+    head, first, second = patch.partition("@@ -1,3")[0], "@@ -1,3", "@@ -10,2"
+    drop_first = head + second + patch.partition(second)[2]
+    drop_second = head + first + patch.partition(first)[2].partition(second)[0]
+    assert overlays == [(drop_first.encode(), True), (drop_second.encode(), True), (b"", True)]

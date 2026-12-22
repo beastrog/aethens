@@ -86,8 +86,13 @@ def _strip_prefix(raw: str) -> str:
 
 
 def parse_patch(text: str) -> list[FileDiff]:
-    """Split a unified diff into file sections and hunks. Raises PatchParseError."""
-    lines = text.splitlines()
+    """Split a unified diff into file sections and hunks. Raises PatchParseError.
+
+    Only a newline ends a line of a patch. A carriage return, a form feed or U+2028 is content.
+    """
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()
     files: list[FileDiff] = []
     i = 0
     n = len(lines)
@@ -168,7 +173,7 @@ def _hunk_detail(file: FileDiff, hunk: Hunk, index: int) -> str:
         if "def " in stripped or "class " in stripped:
             hint = stripped.strip()
             break
-    where = f"{file.path} hunk {index} ({hunk.header})"
+    where = f"{file.path} hunk {index} ({hunk.header.rstrip()})"
     return f"{where}: {hint}" if hint else where
 
 

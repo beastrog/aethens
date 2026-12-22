@@ -8,7 +8,6 @@ marked needs-review, never a confirmed finding. Drop-hunk candidates are capped 
 
 from __future__ import annotations
 
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -39,6 +38,7 @@ from aethens.models import (
     confidence_for,
 )
 from aethens.runner import RunResult
+from aethens.runner.workdir import copy_tree, replace_text
 
 RELIES = (
     "Aethens cannot decide whether a solution is correct; this finding relies on the candidate's "
@@ -131,7 +131,7 @@ class C003LabeledCandidates(Check):
             return [], []
         patch_path = patches[0]
         try:
-            text = patch_path.read_text(encoding="utf-8")
+            text = patch_path.read_bytes().decode("utf-8")  # read_text would drop the \r of CRLF
             generated = patch_hunk_candidates(text, budget=ctx.budget)
         except (OSError, UnicodeError, PatchParseError) as exc:
             coverage = [
@@ -148,22 +148,11 @@ class C003LabeledCandidates(Check):
             return [], coverage
         findings: list[Finding] = []
         verdicts: list[str] = []
-        gold_files = {
-            p.relative_to(gold_dir).as_posix(): p
-            for p in sorted(gold_dir.rglob("*"))
-            if p.is_file()
-        }
         with tempfile.TemporaryDirectory(prefix="aethens-hunk-") as tmp:
             for n, probe in enumerate(generated):
                 overlay = Path(tmp) / f"h{n}"
-                overlay.mkdir()
-                for rel, src in gold_files.items():
-                    dest = overlay / rel
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    if src == patch_path:
-                        dest.write_text(probe.patch, encoding="utf-8")
-                    else:
-                        shutil.copy2(src, dest)
+                copy_tree(gold_dir, overlay)
+                replace_text(overlay / patch_path.relative_to(gold_dir), probe.patch)
                 cand = Candidate(
                     name=probe.name,
                     path=overlay,
