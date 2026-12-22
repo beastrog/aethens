@@ -2,7 +2,8 @@
 
 What it does do: a disposable copy of the task, a scrubbed environment (PATH, a temporary HOME,
 and the run's own variables; nothing else is inherited), a new process group that is killed with
-SIGKILL on timeout, and rlimits on address space and file size where the OS supports them.
+SIGKILL on timeout, and rlimits on address space and file size where the OS supports them. A
+command that cannot be started is a ``RunnerError``, as in Docker mode, never a failed verifier.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import time
 from pathlib import Path
 
 from aethens._signals import hold_signals
-from aethens.errors import UnsafeLocalNotAllowedError
+from aethens.errors import RunnerError, UnsafeLocalNotAllowedError
 from aethens.runner.base import (
     CANCEL_POLL_S,
     RunResult,
@@ -69,6 +70,7 @@ class LocalRunner:
     def _execute(self, spec: RunSpec, work: Path, env: dict[str, str]) -> RunResult:
         limit = spec.limits.max_output_bytes
         start = time.monotonic()
+        status_read, status_write = os.pipe()
         proc: subprocess.Popen[bytes] | None = None
         timed_out = False
         try:
@@ -78,6 +80,7 @@ class LocalRunner:
                 str(_LIMITER),
                 str(spec.limits.memory_mb * 1024 * 1024),
                 str(_FSIZE_BYTES),
+                str(status_write),
                 "--",
                 *spec.command,
             ]
@@ -90,18 +93,24 @@ class LocalRunner:
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     start_new_session=True,
+                    pass_fds=(status_write,),
                 )
             assert proc.stdout is not None and proc.stderr is not None
             out, err = TailPump(proc.stdout, limit), TailPump(proc.stderr, limit)
             timed_out = not _wait(proc, spec, start)
         finally:
             with hold_signals():
+                os.close(status_write)
                 if proc is not None:
                     # Kill the whole group: children must not outlive the run (also on success).
                     with contextlib.suppress(ProcessLookupError):
                         os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
+                with os.fdopen(status_read, "rb") as status:
+                    not_started = status.read().decode("utf-8", errors="replace")
         raise_if_cancelled(spec)
+        if not_started:
+            raise RunnerError(f"cannot run {spec.command[0]!r}: {not_started}")
         duration = time.monotonic() - start
         out.join()
         err.join()

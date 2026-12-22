@@ -28,6 +28,7 @@ import contextlib
 import json
 import os
 import re
+import stat
 import subprocess
 import tempfile
 import threading
@@ -304,11 +305,16 @@ class DockerRunner:
             r = run_quiet([self.docker_bin, "inspect", "--format", "{{json .State}}", name], 60)
         except subprocess.TimeoutExpired as exc:
             raise RunnerError(f"docker inspect {name} did not answer within 60 s") from exc
+        except OSError as exc:
+            raise RunnerError(f"docker inspect {name} could not run: {exc}") from exc
         if r.returncode != 0:
             # Docker 29 says "no such object"; older engines say "no such container".
             err = r.stderr.lower()
             return None, "no such container" in err or "no such object" in err
-        state = json.loads(r.stdout)
+        try:
+            state = json.loads(r.stdout)
+        except (ValueError, RecursionError) as exc:
+            raise RunnerError(f"docker inspect {name} returned {r.stdout[:200]!r}") from exc
         return (state, False) if isinstance(state, dict) else (None, False)
 
     def _inspect(self, name: str) -> dict[str, object] | None:
@@ -414,18 +420,31 @@ class DockerRunner:
         stdout, t1 = out.result()
         stderr, t2 = err.result()
         state = self._inspect(name)
-        timed_out = not waited.exited
-        started = state is not None and str(state.get("StartedAt", "")) > "0001-01-01T00:00:00Z"
-        if not started and not timed_out:
+        started = waited.ran or (
+            state is not None and str(state.get("StartedAt", "")) > "0001-01-01T00:00:00Z"
+        )
+        if not started:
+            # Also when the wait ran into its limit: a container that never ran has no verdict.
+            ending = (
+                f"docker exit {proc.returncode}" if waited.exited else f"after {duration:.0f} s"
+            )
             raise ContainerStartError(
                 f"container for image {spec.image!r} did not start "
-                f"(docker exit {proc.returncode}): {stderr.strip()[-500:]}"
+                f"({ending}): {stderr.strip()[-500:]}"
                 + (
                     f" -- try: docker pull {spec.image} (or docker load a saved image)"
                     if "No such image" in stderr
                     else ""
                 )
             )
+        if waited.exited:
+            self._require_agreement(name, state, proc.returncode, stderr)
+        elif waited.stopped:
+            # The verifier finished in time; only the docker CLI did not come back.
+            raise RunnerError(
+                f"container {name} stopped, but docker run did not return within {duration:.0f} s"
+            )
+        timed_out = not waited.exited
         ran = capped_in_container_seconds(state, waited.running_upper_s)
         if not timed_out and ran is not None and ran > spec.timeout_s:
             # It exited by itself, but only after running longer than its timeout (D-064).
@@ -443,6 +462,26 @@ class DockerRunner:
             mode=self.mode,
             argv=tuple(argv),
         )
+
+    def _require_agreement(
+        self, name: str, state: Mapping[str, object] | None, code: int, stderr: str
+    ) -> None:
+        """Raise unless the container itself ended with the docker CLI's exit code.
+
+        The CLI's code is the verdict, but the CLI can also die, or report a daemon error, while
+        the verifier is still running. A verifier that itself exits 125 agrees, so it still counts
+        as a verifier failure (review item O3, OD12).
+        """
+        problem = _disagreement(state, code)
+        if problem is None:
+            return
+        time.sleep(POLL_S)  # the daemon may still be recording the exit
+        problem = _disagreement(self._inspect(name), code)
+        if problem is not None:
+            raise RunnerError(
+                f"docker run exited {code}, but {problem}, so this run has no verdict: "
+                f"{stderr.strip()[-300:]}"
+            )
 
     def _wait(self, proc: subprocess.Popen[bytes], name: str, spec: RunSpec, t0: float) -> _Waited:
         """Wait for ``docker run`` to exit, up to the timeout or the hard cap.
@@ -510,9 +549,25 @@ class DockerRunner:
                 last_absent = now
 
 
+def _disagreement(state: Mapping[str, object] | None, code: int) -> str | None:
+    if state is None:
+        return "docker inspect cannot find the container"
+    status = str(state.get("Status", ""))
+    if status in ("running", "paused", "restarting"):
+        return f"the container is still {status}"
+    recorded = state.get("ExitCode")
+    if isinstance(recorded, int) and recorded != code:
+        return f"the container's own exit code is {recorded}"
+    return None
+
+
 def _open_up(path: Path) -> None:
-    """Make the disposable copy writable for the 'nobody' user (only when the host user is root)."""
+    """Make the disposable copy writable for the 'nobody' user (only when the host user is root).
+
+    Execute bits stay: a verifier such as ``./run.sh`` needs its own.
+    """
     for dirpath, _dirnames, filenames in os.walk(path):
         os.chmod(dirpath, 0o777)  # noqa: S103 - private disposable copy
         for f in filenames:
-            os.chmod(Path(dirpath) / f, 0o666)  # noqa: S103
+            file = Path(dirpath) / f
+            os.chmod(file, stat.S_IMODE(file.stat().st_mode) | 0o666)  # noqa: S103
