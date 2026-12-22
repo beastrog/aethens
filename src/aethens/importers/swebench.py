@@ -26,8 +26,10 @@ from collections.abc import Iterable, Iterator, Mapping
 from importlib import resources
 from typing import Any
 
+from aethens._yaml import show
 from aethens.errors import ImporterError
-from aethens.importers.common import TaskDraft, safe_id
+from aethens.importers.common import TaskDraft, safe_id, text_fields
+from aethens.sandbox.swebench_grading import PARSER_REGISTRY
 
 VERIFIER = ("bash", "tests/swe_verify.sh")
 # SWE-bench images ship miniconda; SWE-bench-Live images typically have python3 on PATH
@@ -69,6 +71,7 @@ fi
 exec "$_python" tests/swe_harness.py
 """
 SUPPORTED_EVAL_TYPES = ("pass_and_fail",)
+TEXT_FIELDS = ("instance_id", "image", "eval_script", "log_parser", "patch", "problem_statement")
 
 
 def _sandbox_file(name: str) -> str:
@@ -79,7 +82,7 @@ def _as_list(value: Any, field: str, iid: str) -> list[str]:
     if isinstance(value, str):
         try:
             value = json.loads(value)
-        except json.JSONDecodeError as exc:
+        except (ValueError, RecursionError) as exc:
             raise ImporterError(f"{iid}: {field} is not JSON: {exc}") from exc
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         raise ImporterError(f"{iid}: {field} must be a list of test ids")
@@ -96,21 +99,24 @@ def swebench_drafts(
     harness = _sandbox_file("swe_harness.py")
     grading = _sandbox_file("swebench_grading.py")
     for row in rows:
-        try:
-            iid = str(row["instance_id"])
-            image, script, parser = row["image"], row["eval_script"], row["log_parser"]
-            eval_type, patch = row.get("eval_type", "pass_and_fail"), row["patch"]
-            test_patch = row.get("test_patch", "")
-            f2p = _as_list(row["FAIL_TO_PASS"], "FAIL_TO_PASS", iid)
-            p2p = _as_list(row["PASS_TO_PASS"], "PASS_TO_PASS", iid)
-            statement = row["problem_statement"]
-        except KeyError as exc:
-            raise ImporterError(
-                f"SWE-bench record missing field {exc} (needs the SWE-bench "
-                "org export with image and eval_script)"
-            ) from exc
+        for name in (*TEXT_FIELDS, "FAIL_TO_PASS", "PASS_TO_PASS"):
+            if name not in row:
+                raise ImporterError(
+                    f"SWE-bench record missing field {name!r} (needs the SWE-bench "
+                    "org export with image and eval_script)"
+                )
+        iid, image, script, parser, patch, statement = text_fields(
+            row, TEXT_FIELDS, f"SWE-bench {show(row['instance_id'])}"
+        )
+        eval_type, test_patch = row.get("eval_type", "pass_and_fail"), row.get("test_patch", "")
+        f2p = _as_list(row["FAIL_TO_PASS"], "FAIL_TO_PASS", iid)
+        p2p = _as_list(row["PASS_TO_PASS"], "PASS_TO_PASS", iid)
         if eval_type not in SUPPORTED_EVAL_TYPES:
-            raise ImporterError(f"{iid}: eval_type {eval_type!r} is not supported")
+            raise ImporterError(f"{iid}: eval_type {show(eval_type)} is not supported")
+        if parser not in PARSER_REGISTRY:
+            raise ImporterError(
+                f"{iid}: log_parser {show(parser)} is not one of the parsers in swebench 5.0.2"
+            )
         if not f2p:
             raise ImporterError(f"{iid}: empty FAIL_TO_PASS")
         if not patch.strip():
@@ -142,7 +148,7 @@ def swebench_drafts(
                 "swe_spec.json": json.dumps(spec, indent=1) + "\n",
             },
             verifier=VERIFIER,
-            image=str(image),
+            image=image,
             timeout_s=timeout_s,
             provenance={
                 "benchmark": "SWE-bench",

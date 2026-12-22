@@ -29,7 +29,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from typing import Any
 
 from aethens.errors import ImporterError
-from aethens.importers.common import TaskDraft, safe_id
+from aethens.importers.common import TaskDraft, safe_id, text_fields, upstream_id
 
 EVALPLUS_IMAGE = "aethens-evalplus:py3.12"
 VERIFIER = ("python", "-m", "unittest", "discover", "-s", "tests")
@@ -73,8 +73,12 @@ def _starter_from(code: str, task_id: str) -> str:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SyntaxWarning)  # upstream code, e.g. "\\w" escapes
             tree = ast.parse(code)
-    except SyntaxError as exc:
+        return _stubbed(tree, task_id)
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
         raise ImporterError(f"{task_id}: reference solution does not parse: {exc}") from exc
+
+
+def _stubbed(tree: ast.Module, task_id: str) -> str:
     found = False
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -97,16 +101,16 @@ def mbppplus_drafts(
 ) -> Iterator[TaskDraft]:
     """One draft per MBPP+ record. Raises ImporterError on a record it cannot convert."""
     for row in rows:
-        try:
-            raw_id, code, prompt, test = row["task_id"], row["code"], row["prompt"], row["test"]
-            test_list = list(row.get("test_list") or [])
-        except KeyError as exc:
-            raise ImporterError(f"MBPP+ record missing field {exc}") from exc
+        raw_id = upstream_id(row, "task_id", "MBPP+")
         upstream = f"Mbpp/{raw_id}"
+        code, prompt, test = text_fields(row, ("code", "prompt", "test"), upstream)
+        test_list = row.get("test_list") or []
+        if not isinstance(test_list, list):
+            raise ImporterError(f"{upstream}: field test_list must be a list")
         entries = set(_ENTRY_RE.findall(test))
         if len(entries) != 1:
             raise ImporterError(f"{upstream}: cannot find a single entry point in the test code")
-        task_id = safe_id(str(raw_id), "mbpp-")
+        task_id = safe_id(raw_id, "mbpp-")
         head = HEADER.format(
             what="MBPP+ (EvalPlus)",
             task_id=upstream,
@@ -146,13 +150,11 @@ def humanevalplus_drafts(
 ) -> Iterator[TaskDraft]:
     """One draft per HumanEval+ record."""
     for row in rows:
-        try:
-            upstream = row["task_id"]
-            prompt, canon = row["prompt"], row["canonical_solution"]
-            entry, test = row["entry_point"], row["test"]
-        except KeyError as exc:
-            raise ImporterError(f"HumanEval+ record missing field {exc}") from exc
-        if not str(entry).isidentifier():
+        upstream = upstream_id(row, "task_id", "HumanEval+")
+        prompt, canon, entry, test = text_fields(
+            row, ("prompt", "canonical_solution", "entry_point", "test"), upstream
+        )
+        if not entry.isidentifier():
             raise ImporterError(f"{upstream}: bad entry point {entry!r}")
         head = HEADER.format(
             what="HumanEval+ (EvalPlus)",
@@ -160,7 +162,7 @@ def humanevalplus_drafts(
             source=source,
             upstream="HumanEval: github.com/openai/human-eval, MIT, Copyright (c) OpenAI",
         )
-        task_id = safe_id(str(upstream).replace("HumanEval/", ""), "heplus-")
+        task_id = safe_id(upstream.replace("HumanEval/", ""), "heplus-")
         yield TaskDraft(
             id=task_id,
             statement=prompt,

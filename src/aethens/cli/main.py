@@ -48,12 +48,13 @@ from aethens.errors import (
     AuditConfigError,
     DockerUnavailableError,
     FieldMapError,
+    ImporterError,
     MissingFileError,
     RunnerError,
     SchemaError,
 )
 from aethens.harbor.loader import is_harbor_task
-from aethens.importers import read_jsonl, write_task
+from aethens.importers import read_jsonl, write_tasks
 from aethens.importers.bigcodebench import bigcodebench_drafts
 from aethens.importers.common import TaskDraft
 from aethens.importers.evalplus import humanevalplus_drafts, mbppplus_drafts
@@ -342,26 +343,38 @@ def exit_code_for(report: Report, fail_on: Severity) -> int:
     return EXIT_OK
 
 
+def _select(
+    rows: list[dict[str, Any]], only: set[str], id_of: Callable[[dict[str, Any]], str]
+) -> list[dict[str, Any]]:
+    """The records named by --only, or all of them. An id without a record is an error."""
+    if not only:
+        return rows
+    by_id = [(id_of(row), row) for row in rows]
+    missing = only - {row_id for row_id, _ in by_id}
+    if missing:
+        raise ImporterError(f"--only: no record with the id {', '.join(sorted(missing))}")
+    return [row for row_id, row in by_id if row_id in only]
+
+
 def run_import(args: argparse.Namespace) -> int:
-    only = {s for s in args.only.split(",") if s}
+    only = {s.strip() for s in args.only.split(",") if s.strip()}
     try:
         rows = read_jsonl(Path(args.source))
+        if not rows:
+            raise ImporterError(f"{args.source}: no records")
         if args.format == "swe-jsonl":
             if not args.field_map:
                 raise FieldMapError("swe-jsonl requires --map MAP.yaml")
             field_map = load_field_map(Path(args.field_map))
-            if only:
-                rows = [r for r in rows if mapped_instance_id(r, field_map) in only]
+            rows = _select(rows, only, lambda row: mapped_instance_id(row, field_map))
             drafts = swe_jsonl_drafts(rows, field_map)
         else:
             if args.field_map:
                 raise FieldMapError("--map is only valid with format swe-jsonl")
-            if only:
-                rows = [r for r in rows if str(r.get(IMPORT_ID_FIELDS[args.format])) in only]
+            id_field = IMPORT_ID_FIELDS[args.format]
+            rows = _select(rows, only, lambda row: str(row.get(id_field)))
             drafts = IMPORT_FORMATS[args.format](rows)
-        out = Path(args.out)
-        out.mkdir(parents=True, exist_ok=True)
-        written = [write_task(d, out, overwrite=args.overwrite) for d in drafts]
+        written = write_tasks(drafts, Path(args.out), overwrite=args.overwrite)
     except (AethensError, OSError) as exc:
         return _tool_error(exc)
     _out(f"aethens: imported {len(written)} task(s) into {args.out}")

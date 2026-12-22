@@ -20,7 +20,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from typing import Any
 
 from aethens.errors import ImporterError
-from aethens.importers.common import TaskDraft, safe_id
+from aethens.importers.common import TaskDraft, safe_id, text_fields, upstream_id
 
 BCB_IMAGE = (
     "bigcodebench/bigcodebench-evaluate@sha256:"
@@ -83,12 +83,10 @@ def bigcodebench_drafts(
 ) -> Iterator[TaskDraft]:
     """One draft per BigCodeBench record."""
     for row in rows:
-        try:
-            upstream = str(row["task_id"])
-            prompt, canon, test = row["complete_prompt"], row["canonical_solution"], row["test"]
-            entry = row["entry_point"]
-        except KeyError as exc:
-            raise ImporterError(f"BigCodeBench record missing field {exc}") from exc
+        upstream = upstream_id(row, "task_id", "BigCodeBench")
+        prompt, canon, test, entry = text_fields(
+            row, ("complete_prompt", "canonical_solution", "test", "entry_point"), upstream
+        )
         if "class TestCases" not in test:
             raise ImporterError(f"{upstream}: test code defines no TestCases class")
         head = HEADER.format(task_id=upstream, source=source)
