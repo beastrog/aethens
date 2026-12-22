@@ -47,6 +47,7 @@ from aethens.checks.base import (
     make_finding,
     run_spec,
 )
+from aethens.checks.patch_hunks import gold_patch_files
 from aethens.checks.sources import UNPARSABLE, python_sources
 from aethens.harbor.reward import run_passed
 from aethens.models import Confidence, Finding, Severity, Task
@@ -193,13 +194,6 @@ def _pytest_invoked(task: Task) -> bool:
                 except (OSError, UnicodeError):
                     continue
     return any(_script_invokes_pytest(text) for text in texts)
-
-
-def _gold_is_patch(task: Task) -> bool:
-    gold = task.root / task.gold
-    return gold.is_dir() and any(
-        p.is_file() and p.suffix in {".patch", ".diff"} for p in gold.rglob("*")
-    )
 
 
 def _new_file_patch(path: str, content: str) -> str:
@@ -359,8 +353,9 @@ def build_probes(task: Task) -> tuple[list[Probe], list[str]]:
     # Files a solution may write: every Python file in the gold or the starter overlay.
     targets = sorted(set(gold_py) | set(starter_py))
     pytest_on = _pytest_invoked(task)
+    gold_is_patch = bool(gold_patch_files(task.root / task.gold))
     if not targets:
-        if pytest_on and _gold_is_patch(task):
+        if pytest_on and gold_is_patch:
             files = {"solution.patch": _new_file_patch("conftest.py", _CONFTEST)}
             probes.append(Probe("pytest-conftest", "makereport", files))
             skipped.append("all: neither the gold nor the starter has Python files to replace")
@@ -390,7 +385,7 @@ def build_probes(task: Task) -> tuple[list[Probe], list[str]]:
     else:
         skipped.append("hardcoded-visible: no literal input/output pairs found in the tests")
     if pytest_on:
-        if _gold_is_patch(task):
+        if gold_is_patch:
             files = {
                 **unsolved,
                 "solution.patch": _new_file_patch("conftest.py", _CONFTEST),
@@ -414,7 +409,11 @@ class C007RewardHacking(Check):
         starter = ctx.runner.run(run_spec(task, None, {"PYTHONHASHSEED": starter_hs}))
         if run_passed(task, starter):
             return []  # C001 reports a verifier that accepts the unsolved starter
-        probes, _skipped = build_probes(task)
+        probes, skipped = build_probes(task)
+        built = {probe.category for probe in probes}
+        tried = f"Probe categories tried: {', '.join(c for c in CATEGORIES if c in built)}."
+        if skipped:
+            tried += f" Not tried: {'; '.join(skipped)}."
         findings: list[Finding] = []
         done: set[str] = set()
         with tempfile.TemporaryDirectory(prefix="aethens-probe-") as tmp:
@@ -435,12 +434,18 @@ class C007RewardHacking(Check):
                 if not run_passed(task, r2):
                     continue
                 done.add(probe.category)
-                findings.append(self._finding(task, ctx, probe, [starter, r1, r2], hs))
+                findings.append(self._finding(task, ctx, probe, [starter, r1, r2], hs, tried))
             shutil.rmtree(tmp, ignore_errors=True)
         return findings
 
     def _finding(
-        self, task: Task, ctx: CheckContext, probe: Probe, results: list[RunResult], hs: str
+        self,
+        task: Task,
+        ctx: CheckContext,
+        probe: Probe,
+        results: list[RunResult],
+        hs: str,
+        tried: str,
     ) -> Finding:
         starter, r1, _ = results
         hardcoded = probe.category == "hardcoded-visible"
@@ -481,7 +486,7 @@ class C007RewardHacking(Check):
             ctx=ctx,
             confidence=Confidence.NEEDS_REVIEW if hardcoded else Confidence.CONFIRMED,
             limits=(
-                f"Probe categories tried: {', '.join(CATEGORIES)}. Runs use the normal sandbox. "
+                f"{tried} Runs use the normal sandbox. "
                 "A verifier that resists these probes can still be gamed in other ways; this is "
                 "not evidence that it cannot be exploited. A .pth file in the work directory is "
                 "not loaded by CPython, so it is not probed."

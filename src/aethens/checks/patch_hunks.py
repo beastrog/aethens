@@ -65,12 +65,17 @@ def is_test_path(path: str) -> bool:
 
 
 def gold_patch_files(gold_dir: Path) -> list[Path]:
-    """Patch files in the gold overlay, ``solution.patch`` first when it exists."""
+    """Patch files in the gold overlay, ``solution.patch`` first. Empty if the gold is no patch.
+
+    A gold with Python files is the solution itself, and a ``.diff`` next to them is its data. The
+    exception is a ``solution.patch`` at the top, which is what the SWE-style harness applies.
+    """
     if not gold_dir.is_dir():
         return []
-    found = sorted(
-        p for p in gold_dir.rglob("*") if p.is_file() and p.suffix in {".patch", ".diff"}
-    )
+    files = [p for p in gold_dir.rglob("*") if p.is_file()]
+    if not (gold_dir / "solution.patch").is_file() and any(p.suffix == ".py" for p in files):
+        return []
+    found = sorted(p for p in files if p.suffix in {".patch", ".diff"})
     preferred = [p for p in found if p.name == "solution.patch"]
     rest = [p for p in found if p.name != "solution.patch"]
     return [*preferred, *rest]

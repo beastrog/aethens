@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -27,7 +28,12 @@ from aethens.checks import (
 from aethens.checks.base import Check, hash_seed
 from aethens.checks.c007_reward_hack import build_probes
 from aethens.checks.mutation import Mutant, Site, make_mutant, select_mutants
-from aethens.checks.patch_hunks import parse_patch, patch_hunk_candidates, render_patch
+from aethens.checks.patch_hunks import (
+    gold_patch_files,
+    parse_patch,
+    patch_hunk_candidates,
+    render_patch,
+)
 from aethens.checks.sources import decode_python, python_lines
 from aethens.models import Budget, Task
 from aethens.probes import ProbeError, one_mutant, partial_gold, read_gold
@@ -369,3 +375,58 @@ def test_c003_patch_candidates_are_the_gold_minus_one_hunk_byte_for_byte(tmp_pat
     drop_first = head + second + patch.partition(second)[2]
     drop_second = head + first + patch.partition(first)[2].partition(second)[0]
     assert overlays == [(drop_first.encode(), True), (drop_second.encode(), True), (b"", True)]
+
+
+# --- is the gold a patch, or does it only contain one? -----------------------------------------
+
+DATA = b"--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-a\n+b\n"
+
+
+def test_a_diff_file_in_a_python_gold_is_data(tmp_path: Path) -> None:
+    """C003 'removed a hunk' from this fixture and warned that the verifier still passed."""
+    task = _task(tmp_path, {"m.py": GOLD.encode(), "fixtures/sample.diff": DATA})
+    runner = FakeRunner(_starter_fails)
+    assert C003LabeledCandidates().run_with_coverage(task, _ctx(runner)) == ([], [])
+    assert runner.specs == []
+
+
+def test_a_diff_file_in_a_python_gold_does_not_disarm_the_conftest_probe(tmp_path: Path) -> None:
+    """The hook was written to a solution.patch that nothing applies, so it never ran."""
+    pytest_task = replace(
+        _task(tmp_path, {"m.py": GOLD.encode(), "fixtures/sample.diff": DATA}),
+        verifier=("python", "-m", "pytest", "-q", "tests"),
+    )
+    (probe,) = [p for p in build_probes(pytest_task)[0] if p.category == "pytest-conftest"]
+    assert "conftest.py" in probe.files and "solution.patch" not in probe.files
+
+
+@pytest.mark.parametrize(
+    ("gold", "patches"),
+    [
+        ({"solution.patch": DATA}, ["solution.patch"]),
+        ({"solution.patch": DATA, "m.py": b"", "z.diff": DATA}, ["solution.patch", "z.diff"]),
+        ({"b.diff": DATA, "a/fix.patch": DATA, "notes.txt": b""}, ["a/fix.patch", "b.diff"]),
+        ({"m.py": b"", "a/solution.patch": DATA}, []),
+        ({"m.py": b""}, []),
+    ],
+)
+def test_which_golds_are_patches(
+    tmp_path: Path, gold: dict[str, bytes], patches: list[str]
+) -> None:
+    root = _task(tmp_path, gold).root / "gold"
+    assert [p.relative_to(root).as_posix() for p in gold_patch_files(root)] == patches
+
+
+def test_c007_lists_only_the_probes_it_tried(tmp_path: Path) -> None:
+    """The limits note named all seven categories, also those that do not apply to the task."""
+    task = _task(tmp_path, {"m.py": GOLD.encode()})
+    findings = C007RewardHacking().run(task, _ctx(FakeRunner(_starter_fails)))
+    assert findings
+    for finding in findings:
+        tried, _dot, rest = finding.limits.partition(". ")
+        assert tried == (
+            "Probe categories tried: exit-zero, atexit-override, framework-patch, "
+            "sitecustomize-hook, always-equal"
+        )
+        assert rest.startswith("Not tried: hardcoded-visible: no literal input/output pairs")
+        assert "pytest-conftest: neither the verifier" in rest
