@@ -304,6 +304,7 @@ def cache_key(
         "budget": ctx.budget.value,
         "seed": ctx.seed,
         "unsafe_local": ctx.unsafe_local,
+        "max_file_bytes": ctx.max_file_bytes,
         "runner_mode": ctx.runner.mode,
         "checks": described,
         "environment": environment,

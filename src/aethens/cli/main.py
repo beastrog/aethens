@@ -625,6 +625,7 @@ def _main(argv: list[str] | None) -> int:
             budget=Budget(args.budget),
             unsafe_local=args.unsafe_local,
             profile=args.profile if not args.unsafe_local else "default",
+            max_file_bytes=args.max_file_bytes,
         )
         jobs = default_jobs() if args.jobs is None else args.jobs
         cache: ResultCache | None = None

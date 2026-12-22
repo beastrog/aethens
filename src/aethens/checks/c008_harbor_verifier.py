@@ -38,7 +38,7 @@ class C008HarborVerifier(Check):
     ) -> tuple[list[Finding], list[Coverage]]:
         if not is_harbor_task(task.root):
             return [], []
-        loaded = load_harbor_task(task.root)
+        loaded = load_harbor_task(task.root, max_file_bytes=ctx.max_file_bytes)
         hits = scan_harbor(loaded)
         findings: list[Finding] = []
         for hit in hits:

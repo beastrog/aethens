@@ -24,6 +24,7 @@ class CheckContext:
     budget: Budget
     unsafe_local: bool = False
     profile: str = "default"
+    max_file_bytes: int | None = None  # the limit the tasks were loaded with, if not the default
 
 
 class Check(ABC):
@@ -157,6 +158,8 @@ def repro(task: Task, check_id: str, ctx: CheckContext) -> str:
         parts.append("--unsafe-local")
     if ctx.profile == "harbor":
         parts += ["--profile", "harbor"]
+    if ctx.max_file_bytes is not None:
+        parts += ["--max-file-bytes", str(ctx.max_file_bytes)]
     return shlex.join(parts)
 
 

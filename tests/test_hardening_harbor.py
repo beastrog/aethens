@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import importlib
+import json
+import shlex
 import shutil
 from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 
-from aethens.adapters import load_harbor_task, load_task
+from aethens.adapters import load_harbor_task, load_task, load_tasks
 from aethens.audit import run_audit
+from aethens.cache import cache_key
 from aethens.checks import C007RewardHacking, Check, CheckContext
 from aethens.cli import main
 from aethens.cli.main import ALL_CHECKS
@@ -23,6 +26,7 @@ from harbor_fixtures import CLEAN_PY, REWARD_JSON_TEST_SH, write_harbor_task
 
 PLAIN_ADD = Path(__file__).parent / "fixtures" / "plain-add"
 V1_CHECKS = [check_id for check_id in ALL_CHECKS if check_id != "C008"]
+MIB = 1024 * 1024
 
 # The end of the test.sh that convert-tb2 copies next to the tests. The verifier does not run it.
 TB2_TEST_SH = """\
@@ -184,3 +188,38 @@ def test_cli_refuses_a_check_for_the_wrong_format_before_docker_is_needed(
     assert started == []
     error = capsys.readouterr().err
     assert refused in error and "in separate runs" in error
+
+
+def test_c008_reads_what_max_file_bytes_allows_and_says_so_in_the_repro(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = write_harbor_task(
+        tmp_path / "big",
+        language="python",
+        test_name="test_big.py",
+        test_body="def test_x():\n    pass\n#" + "x" * (6 * MIB),
+        test_sh=REWARD_JSON_TEST_SH,
+    )
+    assert main(["audit", str(root), "--no-cache"]) == 0
+    coverage = json.loads(capsys.readouterr().out)["coverage"]
+    assert "tests/test_big.py" in coverage[0]["stats"]["skipped"]
+    assert main(["audit", str(root), "--no-cache", "--max-file-bytes", str(8 * MIB)]) == 1
+    (finding,) = json.loads(capsys.readouterr().out)["findings"]
+    assert main([*shlex.split(finding["repro"])[1:], "--no-cache"]) == 1
+    (again,) = json.loads(capsys.readouterr().out)["findings"]
+    assert again == finding
+
+
+def test_the_file_limit_is_part_of_the_cache_key(tmp_path: Path) -> None:
+    (task,) = load_tasks(_harbor(tmp_path).root)
+    runner = FakeRunner(_never)
+    keys = {
+        cache_key(
+            task,
+            [ALL_CHECKS["C008"]()],
+            CheckContext(runner, 0, Budget.SMOKE, max_file_bytes=limit),
+            environment="test",
+        )
+        for limit in (None, 6 * MIB, 8 * MIB)
+    }
+    assert len(keys) == 3
