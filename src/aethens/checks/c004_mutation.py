@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import ast
 import difflib
-import shutil
 import tempfile
 from dataclasses import replace
 from pathlib import Path
@@ -23,6 +22,7 @@ from aethens.checks import equivalence
 from aethens.checks.base import Check, CheckContext, evidence, hash_seed, make_finding, run_spec
 from aethens.checks.mutation import Mutant, select_mutants
 from aethens.models import Budget, Confidence, Coverage, Evidence, Finding, Severity, Task
+from aethens.runner.workdir import copy_tree, replace_text
 
 MUTANT_CAP = {Budget.SMOKE: 5, Budget.STANDARD: 10, Budget.DEEP: 30}
 
@@ -61,8 +61,8 @@ class C004MutationProbes(Check):
         with tempfile.TemporaryDirectory(prefix="aethens-mutant-") as tmp:
             for n, m in enumerate(mutants):
                 overlay = Path(tmp) / f"m{n}"
-                shutil.copytree(gold_dir, overlay, symlinks=False)
-                (overlay / m.file).write_text(m.source, encoding="utf-8")
+                copy_tree(gold_dir, overlay)
+                replace_text(overlay / m.file, m.source)
                 hs = str(hash_seed(ctx.seed, task.id, self.id, m.key))
                 r = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
                 if not r.passed:

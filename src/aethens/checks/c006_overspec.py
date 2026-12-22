@@ -12,7 +12,6 @@ that behave identically.
 from __future__ import annotations
 
 import difflib
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -28,6 +27,7 @@ from aethens.checks.base import (
 )
 from aethens.models import Budget, Confidence, Evidence, Finding, Severity, Task
 from aethens.runner import RunResult
+from aethens.runner.workdir import copy_tree, replace_text
 
 FAMILIES = {
     Budget.SMOKE: ("reformat", "rename-locals"),
@@ -72,9 +72,9 @@ class C006OverSpecified(Check):
         with tempfile.TemporaryDirectory(prefix="aethens-rewrite-") as tmp:
             for n, (family, changed, sites) in enumerate(variants):
                 overlay = Path(tmp) / f"r{n}"
-                shutil.copytree(gold_dir, overlay, symlinks=False)
+                copy_tree(gold_dir, overlay)
                 for rel, src in changed.items():
-                    (overlay / rel).write_text(src, encoding="utf-8")
+                    replace_text(overlay / rel, src)
                 hs = str(hash_seed(ctx.seed, task.id, self.id, family))
                 r1 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
                 if r1.passed:

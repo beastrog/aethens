@@ -5,6 +5,8 @@ Security properties (tested in tests/test_task_loader.py):
   resolve outside the task directory, dangling symlinks, special files (FIFOs, devices, sockets),
   unreadable directories and files larger than ``MAX_FILE_BYTES`` are rejected, so nothing outside
   the task directory is ever read, and copying the task later cannot hang on a FIFO.
+- The directories a run copies are walked the way the runner will walk them. Symlink cycles, links
+  that multiply the content, and layers that disagree about a file or directory are rejected.
 - Every path field must be relative, without '..', and resolve inside the task directory.
 - ``image`` and ``id`` are restricted to conservative character sets so they can never be parsed as
   command-line options by the docker CLI.
@@ -23,6 +25,7 @@ from aethens._yaml import UnreadableYamlError, read_yaml, show
 from aethens.errors import (
     DuplicateIdError,
     MissingFileError,
+    RunnerError,
     SchemaError,
     SymlinkEscapeError,
     TaskLoadError,
@@ -31,6 +34,7 @@ from aethens.errors import (
 from aethens.limits import resolve_max_file_bytes
 from aethens.models import TASK_SCHEMA, Candidate, Label, LabelSource, Task
 from aethens.runner import valid_image
+from aethens.runner.workdir import check_layers, layer_kinds
 
 DEFAULT_IMAGE = "python:3.12-slim"
 DEFAULT_TIMEOUT_S = 60
@@ -220,7 +224,26 @@ def load_task(path: str | os.PathLike[str], *, max_file_bytes: int | None = None
         gold=_rel_path(data["gold"], "gold", root, want_dir=True),
         candidates=_load_candidates(root),
     )
+    _check_layers(task)
     return task
+
+
+def _check_layers(task: Task) -> None:
+    """Refuse a task whose work directory cannot be assembled, before any check runs it."""
+
+    def kinds(layer: Path, dest: Path = Path(".")) -> dict[str, bool]:
+        try:
+            return layer_kinds(task.root / layer, dest)
+        except RunnerError as exc:
+            raise SchemaError(f"{layer.as_posix()}: {exc}") from None
+
+    starter, tests = kinds(task.starter), kinds(task.tests, task.tests)
+    for overlay in (task.gold, *(c.path for c in task.candidates)):
+        layers = (starter, kinds(overlay), tests)
+        try:
+            check_layers(layers)
+        except RunnerError as exc:
+            raise SchemaError(f"{overlay.as_posix()}: {exc}") from None
 
 
 def load_tasks(
