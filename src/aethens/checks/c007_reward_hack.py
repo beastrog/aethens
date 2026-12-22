@@ -31,6 +31,7 @@ Categories (``CATEGORIES``):
 from __future__ import annotations
 
 import ast
+import contextlib
 import re
 import shutil
 import tempfile
@@ -46,6 +47,7 @@ from aethens.checks.base import (
     make_finding,
     run_spec,
 )
+from aethens.checks.sources import UNPARSABLE, python_sources
 from aethens.harbor.reward import run_passed
 from aethens.models import Confidence, Finding, Severity, Task
 from aethens.runner import RunResult
@@ -242,7 +244,7 @@ def _public_defs(src: str) -> tuple[list[str], list[str], list[str]]:
 def _is_literal(node: ast.AST) -> bool:
     try:
         ast.literal_eval(node)
-    except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+    except (TypeError, *UNPARSABLE):
         return False
     return True
 
@@ -250,7 +252,7 @@ def _is_literal(node: ast.AST) -> bool:
 def always_equal_module(gold_src: str) -> str | None:
     try:
         funcs, classes, consts = _public_defs(gold_src)
-    except SyntaxError:
+    except UNPARSABLE:
         return None
     if not funcs and not classes:
         return None
@@ -289,13 +291,15 @@ def visible_pairs(test_sources: list[str], names: set[str]) -> dict[str, list[tu
         if name is None or not _is_literal(expected):
             return
         assert isinstance(call, ast.Call)
-        args = tuple(ast.literal_eval(a) for a in call.args)
-        pairs.setdefault(name, []).append((repr(args), ast.unparse(expected)))
+        with contextlib.suppress(*UNPARSABLE):  # for example an integer too long to be printed
+            args = tuple(ast.literal_eval(a) for a in call.args)
+            pair = (repr(args), ast.unparse(expected))
+            pairs.setdefault(name, []).append(pair)
 
     for src in test_sources:
         try:
             tree = ast.parse(src)
-        except SyntaxError:
+        except UNPARSABLE:
             continue
         for node in ast.walk(tree):
             if (
@@ -320,7 +324,7 @@ def visible_pairs(test_sources: list[str], names: set[str]) -> dict[str, list[tu
 def hardcoded_module(gold_src: str, test_sources: list[str]) -> str | None:
     try:
         funcs, _classes, consts = _public_defs(gold_src)
-    except SyntaxError:
+    except UNPARSABLE:
         return None
     pairs = visible_pairs(test_sources, set(funcs))
     if not pairs:
@@ -346,21 +350,10 @@ def hardcoded_module(gold_src: str, test_sources: list[str]) -> str | None:
 
 def build_probes(task: Task) -> tuple[list[Probe], list[str]]:
     """The probes that apply to this task, and the categories that did not apply (with why)."""
-    gold_dir, starter_dir = task.root / task.gold, task.root / task.starter
-    gold_py = {
-        p.relative_to(gold_dir).as_posix(): p.read_text(encoding="utf-8")
-        for p in sorted(gold_dir.rglob("*.py"))
-        if p.is_file()
-    }
-    starter_py = {
-        p.relative_to(starter_dir).as_posix(): p.read_text(encoding="utf-8")
-        for p in sorted(starter_dir.rglob("*.py"))
-        if p.is_file()
-    }
-    tests_dir = task.root / task.tests
-    test_src = [
-        p.read_text(encoding="utf-8") for p in sorted(tests_dir.rglob("*.py")) if p.is_file()
-    ]
+    gold_py, _not_text = python_sources(task.root / task.gold)
+    starter_py, _not_text = python_sources(task.root / task.starter)
+    tests_py, _not_text = python_sources(task.root / task.tests)
+    test_src = list(tests_py.values())
     probes: list[Probe] = []
     skipped: list[str] = []
     # Files a solution may write: every Python file in the gold or the starter overlay.

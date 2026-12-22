@@ -21,6 +21,7 @@ from pathlib import Path
 from aethens.checks import equivalence
 from aethens.checks.base import Check, CheckContext, evidence, hash_seed, make_finding, run_spec
 from aethens.checks.mutation import Mutant, select_mutants
+from aethens.checks.sources import python_lines, python_sources
 from aethens.models import Budget, Confidence, Coverage, Evidence, Finding, Severity, Task
 from aethens.runner.workdir import copy_tree, replace_text
 
@@ -46,15 +47,11 @@ class C004MutationProbes(Check):
         self, task: Task, ctx: CheckContext
     ) -> tuple[list[Finding], list[Coverage]]:
         gold_dir = task.root / task.gold
-        files = {
-            p.relative_to(gold_dir).as_posix(): p.read_text(encoding="utf-8")
-            for p in sorted(gold_dir.rglob("*.py"))
-            if p.is_file()
-        }
+        files, unreadable = python_sources(gold_dir)
         cap = MUTANT_CAP[ctx.budget]
         mutants = select_mutants(files, seed=ctx.seed, salt=task.id, cap=cap)
         if not mutants:
-            return [self._no_mutants(task, ctx, sorted(files))], []
+            return [self._no_mutants(task, ctx, sorted(files), unreadable)], []
         findings: list[Finding] = []
         filtered: list[tuple[Mutant, equivalence.Equivalence]] = []
         killed = 0
@@ -83,7 +80,7 @@ class C004MutationProbes(Check):
                         n=1,
                     )
                 )
-                src_lines = files[m.file].splitlines()
+                src_lines = python_lines(files[m.file])
                 orig_line = src_lines[m.site.line - 1].strip() if m.site.line else ""
                 extra = {
                     "file": m.file,
@@ -167,12 +164,15 @@ class C004MutationProbes(Check):
             },
         )
 
-    def _no_mutants(self, task: Task, ctx: CheckContext, files: list[str]) -> Finding:
-        observed = (
-            "no Python files in the gold overlay"
-            if not files
-            else f"no mutation sites in {', '.join(files)}"
-        )
+    def _no_mutants(
+        self, task: Task, ctx: CheckContext, files: list[str], unreadable: list[str]
+    ) -> Finding:
+        reasons = []
+        if files:
+            reasons.append(f"no mutation sites in {', '.join(files)}")
+        if unreadable:
+            reasons.append(f"not readable as Python source: {', '.join(unreadable)}")
+        observed = "; ".join(reasons) or "no Python files in the gold overlay"
         return make_finding(
             check_id=self.id,
             severity=Severity.INFO,
@@ -187,7 +187,7 @@ class C004MutationProbes(Check):
                 timed_out=False,
                 stdout_tail="",
                 stderr_tail="",
-                extra={"gold_python_files": ",".join(files)},
+                extra={"gold_python_files": ",".join(sorted([*files, *unreadable]))},
             ),
             ctx=ctx,
             confidence=Confidence.CONFIRMED,

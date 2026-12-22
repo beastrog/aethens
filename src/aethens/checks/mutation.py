@@ -16,6 +16,8 @@ import random
 import types
 from dataclasses import dataclass
 
+from aethens.checks.sources import UNPARSABLE
+
 _BOUNDARY: dict[type[ast.cmpop], type[ast.cmpop]] = {
     ast.Lt: ast.LtE,
     ast.LtE: ast.Lt,
@@ -64,6 +66,11 @@ _SYMBOL: dict[type[ast.AST], str] = {
     ast.And: "and",
     ast.Or: "or",
 }
+
+
+# A mutant that compiles to the bytecode of the gold is thrown away, but costs as much as any other.
+# Real golds almost never have one; a large file of dead code kept select_mutants busy for a day.
+TRIES_PER_MUTANT = 10
 
 
 @dataclass(frozen=True)
@@ -198,27 +205,39 @@ def bytecode_equivalent(original: str, mutant: str) -> bool:
     try:
         a = compile(original, "<gold>", "exec", dont_inherit=True, optimize=0)
         b = compile(mutant, "<gold>", "exec", dont_inherit=True, optimize=0)
-    except (SyntaxError, ValueError):
+        return _code_key(a) == _code_key(b)
+    except UNPARSABLE:
         return False
-    return _code_key(a) == _code_key(b)
 
 
 def select_mutants(files: dict[str, str], *, seed: int, salt: str, cap: int) -> list[Mutant]:
-    """Seeded, capped selection of mutants over several files. Unparsable files are skipped."""
+    """Seeded, capped selection of mutants over several files. Unparsable files are skipped.
+
+    There are at most ``TRIES_PER_MUTANT`` tries for each mutant asked for.
+    """
     pool: list[tuple[str, Site]] = []
     for name in sorted(files):
         try:
             pool.extend((name, s) for s in enumerate_sites(files[name]))
-        except SyntaxError:
+        except UNPARSABLE:
             continue
     rng = random.Random(f"{seed}|{salt}|C004")  # noqa: S311 - selection, not security
     rng.shuffle(pool)
     chosen: list[Mutant] = []
     seen: set[str] = set()
+    too_deep: set[str] = set()
+    tries = 0
     for name, site in pool:
-        if len(chosen) >= cap:
+        if len(chosen) >= cap or tries >= cap * TRIES_PER_MUTANT:
             break
-        m = make_mutant(files[name], site, name)
+        if name in too_deep:
+            continue
+        tries += 1
+        try:
+            m = make_mutant(files[name], site, name)
+        except UNPARSABLE:  # it could be parsed, but ast.unparse needs a deeper stack than that
+            too_deep.add(name)
+            continue
         if m.source in seen:
             continue
         seen.add(m.source)

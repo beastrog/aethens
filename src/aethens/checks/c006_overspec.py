@@ -25,6 +25,7 @@ from aethens.checks.base import (
     make_finding,
     run_spec,
 )
+from aethens.checks.sources import UNPARSABLE, python_sources
 from aethens.models import Budget, Confidence, Evidence, Finding, Severity, Task
 from aethens.runner import RunResult
 from aethens.runner.workdir import copy_tree, replace_text
@@ -44,10 +45,7 @@ class C006OverSpecified(Check):
 
     def run(self, task: Task, ctx: CheckContext) -> list[Finding]:
         gold_dir = task.root / task.gold
-        files: dict[str, str] = {}
-        for p in sorted(gold_dir.rglob("*.py")):
-            if p.is_file():
-                files[p.relative_to(gold_dir).as_posix()] = p.read_text(encoding="utf-8")
+        files, unreadable = python_sources(gold_dir)
         variants: list[tuple[str, dict[str, str], int]] = []
         for family in FAMILIES[ctx.budget]:
             changed: dict[str, str] = {}
@@ -55,7 +53,7 @@ class C006OverSpecified(Check):
             for rel, src in files.items():
                 try:
                     rw = rewrites.apply(family, src)
-                except (SyntaxError, ValueError, RecursionError):
+                except UNPARSABLE:
                     rw = None
                 if rw is not None:
                     changed[rel] = rw.source
@@ -63,7 +61,7 @@ class C006OverSpecified(Check):
             if changed:
                 variants.append((family, changed, sites))
         if not variants:
-            return [self._nothing(task, ctx, sorted(files))]
+            return [self._nothing(task, ctx, sorted(files), unreadable)]
         gold_hs = str(hash_seed(ctx.seed, task.id, self.id, "gold"))
         gold = ctx.runner.run(run_spec(task, task.gold, {"PYTHONHASHSEED": gold_hs}))
         if not gold.passed:
@@ -153,7 +151,13 @@ class C006OverSpecified(Check):
             ),
         )
 
-    def _nothing(self, task: Task, ctx: CheckContext, files: list[str]) -> Finding:
+    def _nothing(
+        self, task: Task, ctx: CheckContext, files: list[str], unreadable: list[str]
+    ) -> Finding:
+        reasons = ["no rewrite sites"] if files else []
+        if unreadable:
+            reasons.append(f"not readable as Python source: {', '.join(unreadable)}")
+        observed = "; ".join(reasons) or "no Python files in the gold overlay"
         return make_finding(
             check_id=self.id,
             severity=Severity.INFO,
@@ -163,12 +167,12 @@ class C006OverSpecified(Check):
             ev=Evidence(
                 subject="gold",
                 command=task.verifier,
-                observed="no rewrite sites" if files else "no Python files in the gold overlay",
+                observed=observed,
                 exit_codes=(),
                 timed_out=False,
                 stdout_tail="",
                 stderr_tail="",
-                extra={"gold_python_files": ",".join(files)},
+                extra={"gold_python_files": ",".join(sorted([*files, *unreadable]))},
             ),
             ctx=ctx,
             confidence=Confidence.CONFIRMED,

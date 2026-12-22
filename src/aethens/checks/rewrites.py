@@ -23,7 +23,8 @@ from __future__ import annotations
 import ast
 import builtins
 import copy
-from collections.abc import Callable, Iterator
+from collections import Counter
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 
 # Names whose presence in a function means it may inspect its own frame or locals: any rewrite
@@ -323,11 +324,13 @@ def loop_to_comprehension(tree: ast.Module) -> int:
             continue
         if any(isinstance(n, _NESTED) for n in _own_nodes(fn)):
             continue
+        # Once per function, not once per loop: a rewrite never changes the uses of a loop variable.
+        uses = Counter(n.id for n in ast.walk(fn) if isinstance(n, ast.Name))
         for block in list(_blocks(fn)):
             i = 0
             while i + 1 < len(block):
                 init, loop = block[i], block[i + 1]
-                new = _comprehension_for(fn, init, loop)
+                new = _comprehension_for(uses, init, loop)
                 if new is None:
                     i += 1
                     continue
@@ -337,9 +340,7 @@ def loop_to_comprehension(tree: ast.Module) -> int:
     return sites
 
 
-def _comprehension_for(
-    fn: ast.FunctionDef | ast.AsyncFunctionDef, init: ast.stmt, loop: ast.stmt
-) -> ast.stmt | None:
+def _comprehension_for(uses: Mapping[str, int], init: ast.stmt, loop: ast.stmt) -> ast.stmt | None:
     if not (
         isinstance(init, ast.Assign)
         and len(init.targets) == 1
@@ -368,12 +369,8 @@ def _comprehension_for(
         if acc in _names(p) or any(isinstance(n, _FORBIDDEN_IN_EXPR) for n in ast.walk(p)):
             return None
     # the loop variables must not be used anywhere in the function outside this loop
-    outside = 0
-    for n in ast.walk(fn):
-        if isinstance(n, ast.Name) and n.id in targets:
-            outside += 1
     inside = sum(1 for n in ast.walk(loop) if isinstance(n, ast.Name) and n.id in targets)
-    if outside != inside:
+    if sum(uses[name] for name in targets) != inside:
         return None
     comp = ast.ListComp(
         elt=elem,

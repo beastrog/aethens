@@ -13,8 +13,11 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from aethens._tree import is_inside
 from aethens.checks.mutation import select_mutants
+from aethens.checks.sources import UNPARSABLE, decode_python, python_lines
 from aethens.errors import AethensError
+from aethens.runner.workdir import iter_tree
 
 _PARTIAL = 'raise NotImplementedError("partial gold")'
 
@@ -33,16 +36,8 @@ class Probe:
     files: tuple[tuple[str, bytes], ...]
 
 
-def _within(path: Path, root: Path) -> bool:
-    try:
-        path.relative_to(root)
-    except ValueError:
-        return False
-    return True
-
-
 def read_gold(root: Path) -> dict[str, bytes]:
-    """Every file under ``root``, keyed by a relative posix path.
+    """Every file under ``root``, keyed by a relative posix path. Symlinks are followed.
 
     A symlink that resolves outside ``root`` raises ``ProbeError`` and is not read.
     """
@@ -50,14 +45,11 @@ def read_gold(root: Path) -> dict[str, bytes]:
         raise ProbeError(f"{root}: gold directory does not exist")
     base = root.resolve()
     files: dict[str, bytes] = {}
-    for path in sorted(p for p in base.rglob("*") if p.is_file() or p.is_symlink()):
-        rel = path.relative_to(base).as_posix()
-        if rel.startswith("/") or ".." in rel.split("/"):
-            raise ProbeError(f"{rel}: unsafe relative path")
-        resolved = path.resolve()
-        if not _within(resolved, base):
-            raise ProbeError(f"{rel}: symlink resolves outside the gold directory")
-        files[rel] = resolved.read_bytes()
+    for entry in iter_tree(base):
+        if not is_inside(entry.path.resolve(), base):
+            raise ProbeError(f"{entry.rel}: symlink resolves outside the gold directory")
+        if not entry.is_dir:
+            files[entry.rel] = entry.path.read_bytes()
     if not files:
         raise ProbeError(f"{root}: gold directory is empty")
     return files
@@ -68,10 +60,10 @@ def _python(files: dict[str, bytes]) -> dict[str, str]:
     for name in sorted(files):
         if not name.endswith(".py"):
             continue
-        try:
-            out[name] = files[name].decode("utf-8")
-        except UnicodeError as exc:
-            raise ProbeError(f"{name}: gold Python file is not UTF-8") from exc
+        text = decode_python(files[name])
+        if text is None:
+            raise ProbeError(f"{name}: gold Python file cannot be decoded")
+        out[name] = text
     if not out:
         raise ProbeError("no Python files in the gold overlay")
     return out
@@ -81,7 +73,7 @@ def _blank_last_function(source: str) -> tuple[str, str] | None:
     """Replace the last module-level function body. None when there is no such function."""
     try:
         tree = ast.parse(source)
-    except SyntaxError:
+    except UNPARSABLE:
         return None
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)]
     if not funcs:
@@ -96,10 +88,13 @@ def _blank_last_function(source: str) -> tuple[str, str] | None:
     statement = ast.parse(_PARTIAL).body[0]
     fn.body = [statement]
     ast.fix_missing_locations(fn)
-    rendered = ast.unparse(fn)
+    try:
+        rendered = ast.unparse(fn)
+    except UNPARSABLE:
+        return None
     if not rendered.endswith("\n"):
         rendered += "\n"
-    lines = source.splitlines(keepends=True)
+    lines = python_lines(source)
     rewritten = "".join([*lines[: start - 1], rendered, *lines[end:]])
     return rewritten, fn.name
 
