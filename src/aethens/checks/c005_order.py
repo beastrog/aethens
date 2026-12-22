@@ -13,7 +13,6 @@ says C005 checked nothing, so a silent C005 never reads as a clean bill of healt
 
 from __future__ import annotations
 
-import json
 import random
 import re
 import shlex
@@ -22,8 +21,8 @@ from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path, PurePosixPath
 
-from aethens.checks.base import Check, CheckContext, hash_seed, make_finding
-from aethens.models import Budget, Confidence, Evidence, Finding, Severity, Task
+from aethens.checks.base import Check, CheckContext, hash_seed, make_finding, marked_json
+from aethens.models import Budget, Confidence, Coverage, Evidence, Finding, Severity, Task
 from aethens.runner import RunResult, RunSpec
 
 MARKER = "AETHENS-ORDER-RESULT "
@@ -61,22 +60,31 @@ class DriverRun:
 
 
 def parse_driver_output(stdout: str) -> DriverRun | None:
-    pos = stdout.rfind(MARKER)
-    if pos < 0:
+    """The driver's result line, or None when it is missing or not what the driver writes."""
+    data = marked_json(stdout, MARKER)
+    if data is None:
         return None
-    line = stdout[pos + len(MARKER) :].splitlines()[0] if stdout[pos + len(MARKER) :] else ""
-    try:
-        data = json.loads(line)
-        tests = data.get("tests")
-        outcomes = {int(i): str(code) for i, code in data["run"]}
-        return DriverRun(
-            mode=str(data.get("mode", "")),
-            tests=tuple(str(t) for t in tests) if isinstance(tests, list) else None,
-            outcomes=outcomes,
-            fixture_errors=int(data.get("fixture_errors", 0)),
-        )
-    except (ValueError, KeyError, TypeError):
+    tests, run, errors = data.get("tests"), data.get("run"), data.get("fixture_errors", 0)
+    if tests is not None and not (isinstance(tests, list) and all(type(t) is str for t in tests)):
         return None
+    if type(errors) is not int or not isinstance(run, list):
+        return None
+    outcomes: dict[int, str] = {}
+    for item in run:
+        if not isinstance(item, list) or len(item) != 2:
+            return None
+        index, code = item
+        if type(index) is not int or index < 0 or type(code) is not str or code not in _WORDS:
+            return None
+        if tests is not None and index >= len(tests):
+            return None
+        outcomes[index] = code
+    return DriverRun(
+        mode=str(data.get("mode", "")),
+        tests=tuple(tests) if tests is not None else None,
+        outcomes=outcomes,
+        fixture_errors=errors,
+    )
 
 
 def _describe_mode(mode: str) -> str:
@@ -100,9 +108,14 @@ class C005OrderDependence(Check):
     cost_class = "medium"
 
     def run(self, task: Task, ctx: CheckContext) -> list[Finding]:
+        return self.run_with_coverage(task, ctx)[0]
+
+    def run_with_coverage(
+        self, task: Task, ctx: CheckContext
+    ) -> tuple[list[Finding], list[Coverage]]:
         args = unittest_args(task.verifier)
         if args is None:
-            return [self._unsupported(task, ctx)]
+            return [self._unsupported(task, ctx)], []
         hs = str(hash_seed(ctx.seed, task.id, self.id, "order"))
         with tempfile.TemporaryDirectory(prefix="aethens-driver-") as tmp:
             driver_dir = Path(tmp)
@@ -127,7 +140,7 @@ class C005OrderDependence(Check):
 
     def _run(
         self, task: Task, ctx: CheckContext, args: tuple[str, ...], hs: str, d: Path
-    ) -> list[Finding]:
+    ) -> tuple[list[Finding], list[Coverage]]:
         def drive(mode: str) -> tuple[RunSpec, RunResult, DriverRun | None]:
             spec = self._spec(task, mode, args, hs, d)
             r = ctx.runner.run(spec)
@@ -135,7 +148,7 @@ class C005OrderDependence(Check):
 
         base_spec, base_r, base = drive("default")
         if base is None or base.tests is None:
-            return [self._unparsable(task, ctx, base_spec, base_r, hs)]
+            return [self._unparsable(task, ctx, base_spec, base_r, hs)], []
         n = len(base.tests)
         plan = ["reverse"]
         for k in range(SHUFFLES[ctx.budget]):
@@ -150,13 +163,17 @@ class C005OrderDependence(Check):
         # test index -> list of (mode, outcome) where its verdict differs from the baseline
         changes: dict[int, list[tuple[str, str]]] = {}
         runs: dict[str, tuple[RunSpec, RunResult]] = {}
+        silent: list[str] = []
         for mode in plan:
             spec, r, got = drive(mode)
             runs[mode] = (spec, r)
+            if got is None:
+                silent.append(mode)
             for i, code in self._diff(base, got).items():
                 changes.setdefault(i, []).append((mode, code))
+        coverage = [self._incomplete(task, ctx, silent, len(plan))] if silent else []
         if not changes:
-            return []
+            return [], coverage
 
         # Reproduce: the baseline once more, and every order that changed a verdict once more.
         _, _, base2 = drive("default")
@@ -180,14 +197,34 @@ class C005OrderDependence(Check):
                 )
             else:
                 findings.append(self._unconfirmed(task, ctx, hs, test_id, base, i, changes[i]))
-        return findings
+        return findings, coverage
+
+    def _incomplete(
+        self, task: Task, ctx: CheckContext, silent: list[str], planned: int
+    ) -> Coverage:
+        """Without this, runs that all crashed would look the same as runs that all agreed."""
+        return Coverage(
+            check_id=self.id,
+            task_id=task.id,
+            statement=(
+                f"{len(silent)} of {planned} runs in a changed order ended without per-test "
+                "verdicts (for example a crash, a call to os._exit or a timeout), so C005 "
+                "compared nothing for them. That can itself be a sign of order dependence."
+            ),
+            stats={
+                "runs_planned": str(planned),
+                "runs_without_verdicts": str(len(silent)),
+                "modes_without_verdicts": ", ".join(silent),
+                "budget": ctx.budget.value,
+            },
+        )
 
     @staticmethod
     def _diff(base: DriverRun, got: DriverRun | None) -> dict[int, str]:
         out: dict[int, str] = {}
         if got is None:
             # The driver produced no result (crash, os._exit, timeout): no per-test verdicts to
-            # compare. This is stated in the limits; C001/C002 cover runs that do not finish.
+            # compare. The coverage statement says so.
             return out
         for i, code in got.outcomes.items():
             old = base.outcomes.get(i)

@@ -24,13 +24,12 @@ by the external bench (docs/EXTERNAL_BENCH.md).
 
 from __future__ import annotations
 
-import json
 import tempfile
 from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path, PurePosixPath
 
-from aethens.checks.base import CheckContext, hash_seed
+from aethens.checks.base import CheckContext, hash_seed, marked_json
 from aethens.checks.c005_order import unittest_args
 from aethens.checks.mutation import Mutant
 from aethens.models import Budget, Task
@@ -59,15 +58,7 @@ def _module_file(file: str) -> bool:
 
 
 def parse(stdout: str) -> dict[str, object] | None:
-    pos = stdout.rfind(MARKER)
-    if pos < 0:
-        return None
-    rest = stdout[pos + len(MARKER) :]
-    try:
-        data = json.loads(rest.splitlines()[0] if rest else "")
-    except ValueError:
-        return None
-    return data if isinstance(data, dict) else None
+    return marked_json(stdout, MARKER)
 
 
 def judge(data: dict[str, object] | None, min_valid: int = MIN_VALID) -> Equivalence:
