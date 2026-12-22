@@ -1,0 +1,610 @@
+/*
+  Obsidian polish for the commercial aethens.dev build (DOMAIN_LIVE=true).
+  Every rule is scoped to html[data-domain-live="true"], so the GitHub Pages
+  open-source build (DOMAIN_LIVE=false) renders exactly as before.
+*/
+
+/* ---------- 1. Dark only ---------- */
+html[data-domain-live="true"] {
+  color-scheme: dark;
+  --bg-canvas: #05070b;
+  --bg-surface: #070a10;
+  --obsidian-hairline: rgba(126, 196, 232, 0.13);
+  --obsidian-hairline-strong: rgba(150, 214, 245, 0.3);
+  --obsidian-glow: rgba(86, 170, 240, 0.16);
+}
+
+/* Even if a stale stored preference sets data-theme="light", stay obsidian. */
+html[data-domain-live="true"][data-theme="light"] {
+  color-scheme: dark;
+  --bg-canvas: #05070b;
+  --bg-surface: #070a10;
+  --bg-elevated: #0b1220;
+  --bg-inset: #020308;
+  --bg-hover: #10192b;
+  --border-subtle: rgba(126, 196, 232, 0.08);
+  --border: rgba(126, 196, 232, 0.14);
+  --border-strong: rgba(168, 220, 245, 0.28);
+  --border-focus: #7ee0ff;
+  --ink-primary: #eef5fb;
+  --ink-secondary: #b7c7d8;
+  --ink-muted: #8aa0b5;
+  --ink-inverse: #05070b;
+  --accent: #6ec8ef;
+  --accent-strong: #2f6fbf;
+  --accent-hover: #9be7ff;
+  --accent-tint: rgba(110, 200, 239, 0.12);
+  --accent-border: rgba(126, 224, 255, 0.38);
+}
+
+html[data-domain-live="true"] .theme-toggle {
+  display: none !important;
+}
+
+/* ---------- 6. Layered background: flute grid + cobalt horizon + depth ---------- */
+html[data-domain-live="true"] body {
+  background-color: #05070b;
+  background-image:
+    var(--flute),
+    linear-gradient(rgba(126, 196, 232, 0.022) 1px, transparent 1px),
+    radial-gradient(1100px 520px at 78% -8%, rgba(47, 111, 191, 0.2), transparent 64%),
+    radial-gradient(900px 600px at 0% 42%, rgba(24, 64, 120, 0.1), transparent 70%);
+  background-size:
+    auto,
+    100% 96px,
+    auto,
+    auto;
+  background-attachment: scroll, scroll, scroll, scroll;
+}
+
+html[data-domain-live="true"] .hero-arch-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(126, 196, 232, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(126, 196, 232, 0.05) 1px, transparent 1px);
+  background-size: 120px 120px;
+  -webkit-mask-image: radial-gradient(120% 90% at 80% 40%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 78%);
+  mask-image: radial-gradient(120% 90% at 80% 40%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 78%);
+  transform: translate3d(calc(var(--hero-shift-x, 0px) * -0.4), calc(var(--hero-shift-y, 0px) * -0.4), 0);
+  transition: transform 600ms var(--ease-instrument);
+}
+
+/* Starfield: crisper points, sitting above the scrim's darkest left edge but readable. */
+html[data-domain-live="true"] .hero-stars {
+  z-index: 2;
+  opacity: 0.62;
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 14%, rgba(232, 244, 255, 0.9) 50%, transparent 52%),
+    radial-gradient(1px 1px at 18% 28%, rgba(197, 224, 244, 0.7) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 27% 11%, rgba(232, 244, 255, 0.8) 50%, transparent 52%),
+    radial-gradient(1px 1px at 36% 22%, rgba(186, 216, 236, 0.6) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 44% 9%, rgba(232, 244, 255, 0.85) 50%, transparent 52%),
+    radial-gradient(1px 1px at 53% 19%, rgba(197, 224, 244, 0.66) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 61% 8%, rgba(232, 244, 255, 0.88) 50%, transparent 52%),
+    radial-gradient(1px 1px at 69% 24%, rgba(186, 216, 236, 0.6) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 77% 13%, rgba(232, 244, 255, 0.8) 50%, transparent 52%),
+    radial-gradient(1px 1px at 86% 21%, rgba(197, 224, 244, 0.7) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 93% 10%, rgba(232, 244, 255, 0.84) 50%, transparent 52%),
+    radial-gradient(1px 1px at 14% 36%, rgba(186, 216, 236, 0.55) 50%, transparent 52%),
+    radial-gradient(1px 1px at 31% 33%, rgba(232, 244, 255, 0.58) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 49% 31%, rgba(197, 224, 244, 0.52) 50%, transparent 52%),
+    radial-gradient(1px 1px at 72% 34%, rgba(232, 244, 255, 0.56) 50%, transparent 52%),
+    radial-gradient(1px 1px at 88% 32%, rgba(186, 216, 236, 0.5) 50%, transparent 52%),
+    radial-gradient(0.9px 0.9px at 22% 6%, rgba(160, 220, 255, 0.6) 50%, transparent 52%),
+    radial-gradient(0.9px 0.9px at 58% 27%, rgba(160, 220, 255, 0.55) 50%, transparent 52%),
+    radial-gradient(0.9px 0.9px at 81% 5%, rgba(160, 220, 255, 0.6) 50%, transparent 52%),
+    radial-gradient(0.9px 0.9px at 40% 40%, rgba(160, 220, 255, 0.45) 50%, transparent 52%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+}
+
+/* ---------- 2. Seamless monolith blending ---------- */
+html[data-domain-live="true"] .monolith-media {
+  background: transparent;
+}
+
+html[data-domain-live="true"] .hero-stage--monolith .monolith-media {
+  /* fade the photo layer itself into the canvas on every edge */
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 30%, #000 58%),
+    linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+  mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 30%, #000 58%),
+    linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+html[data-domain-live="true"] .monolith-media--hero-monolith img {
+  object-position: 74% 52%;
+  filter: brightness(2.05) contrast(1.12) saturate(1.08);
+  transform: translate3d(0, var(--depth-y, 0px), 0);
+  -webkit-mask-image: radial-gradient(78% 86% at 74% 50%, #000 34%, rgba(0, 0, 0, 0.7) 62%, transparent 100%);
+  mask-image: radial-gradient(78% 86% at 74% 50%, #000 34%, rgba(0, 0, 0, 0.7) 62%, transparent 100%);
+}
+
+html[data-domain-live="true"] .hero-stage--monolith.is-parallax .hero-photo {
+  transform: translate3d(var(--hero-shift-x, 0px), var(--hero-shift-y, 0px), 0) scale(1.03);
+}
+
+html[data-domain-live="true"] .hero-stage--monolith.is-parallax .monolith-media--hero-monolith img {
+  transform: translate3d(0, var(--depth-y, 0px), 0);
+}
+
+/* cobalt rim light behind the monolith + obsidian vignette */
+html[data-domain-live="true"] .hero-stage--monolith .monolith-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 60% at 78% 52%, rgba(64, 150, 230, 0.16), transparent 70%),
+    radial-gradient(120% 100% at 80% 50%, transparent 55%, rgba(5, 7, 11, 0.55) 100%);
+  mix-blend-mode: screen;
+}
+
+html[data-domain-live="true"] .monolith-media:not(.is-fallback) .monolith-media-fallback {
+  background: none;
+}
+
+html[data-domain-live="true"] .hero-stage--monolith .hero-scrim {
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(5, 7, 11, 0.55) 0%, rgba(5, 7, 11, 0.08) 30%, rgba(5, 7, 11, 0.1) 68%, #05070b 100%),
+    linear-gradient(90deg, rgba(5, 7, 11, 0.88) 0%, rgba(5, 7, 11, 0.62) 36%, rgba(5, 7, 11, 0.12) 66%, rgba(5, 7, 11, 0.3) 100%);
+}
+html[data-domain-live="true"] .hero-copy {
+  z-index: 3;
+}
+
+/* Chamber + vault bands: dissolve top and bottom into the canvas, no rectangle. */
+html[data-domain-live="true"] .monolith-band {
+  border-bottom: 0;
+  min-height: clamp(260px, 34vw, 420px);
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+html[data-domain-live="true"] .monolith-band .monolith-media {
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent 0%, #000 26%, #000 72%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image:
+    linear-gradient(180deg, transparent 0%, #000 26%, #000 72%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+html[data-domain-live="true"] .monolith-band .monolith-media img {
+  filter: brightness(1.7) contrast(1.1) saturate(0.95);
+  transform: translate3d(0, var(--depth-y, 0px), 0) scale(1.06);
+  -webkit-mask-image: radial-gradient(70% 90% at 68% 50%, #000 30%, rgba(0, 0, 0, 0.65) 64%, transparent 100%);
+  mask-image: radial-gradient(70% 90% at 68% 50%, #000 30%, rgba(0, 0, 0, 0.65) 64%, transparent 100%);
+}
+
+html[data-domain-live="true"] .monolith-media--vault-gate img {
+  /* pull the pale sky toward cobalt so it sits in the blue-black palette */
+  filter: brightness(1.35) contrast(1.12) saturate(0.7) hue-rotate(-8deg);
+}
+
+html[data-domain-live="true"] .monolith-band .monolith-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 7, 11, 0.82) 0%, rgba(5, 7, 11, 0.5) 38%, rgba(5, 7, 11, 0.08) 70%),
+    radial-gradient(40% 70% at 70% 50%, rgba(64, 150, 230, 0.12), transparent 70%);
+}
+
+html[data-domain-live="true"] .monolith-band-copy {
+  padding-block: clamp(56px, 8vw, 104px);
+}
+
+/* Observatory split: blend the photo into the copy panel instead of a hard seam. */
+html[data-domain-live="true"] .observatory {
+  background: #05070b;
+}
+html[data-domain-live="true"] .observatory-photo {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 8%, #000 78%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 8%, #000 78%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+html[data-domain-live="true"] .observatory-copy {
+  background: transparent;
+  border-left-color: transparent;
+  position: relative;
+}
+html[data-domain-live="true"] .observatory-copy::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--obsidian-hairline-strong), transparent);
+}
+
+html[data-domain-live="true"] .closing-stage {
+  background: #05070b;
+}
+html[data-domain-live="true"] .closing-photo {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 85%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 85%, transparent 100%);
+  opacity: 0.7;
+}
+
+/* Sections: hairlines fade at the edges rather than cutting across the viewport. */
+html[data-domain-live="true"] .band {
+  border-bottom-color: transparent;
+  position: relative;
+}
+html[data-domain-live="true"] .band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--obsidian-hairline) 18%, var(--obsidian-hairline) 82%, transparent);
+}
+
+/* ---------- 7. Cards: hairline obsidian-cobalt, spotlight sheen ---------- */
+html[data-domain-live="true"] .offer-card,
+html[data-domain-live="true"] .trust-card,
+html[data-domain-live="true"] .workflow-step,
+html[data-domain-live="true"] .team-card,
+html[data-domain-live="true"] .booking-band {
+  background:
+    linear-gradient(180deg, rgba(150, 214, 245, 0.035), transparent 32%),
+    linear-gradient(180deg, #0a101c, #070b13);
+  border: 1px solid var(--obsidian-hairline);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  overflow: hidden;
+}
+
+html[data-domain-live="true"] .spot {
+  --mx: 50%;
+  --my: 0%;
+}
+html[data-domain-live="true"] .spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms var(--ease-instrument);
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(126, 210, 255, 0.11),
+    rgba(64, 140, 220, 0.04) 38%,
+    transparent 68%
+  );
+}
+html[data-domain-live="true"] .receipt,
+html[data-domain-live="true"] .ev-row,
+html[data-domain-live="true"] .audit-path,
+html[data-domain-live="true"] .dual-pane {
+  position: relative;
+}
+html[data-domain-live="true"] .spot:hover::after {
+  opacity: 1;
+}
+
+html[data-domain-live="true"] .offer-card:hover,
+html[data-domain-live="true"] .trust-card:hover,
+html[data-domain-live="true"] .workflow-step:hover,
+html[data-domain-live="true"] .team-card:hover {
+  border-color: var(--obsidian-hairline-strong);
+}
+
+html[data-domain-live="true"] .receipt,
+html[data-domain-live="true"] .sheet,
+html[data-domain-live="true"] .scroll-x {
+  border-color: var(--obsidian-hairline-strong);
+  border-radius: 2px;
+}
+
+/* Buttons: crisp, with a restrained sheen sweep */
+html[data-domain-live="true"] .btn-primary,
+html[data-domain-live="true"] .btn-secondary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 2px;
+  transition:
+    background 180ms var(--ease-instrument),
+    border-color 180ms var(--ease-instrument),
+    color 180ms var(--ease-instrument),
+    box-shadow 240ms var(--ease-instrument),
+    transform 240ms var(--ease-instrument);
+}
+html[data-domain-live="true"] .btn-primary::after,
+html[data-domain-live="true"] .btn-secondary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateX(-120%) skewX(-18deg);
+  transition: transform 620ms var(--ease-instrument);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  width: 60%;
+}
+html[data-domain-live="true"] .btn-secondary::after {
+  background: linear-gradient(90deg, transparent, rgba(126, 210, 255, 0.18), transparent);
+  z-index: 0;
+}
+html[data-domain-live="true"] .btn-primary:hover::after,
+html[data-domain-live="true"] .btn-secondary:hover::after {
+  transform: translateX(220%) skewX(-18deg);
+}
+html[data-domain-live="true"] .btn-primary:hover {
+  box-shadow: 0 0 0 1px rgba(155, 231, 255, 0.5), 0 10px 30px -10px rgba(110, 200, 239, 0.55);
+}
+html[data-domain-live="true"] .btn-secondary:hover {
+  box-shadow: inset 0 0 0 1px rgba(126, 210, 255, 0.18), 0 8px 24px -12px rgba(64, 150, 230, 0.5);
+}
+html[data-domain-live="true"] .btn-primary:active,
+html[data-domain-live="true"] .btn-secondary:active {
+  transform: translateY(1px);
+}
+
+/* Header: glassier obsidian with a cobalt hairline */
+html[data-domain-live="true"] .site-header {
+  background: color-mix(in srgb, #05070b 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+html[data-domain-live="true"] .nav-panel a {
+  transition: color 160ms var(--ease-instrument);
+}
+
+/* Typographic hierarchy */
+html[data-domain-live="true"] .hero-h1 {
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6.15rem);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+html[data-domain-live="true"] .hero-sub {
+  font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.2rem);
+  line-height: 1.62;
+  max-width: 52ch;
+  color: #c6d5e4;
+}
+html[data-domain-live="true"] .hero-range {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  letter-spacing: 0.02em;
+  color: var(--accent-hover);
+  white-space: nowrap;
+}
+html[data-domain-live="true"] .sec-h2 {
+  letter-spacing: -0.03em;
+}
+html[data-domain-live="true"] .kicker {
+  letter-spacing: 0.16em;
+}
+
+/* Scroll-reveal glide */
+html[data-domain-live="true"] .reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 720ms var(--ease-instrument) var(--reveal-delay, 0ms),
+    transform 820ms var(--ease-instrument) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+html[data-domain-live="true"] .reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Section rails carry inline "padding:64px 0" (or a class shorthand such as
+   .split-stage / .dual-grid / .footer-grid { padding: … 0 }), which zeroes the
+   container gutter. Below the container width that leaves text flush against the screen edge. */
+@media (max-width: 1180px) {
+  html[data-domain-live="true"] .rail {
+    padding-left: var(--container-pad) !important;
+    padding-right: var(--container-pad) !important;
+  }
+}
+
+/* ---------- 3. Responsiveness ---------- */
+html[data-domain-live="true"] .btn-primary,
+html[data-domain-live="true"] .btn-secondary,
+html[data-domain-live="true"] .btn-line,
+html[data-domain-live="true"] .gh-btn,
+html[data-domain-live="true"] .nav-toggle,
+html[data-domain-live="true"] .theme-toggle {
+  min-height: 44px;
+}
+html[data-domain-live="true"] .nav-toggle {
+  width: 44px;
+  height: 44px;
+}
+html[data-domain-live="true"] .gh-btn {
+  height: 44px;
+}
+html[data-domain-live="true"] .header-book {
+  height: 44px;
+}
+html[data-domain-live="true"] .cmd-pill {
+  min-height: 44px;
+}
+html[data-domain-live="true"] .copy-btn {
+  min-height: 32px;
+}
+html[data-domain-live="true"] .brand {
+  min-height: 44px;
+}
+
+/* Pricing stays three columns only while there is room; monolith.css forced 3 everywhere. */
+@media (max-width: 1024px) {
+  html[data-domain-live="true"] .offer-grid--three,
+  html[data-domain-live="true"] .trust-grid,
+  html[data-domain-live="true"] .workflow-steps {
+    grid-template-columns: 1fr;
+  }
+  html[data-domain-live="true"] .workflow-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  html[data-domain-live="true"] .deliverables-grid,
+  html[data-domain-live="true"] .team-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  html[data-domain-live="true"] .offer-card + .offer-card,
+  html[data-domain-live="true"] .trust-card + .trust-card,
+  html[data-domain-live="true"] .workflow-step + .workflow-step,
+  html[data-domain-live="true"] .team-card + .team-card {
+    border-left: 1px solid var(--obsidian-hairline);
+  }
+  html[data-domain-live="true"] .hero-stage--monolith .monolith-media {
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, rgba(0, 0, 0, 0.5) 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 55%, rgba(0, 0, 0, 0.5) 80%, transparent 100%);
+  }
+  html[data-domain-live="true"] .monolith-media--hero-monolith img {
+    object-position: 68% 30%;
+    filter: brightness(1.9) contrast(1.1) saturate(1.05);
+    -webkit-mask-image: radial-gradient(120% 70% at 64% 28%, #000 30%, rgba(0, 0, 0, 0.6) 62%, transparent 100%);
+    mask-image: radial-gradient(120% 70% at 64% 28%, #000 30%, rgba(0, 0, 0, 0.6) 62%, transparent 100%);
+  }
+  html[data-domain-live="true"] .hero-stage--monolith .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(5, 7, 11, 0.35) 0%, rgba(5, 7, 11, 0.55) 42%, rgba(5, 7, 11, 0.9) 72%, #05070b 100%);
+  }
+  html[data-domain-live="true"] .observatory-photo {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 80%, transparent 100%);
+  }
+  html[data-domain-live="true"] .observatory-copy {
+    border-top-color: transparent;
+    padding: 40px var(--container-pad) 56px;
+  }
+  html[data-domain-live="true"] .observatory-copy::before {
+    display: none;
+  }
+  html[data-domain-live="true"] .hero-arch-grid {
+    background-size: 72px 72px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* tablet: workflow in 2 columns reads better than 4 squeezed or 1 stretched */
+  html[data-domain-live="true"] .workflow-step:nth-child(odd) {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-domain-live="true"] {
+    --container-pad: 20px;
+  }
+  html[data-domain-live="true"] .workflow-steps,
+  html[data-domain-live="true"] .deliverables-grid,
+  html[data-domain-live="true"] .team-grid {
+    grid-template-columns: 1fr;
+  }
+  html[data-domain-live="true"] .hero-stage--monolith {
+    min-height: auto;
+  }
+  html[data-domain-live="true"] .hero-copy {
+    padding-top: 72px;
+    padding-bottom: 56px;
+  }
+  html[data-domain-live="true"] .hero-ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  html[data-domain-live="true"] .hero-ctas .btn-primary,
+  html[data-domain-live="true"] .hero-ctas .btn-secondary,
+  html[data-domain-live="true"] .booking-actions .btn-primary,
+  html[data-domain-live="true"] .offer-action .btn-primary,
+  html[data-domain-live="true"] .offer-action .btn-secondary {
+    justify-content: center;
+    width: 100%;
+  }
+  html[data-domain-live="true"] .booking-actions {
+    width: 100%;
+  }
+  html[data-domain-live="true"] .cmd-pill {
+    width: 100%;
+  }
+  html[data-domain-live="true"] .offer-card,
+  html[data-domain-live="true"] .trust-card,
+  html[data-domain-live="true"] .workflow-step,
+  html[data-domain-live="true"] .team-card {
+    padding: 24px 20px;
+  }
+  html[data-domain-live="true"] .booking-band {
+    padding: 28px 20px;
+  }
+  html[data-domain-live="true"] .brand-ver {
+    display: none;
+  }
+  html[data-domain-live="true"] .monolith-band {
+    min-height: 240px;
+  }
+  html[data-domain-live="true"] .monolith-band .monolith-media::after {
+    background: linear-gradient(90deg, rgba(5, 7, 11, 0.86) 0%, rgba(5, 7, 11, 0.6) 60%, rgba(5, 7, 11, 0.4) 100%);
+  }
+  html[data-domain-live="true"] .topbar-inner {
+    gap: 8px;
+  }
+  html[data-domain-live="true"] .nav-actions {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  html[data-domain-live="true"] .gh-btn span {
+    display: none;
+  }
+  html[data-domain-live="true"] .gh-btn {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-domain-live="true"] .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html[data-domain-live="true"] .btn-primary::after,
+  html[data-domain-live="true"] .btn-secondary::after {
+    display: none;
+  }
+  html[data-domain-live="true"] .monolith-media img,
+  html[data-domain-live="true"] .hero-arch-grid {
+    transform: none !important;
+    transition: none;
+  }
+}
+
+/* Tap targets: command copy buttons reach 44px on touch layouts. */
+@media (max-width: 1024px) {
+  html[data-domain-live="true"] .cmd-pill button,
+  html[data-domain-live="true"] .copy-btn,
+  html[data-domain-live="true"] [data-copy] {
+    min-height: 44px;
+  }
+}

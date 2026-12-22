@@ -29,16 +29,28 @@ const base = import.meta.env.BASE_URL;
   {
     DOMAIN_LIVE ? (
       <div class="hero-stars" aria-hidden="true" data-hero-stars></div>
+      <div class="hero-arch-grid" aria-hidden="true"></div>
     ) : null
   }
   <div class="hero-scrim" aria-hidden="true"></div>
   <div class="hero-copy">
     <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Verifier auditor · Apache-2.0</p>
     <h1 id="hero-heading" class="hero-h1">The score is only as honest as the tests.</h1>
-    <p class="hero-sub">
-      Aethens runs a task’s verifier against solutions it should accept and solutions it should
-      reject, then writes the evidence: what ran, what came back, and a command that repeats it.
-    </p>
+    {
+      DOMAIN_LIVE ? (
+        <p class="hero-sub">
+          Broken graders, leaked tests, and silent passes don’t announce themselves. They quietly
+          invalidate RL training runs and benchmark claims. Aethens pairs deterministic, sandboxed
+          checks (<span class="hero-range">C001–C008</span>) with senior human audit review, and
+          delivers a severity-ranked report with repros in five business days.
+        </p>
+      ) : (
+        <p class="hero-sub">
+          Aethens runs a task’s verifier against solutions it should accept and solutions it should
+          reject, then writes the evidence: what ran, what came back, and a command that repeats it.
+        </p>
+      )
+    }
     <div class="cmd-pill" style="margin-top:28px;">
       <span><span class="cmd-prompt">$</span><code id="install-cmd">pip install aethens</code></span>
       <button type="button" class="copy-btn" data-copy-target="install-cmd">Copy</button>

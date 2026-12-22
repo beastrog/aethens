@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import "../styles/monolith.css";
+import "../styles/obsidian.css";
 import {
   DOMAIN_LIVE,
   contactEmail,
@@ -104,7 +105,7 @@ const serviceJsonLd = DOMAIN_LIVE
     <meta name="description" content={description} />
     {DOMAIN_LIVE ? <meta name="robots" content="index, follow" /> : null}
     <meta name="theme-color" content="#05070b" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content={DOMAIN_LIVE ? "dark" : "dark light"} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
@@ -132,6 +133,11 @@ const serviceJsonLd = DOMAIN_LIVE
     <script is:inline>
       (function () {
         try {
+          if (document.documentElement.getAttribute("data-domain-live") === "true") {
+            document.documentElement.setAttribute("data-theme", "dark");
+            document.documentElement.style.colorScheme = "dark";
+            return;
+          }
           var stored = localStorage.getItem("aethens-theme");
           var theme = stored === "light" || stored === "dark" ? stored : "dark";
           document.documentElement.setAttribute("data-theme", theme);
@@ -262,5 +268,102 @@ const serviceJsonLd = DOMAIN_LIVE
         </script>
       ) : null
     }
-  </body>
+  {
+  DOMAIN_LIVE ? (
+    <script>
+      function bindObsidianPolish() {
+        const root = document.documentElement;
+        root.setAttribute("data-theme", "dark");
+        root.style.colorScheme = "dark";
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const fine = window.matchMedia("(pointer: fine)");
+
+        // Scroll-reveal glide: staggered fade-up as sections enter the viewport.
+        const targets = document.querySelectorAll<HTMLElement>(
+          "main .rail > *, main .observatory-copy > *, main .closing-copy > *, main .monolith-band-copy > *",
+        );
+        if (!reduce.matches && "IntersectionObserver" in window) {
+          const groups = new Map<Element, number>();
+          targets.forEach((el) => {
+            if (el.dataset.revealBound === "true") return;
+            el.dataset.revealBound = "true";
+            const parent = el.parentElement ?? document.body;
+            const index = groups.get(parent) ?? 0;
+            groups.set(parent, index + 1);
+            el.style.setProperty("--reveal-delay", `${Math.min(index, 5) * 70}ms`);
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.92) {
+              el.classList.add("is-revealed");
+              return;
+            }
+            el.classList.add("reveal");
+          });
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add("is-revealed");
+                io.unobserve(entry.target);
+              });
+            },
+            { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+          );
+          document.querySelectorAll<HTMLElement>(".reveal").forEach((el) => io.observe(el));
+        }
+
+        // Cursor-reactive spotlight on cards and rows (fine pointers only).
+        const spotSel =
+          ".offer-card, .trust-card, .workflow-step, .team-card, .receipt, .ev-row, .audit-path, .dual-pane, .booking-band";
+        document.querySelectorAll<HTMLElement>(spotSel).forEach((card) => {
+          if (card.dataset.spotBound === "true") return;
+          card.dataset.spotBound = "true";
+          card.classList.add("spot");
+          card.addEventListener("pointermove", (event) => {
+            if (!fine.matches || reduce.matches) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${(event.clientX - rect.left).toFixed(1)}px`);
+            card.style.setProperty("--my", `${(event.clientY - rect.top).toFixed(1)}px`);
+          });
+        });
+
+        // Scroll depth: subtle parallax on monolith imagery (desktop, fine pointer).
+        const layers = document.querySelectorAll<HTMLElement>(
+          ".hero-stage--monolith .monolith-media img, .monolith-band .monolith-media img",
+        );
+        if (layers.length && root.dataset.depthBound !== "true") {
+          root.dataset.depthBound = "true";
+          let ticking = false;
+          const update = () => {
+            ticking = false;
+            const enabled = !reduce.matches && fine.matches && window.innerWidth >= 960;
+            layers.forEach((img) => {
+              if (!enabled) {
+                img.style.removeProperty("--depth-y");
+                return;
+              }
+              const host = img.closest(".hero-stage, .monolith-band") ?? img;
+              const rect = host.getBoundingClientRect();
+              const progress = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+              const shift = Math.max(-18, Math.min(18, -progress * 22));
+              img.style.setProperty("--depth-y", `${shift.toFixed(2)}px`);
+            });
+          };
+          const onScroll = () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(update);
+          };
+          window.addEventListener("scroll", onScroll, { passive: true });
+          window.addEventListener("resize", onScroll);
+          reduce.addEventListener("change", onScroll);
+          update();
+        }
+      }
+
+      bindObsidianPolish();
+      document.addEventListener("astro:page-load", bindObsidianPolish);
+    </script>
+  ) : null
+}
+</body>
 </html>

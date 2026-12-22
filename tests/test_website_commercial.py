@@ -113,7 +113,8 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     assert "NDA-ready" in trust
     booking = BOOKING.read_text(encoding="utf-8")
     assert "bookingHref" in booking
-    assert "contactEmail" in booking
+    # The email is intentionally not repeated under the booking CTA (footer keeps it).
+    assert "contactEmail" not in booking
     assert "booking link" not in booking.lower()
     team = TEAM.read_text(encoding="utf-8")
     assert "Ani Dey" in team
