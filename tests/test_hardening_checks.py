@@ -102,7 +102,7 @@ def test_source_is_decoded_the_way_python_does_it(data: bytes, text: str | None)
 
 
 def test_a_slow_codec_is_not_run_on_the_host() -> None:
-    """Python reads punycode in quadratic time: a file at the 1 MiB limit took over a minute."""
+    """Python reads punycode in quadratic time: 1 MB of it took over a minute."""
     data = b"# coding: punycode\n" + b"a" * 400_000 + b"-" + b"b" * 400_000
     assert decode_python(data) is None
 

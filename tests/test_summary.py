@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import jsonschema
@@ -169,6 +170,27 @@ def test_summary_counts_interval_and_skipped() -> None:
     assert share["interval"]["method"] == "clopper-pearson"
     assert share["confidence"] == 0.95
     assert "started_at" not in data and "duration_s" not in data
+
+
+def test_summary_of_a_large_batch() -> None:
+    """2,000 tasks, 20,000 findings: --summary-out ended with an OverflowError after the audit."""
+    ids = tuple(f"task-{n}" for n in range(2000))
+    findings = tuple(
+        _finding(
+            task_id=task_id,
+            check_id="C004" if k else "C007",
+            severity=Severity.ERROR if k == 0 and n % 2 else Severity.INFO,
+        )
+        for n, task_id in enumerate(ids)
+        for k in range(10)
+    )
+    start = time.process_time()
+    data = build_summary(_report(ids, findings)).to_dict()
+    assert time.process_time() - start < 10
+    jsonschema.validate(data, SCHEMA)
+    assert data["verdict_counts"] == {"KEEP": 1000, "FIX": 1000, "DROP": 0}
+    share = data["tasks_with_error"]
+    assert share["count"] == 1000 and share["interval"]["low"] < 0.5 < share["interval"]["high"]
 
 
 def test_markdown_repeats_the_soundness_limit() -> None:

@@ -9,6 +9,9 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+# comb(n, n // 2) is still a finite float for this n, but not for n = 1030.
+_LARGEST_DIRECT_N = 1000
+
 
 def agree_probability(q: float, n: int) -> float:
     """P(all n runs give the same verdict) when each run independently gives the less likely
@@ -66,7 +69,15 @@ def _binom_cdf(k: int, n: int, p: float) -> float:
         return 0.0
     if k >= n:
         return 1.0
-    return float(sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k + 1)))
+    if n <= _LARGEST_DIRECT_N:
+        return float(sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k + 1)))
+    if p <= 0 or p >= 1:
+        return 1.0 if p <= 0 else 0.0
+    log_n, log_p, log_q = math.lgamma(n + 1), math.log(p), math.log1p(-p)
+    return math.fsum(
+        math.exp(log_n - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * log_p + (n - i) * log_q)
+        for i in range(k + 1)
+    )
 
 
 def _solve(f: Callable[[float], float], target: float) -> float:
@@ -74,6 +85,8 @@ def _solve(f: Callable[[float], float], target: float) -> float:
     lo, hi = 0.0, 1.0
     for _ in range(200):
         mid = (lo + hi) / 2
+        if mid in (lo, hi):  # no float in between, so nothing would change any more
+            break
         if f(mid) > target:
             lo = mid
         else:

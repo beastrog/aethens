@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import pytest
 
@@ -49,6 +50,39 @@ def test_clopper_pearson_known_values() -> None:
     assert round(clopper_pearson(0, 10)[1], 4) == 0.3085
     lo, hi = clopper_pearson(10, 10)
     assert round(lo, 4) == 0.6915 and hi == 1.0
+
+
+def _exact_cdf(k: int, n: int, p: float) -> float:
+    """P(X <= k) in integers only: every float is a fraction with a power of two below it."""
+    a, b = Fraction(p).as_integer_ratio()
+    total = sum(math.comb(n, i) * a**i * (b - a) ** (n - i) for i in range(k + 1))
+    return float(Fraction(total, b**n))
+
+
+@pytest.mark.parametrize(
+    ("k", "n"), [(1, 1001), (515, 1030), (103, 1100), (1099, 1100), (60, 3000)]
+)
+def test_clopper_pearson_works_for_more_than_a_thousand_tasks(k: int, n: int) -> None:
+    """From 1030 tasks on, the binomial coefficients overflow a float."""
+    lo, hi = clopper_pearson(k, n)
+    assert 0 < lo < k / n < hi < 1
+    assert math.isclose(_exact_cdf(k - 1, n, lo), 0.975, rel_tol=1e-6)
+    assert math.isclose(_exact_cdf(k, n, hi), 0.025, rel_tol=1e-6)
+
+
+def test_clopper_pearson_at_the_ends_of_a_large_batch() -> None:
+    assert clopper_pearson(0, 5000)[0] == 0.0 and clopper_pearson(5000, 5000)[1] == 1.0
+    assert math.isclose(clopper_pearson(0, 5000)[1], 1 - 0.025 ** (1 / 5000), rel_tol=1e-9)
+    assert math.isclose(clopper_pearson(5000, 5000)[0], 0.025 ** (1 / 5000), rel_tol=1e-9)
+
+
+def test_the_direct_and_the_logarithmic_sum_agree(monkeypatch: pytest.MonkeyPatch) -> None:
+    pairs = [(1, 20), (7, 50), (499, 1000), (10, 990)]
+    direct = [clopper_pearson(k, n) for k, n in pairs]
+    monkeypatch.setattr("aethens.stats._LARGEST_DIRECT_N", 0)
+    for (lo, hi), (k, n) in zip(direct, pairs, strict=True):
+        got = clopper_pearson(k, n)
+        assert math.isclose(got[0], lo, rel_tol=1e-9) and math.isclose(got[1], hi, rel_tol=1e-9)
 
 
 def test_bad_arguments() -> None:

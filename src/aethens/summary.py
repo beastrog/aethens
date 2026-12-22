@@ -138,8 +138,11 @@ def build_summary(report: Report, skipped: Sequence[SkippedTask] = ()) -> Summar
     """Aggregate a finished report. ``skipped`` tasks are listed and are not given a verdict."""
     audited: list[TaskVerdict] = []
     with_error = 0
+    by_task: dict[str, list[Finding]] = {}
+    for finding in report.findings:
+        by_task.setdefault(finding.task_id, []).append(finding)
     for task_id in report.task_ids:
-        mine = tuple(finding for finding in report.findings if finding.task_id == task_id)
+        mine = by_task.get(task_id, [])
         counts = _severity_counts(mine)
         if counts["error"] > 0:
             with_error += 1
