@@ -274,3 +274,27 @@ def test_convert_tree_records_malformed_plain_tar_as_error(
         assert log[name]["reason"].startswith("ReadError:"), log[name]
     written = json.loads((out / "conversion.json").read_text(encoding="utf-8"))
     assert {e["status"] for e in written.values()} == {"error"}
+
+
+def test_copy_under_rejects_symlink_escape(tmp_path: Path) -> None:
+    mod = _load()
+    root = tmp_path / "task"
+    (root / "tests").mkdir(parents=True)
+    outside = tmp_path / "secret.txt"
+    outside.write_text("secret\n", encoding="utf-8")
+    (root / "instruction.md").symlink_to(outside)
+    dest = tmp_path / "out"
+    with pytest.raises(mod.Skip, match="leaves the task"):
+        mod._copy_under(root / "instruction.md", dest / "statement.md", root)
+    assert not (dest / "statement.md").exists()
+
+
+def test_copy_under_allows_internal_symlink(tmp_path: Path) -> None:
+    mod = _load()
+    root = tmp_path / "task"
+    (root / "tests").mkdir(parents=True)
+    (root / "tests" / "real.py").write_text("ok\n", encoding="utf-8")
+    (root / "tests" / "link.py").symlink_to("real.py")
+    dest = tmp_path / "out" / "tests"
+    mod._copy_under(root / "tests", dest, root)
+    assert (dest / "link.py").read_text(encoding="utf-8") == "ok\n"

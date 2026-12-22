@@ -120,3 +120,56 @@ def test_convert_tb2_missing_checkout_is_exit_2(
         == 2
     )
     assert "aethens: error:" in capsys.readouterr().err
+
+
+def test_convert_tb2_errors_are_exit_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(task_dir: Path, out: Path, docker: object) -> dict[str, object]:
+        raise RuntimeError("simulated convert failure")
+
+    monkeypatch.setattr("aethens.tb2convert.convert", boom)
+    task = tmp_path / "tb2" / "demo"
+    (task / "tests").mkdir(parents=True)
+    (task / "task.toml").write_text(
+        '[environment]\ndocker_image = "python:3.12-slim"\n',
+        encoding="utf-8",
+    )
+    (task / "tests" / "test.sh").write_text("#!/bin/bash\necho nope\n", encoding="utf-8")
+    out = tmp_path / "out"
+    assert (
+        main(
+            [
+                "convert-tb2",
+                "--tb2",
+                str(tmp_path / "tb2"),
+                "--out",
+                str(out),
+                "--only",
+                "demo",
+            ]
+        )
+        == 2
+    )
+    log = json.loads((out / "conversion.json").read_text(encoding="utf-8"))
+    assert log["demo"]["status"] == "error"
+
+
+def test_convert_tb2_corrupt_conversion_json_is_exit_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "conversion.json").write_text("{not-json", encoding="utf-8")
+    (tmp_path / "tb2").mkdir()
+    assert (
+        main(
+            [
+                "convert-tb2",
+                "--tb2",
+                str(tmp_path / "tb2"),
+                "--out",
+                str(out),
+            ]
+        )
+        == 2
+    )
+    assert "aethens: error:" in capsys.readouterr().err

@@ -47,6 +47,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,8 @@ MAX_FILE_BYTES = 5 * 1024 * 1024  # aethens-task/v1 per-file limit
 # Total regular-file bytes one `docker cp c:/app -` tar may write (starter or solved /app).
 # The largest /app seen in earlier TB2 conversions was about 50 MB, so this leaves headroom.
 MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
+# Cap on the `docker cp` stream itself (before extract). Keeps a huge sparse file from filling RAM.
+MAX_TAR_BYTES = MAX_EXTRACTED_BYTES
 # Leading bytes of the compressed formats tarfile can read (gzip, bzip2, xz/lzma).
 _COMPRESSED_MAGICS = (b"\x1f\x8b", b"BZh", b"\xfd7zXZ\x00", b"\x5d\x00\x00")
 
@@ -215,6 +218,61 @@ def _dest_for_app_member(name: str, dest: Path) -> Path | None:
     return target
 
 
+def _copy_under(src: Path, dest: Path, root: Path) -> None:
+    """Copy a file or tree. A symlink may only resolve to a path under *root*."""
+    root = root.resolve()
+    try:
+        resolved = src.resolve(strict=True)
+    except OSError as exc:
+        raise Skip(f"{src}: {exc}") from exc
+    if not _is_within(resolved, root):
+        raise Skip(f"{src}: link or path leaves the task")
+    if resolved.is_dir():
+        dest.mkdir(parents=True, exist_ok=True)
+        for child in sorted(resolved.iterdir()):
+            _copy_under(child, dest / child.name, root)
+        return
+    if not resolved.is_file():
+        raise Skip(f"{src}: not a regular file")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(resolved, dest)
+
+
+def _docker_cp_app(docker: Docker, cid: str, dest: Path) -> None:
+    """Stream ``docker cp c:/app -`` into a capped temp file, then extract."""
+    cmd = (
+        [*docker.prefix, shlex.join(["docker", "cp", f"{cid}:/app", "-"])]
+        if docker.prefix
+        else ["docker", "cp", f"{cid}:/app", "-"]
+    )
+    with tempfile.NamedTemporaryFile(prefix="aethens-tb2-tar-") as tmp:
+        proc = subprocess.Popen(  # noqa: S603
+            cmd, stdout=tmp, stderr=subprocess.PIPE
+        )
+        assert proc.stderr is not None
+        try:
+            while True:
+                if tmp.tell() > MAX_TAR_BYTES:
+                    proc.kill()
+                    proc.wait()
+                    raise Skip(
+                        f"/app copy is over the {MAX_TAR_BYTES // (1024 * 1024)} MiB stream cap"
+                    )
+                if proc.poll() is not None:
+                    break
+                # Let docker write; poll size without reading into Python memory.
+                time.sleep(0.05)
+            err = proc.stderr.read()
+            if proc.returncode != 0:
+                raise RuntimeError(f"docker cp failed: {err.decode(errors='replace')[-800:]}")
+            tmp.flush()
+            _extract_app_path(Path(tmp.name), dest)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+
+
 def _extract_app(tar_bytes: bytes, dest: Path) -> None:
     """Extract a `docker cp c:/app -` tar into dest (the leading `app/` is stripped).
 
@@ -232,12 +290,25 @@ def _extract_app(tar_bytes: bytes, dest: Path) -> None:
     of the regular files written is capped at ``MAX_EXTRACTED_BYTES``, checked
     from the member headers before anything is written.
     """
+    _extract_app_fileobj(io.BytesIO(tar_bytes), dest, leading=tar_bytes[:8])
+
+
+def _extract_app_path(path: Path, dest: Path) -> None:
+    with path.open("rb") as fh:
+        leading = fh.read(8)
+        fh.seek(0)
+        _extract_app_fileobj(fh, dest, leading=leading)
+
+
+def _extract_app_fileobj(
+    fileobj: io.BufferedIOBase | io.BytesIO, dest: Path, *, leading: bytes
+) -> None:
     dest = dest.resolve()
     with contextlib.ExitStack() as stack:
         try:
-            tf = stack.enter_context(tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:"))
+            tf = stack.enter_context(tarfile.open(fileobj=fileobj, mode="r:"))
         except tarfile.TarError as exc:
-            if tar_bytes.startswith(_COMPRESSED_MAGICS):
+            if leading.startswith(_COMPRESSED_MAGICS):
                 raise Skip("/app copy is not a plain tar: compressed stream") from exc
             raise
         _extract_app_members(tf, dest)
@@ -315,10 +386,12 @@ def convert(task_dir: Path, out: Path, docker: Docker) -> dict[str, Any]:
     # Starter: /app of the untouched image.
     cid = docker.run(["create", digest]).stdout.decode().strip()
     try:
-        tar = docker.run(["cp", f"{cid}:/app", "-"], check=False)
-        if tar.returncode != 0:
-            raise Skip("image has no /app")
-        _extract_app(tar.stdout, starter)
+        try:
+            _docker_cp_app(docker, cid, starter)
+        except RuntimeError as exc:
+            if "docker cp failed" in str(exc):
+                raise Skip("image has no /app") from exc
+            raise
     finally:
         docker.run(["rm", "-f", cid], check=False)
 
@@ -346,7 +419,7 @@ def convert(task_dir: Path, out: Path, docker: Docker) -> dict[str, Any]:
             )
         solved = Path(tempfile.mkdtemp(prefix="tb2-solved-"))
         try:
-            _extract_app(docker.run(["cp", f"{cname}:/app", "-"]).stdout, solved)
+            _docker_cp_app(docker, cname, solved)
             before, after = _files(starter), _files(solved)
             changed = [p for p, h in after.items() if before.get(p) != h]
             record["gold_files"] = changed
@@ -383,12 +456,12 @@ def convert(task_dir: Path, out: Path, docker: Docker) -> dict[str, Any]:
     docker.run(["build", "-q", "-t", tag, "-"], input_bytes=dockerfile.encode(), timeout=3600)
     record["image"] = tag
 
-    shutil.copytree(task_dir / "tests", dest / "tests")
+    _copy_under(task_dir / "tests", dest / "tests", task_dir)
     big = [p for p in dest.rglob("*") if p.is_file() and p.stat().st_size > MAX_FILE_BYTES]
     if big:  # aethens-task/v1 rejects files over 5 MiB (OversizedFileError)
         shutil.rmtree(dest)
         raise Skip(f"file over 5 MiB: {big[0].relative_to(dest)}")
-    shutil.copy2(task_dir / "instruction.md", dest / "statement.md")
+    _copy_under(task_dir / "instruction.md", dest / "statement.md", task_dir)
     # Harbor runs test.sh in the image's WORKDIR; keep that cwd (Aethens starts in /work = /app).
     prefix = [] if workdir == "/app" else ["/usr/bin/env", "-C", workdir]
     record["workdir"] = workdir
@@ -430,7 +503,15 @@ def convert_tree(
     )
     out.mkdir(parents=True, exist_ok=True)
     log_path = out / "conversion.json"
-    log: dict[str, Any] = json.loads(log_path.read_text()) if log_path.exists() else {}
+    log: dict[str, Any] = {}
+    if log_path.exists():
+        try:
+            loaded = json.loads(log_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"{log_path}: {exc}") from exc
+        if not isinstance(loaded, dict):
+            raise RuntimeError(f"{log_path}: expected a JSON object")
+        log = loaded
     for n in names:
         try:
             log[n] = {"status": "converted", **convert(tb2 / n, out, docker)}

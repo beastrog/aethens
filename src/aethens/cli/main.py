@@ -554,11 +554,15 @@ def _probes(path: str, out: str, seed: int, kind: str) -> int:
 def _convert_tb2(tb2: str, out: str, only: str, docker_prefix: str) -> int:
     try:
         log = convert_tree(Path(tb2), Path(out), only=only, docker_prefix=docker_prefix)
-    except (AethensError, OSError) as exc:
+    except AethensError as exc:
         return _tool_error(exc)
+    except (OSError, RuntimeError) as exc:
+        return _tool_error(OSError(str(exc)))
     for name, row in log.items():
         outcome = row.get("reason", row.get("oracle_reward", ""))
         _out(visible(f"{name} {row['status']} {outcome}"))
+    if any(row.get("status") == "error" for row in log.values()):
+        return EXIT_TOOL_ERROR
     return EXIT_OK
 
 
