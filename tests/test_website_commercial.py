@@ -14,12 +14,17 @@ HERO = REPO / "website" / "src" / "components" / "Hero.astro"
 CLOSING = REPO / "website" / "src" / "components" / "ClosingBand.astro"
 HEADER = REPO / "website" / "src" / "components" / "Header.astro"
 FOOTER = REPO / "website" / "src" / "components" / "Footer.astro"
+PRODUCT = REPO / "website" / "src" / "components" / "ProductOverview.astro"
+DELIVERABLES = REPO / "website" / "src" / "components" / "Deliverables.astro"
 PRICING = REPO / "website" / "src" / "components" / "Pricing.astro"
 WORKFLOW = REPO / "website" / "src" / "components" / "AuditWorkflow.astro"
 TRUST = REPO / "website" / "src" / "components" / "TrustBlock.astro"
+TEAM = REPO / "website" / "src" / "components" / "Team.astro"
 BOOKING = REPO / "website" / "src" / "components" / "BookingCta.astro"
 MEDIA = REPO / "website" / "src" / "components" / "MonolithMedia.astro"
 BASE = REPO / "website" / "src" / "layouts" / "Base.astro"
+ROBOTS = REPO / "website" / "src" / "pages" / "robots.txt.ts"
+SITEMAP = REPO / "website" / "src" / "pages" / "sitemap.xml.ts"
 SLOT_README = REPO / "website" / "public" / "img" / "README.md"
 MONOLITH_CSS = REPO / "website" / "src" / "styles" / "monolith.css"
 HOME_CHECKS = REPO / "website" / "src" / "components" / "HomeChecks.astro"
@@ -47,6 +52,11 @@ def test_booking_url_falls_back_to_adey_mailbox() -> None:
     assert "mailto:" in text
     assert "Aethens Verifier Audit" in text
     assert "ani@aethens.dev" not in text
+    assert "calendly" not in text.lower()
+    for path in (HERO, HEADER, CLOSING, PRICING, BOOKING, AUDITS):
+        body = path.read_text(encoding="utf-8")
+        assert "bookingHref" in body or "mailto:" in body
+        assert "calendly" not in body.lower()
 
 
 def test_commercial_components_exist_and_are_gated() -> None:
@@ -57,16 +67,20 @@ def test_commercial_components_exist_and_are_gated() -> None:
     header = HEADER.read_text(encoding="utf-8")
     footer = FOOTER.read_text(encoding="utf-8")
 
-    for path in (PRICING, WORKFLOW, TRUST, BOOKING):
+    for path in (PRODUCT, DELIVERABLES, PRICING, WORKFLOW, TRUST, TEAM, BOOKING):
         assert path.is_file(), f"missing {path.name}"
 
     assert "DOMAIN_LIVE" in home
+    assert "ProductOverview" in home
+    assert "Deliverables" in home
     assert "Pricing" in home
     assert "AuditWorkflow" in home
     assert "TrustBlock" in home
+    assert "Team" in home
     assert "BookingCta" in home
     assert "DOMAIN_LIVE" in audits
     assert "Pricing" in audits
+    assert "Team" in audits
     assert "DOMAIN_LIVE" in hero
     assert "bookingHref" in hero
     assert "DOMAIN_LIVE" in closing
@@ -75,6 +89,7 @@ def test_commercial_components_exist_and_are_gated() -> None:
     assert "bookingHref" in header
     assert "DOMAIN_LIVE" in footer
     assert "contactEmail" in footer
+    assert "#team" in footer
 
 
 def test_pricing_copy_uses_starting_anchors_only() -> None:
@@ -83,6 +98,8 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     assert "Starting at $2,000/mo" in text
     assert "Verifier Audit" in text
     assert "Monthly QA Retainer" in text
+    assert "Enterprise" in text
+    assert "Custom" in text
     assert "$10,000" not in text
     assert "$1k" not in text
     workflow = WORKFLOW.read_text(encoding="utf-8")
@@ -97,6 +114,36 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     booking = BOOKING.read_text(encoding="utf-8")
     assert "bookingHref" in booking
     assert "contactEmail" in booking
+    assert "booking link" not in booking.lower()
+    team = TEAM.read_text(encoding="utf-8")
+    assert "Ani Dey" in team
+    assert "Founder" in team
+    assert "Undisclosed engineers" in team
+    assert "final review" in team.lower()
+    product = PRODUCT.read_text(encoding="utf-8")
+    assert "Verifier audits" in product
+    deliverables = DELIVERABLES.read_text(encoding="utf-8")
+    assert "Severity-ranked report" in deliverables
+    assert "Fix diffs and CI gate" in deliverables
+
+
+def test_seo_artifacts_for_domain_live() -> None:
+    base = BASE.read_text(encoding="utf-8")
+    assert "og:site_name" in base
+    assert "twitter:card" in base
+    assert "application/ld+json" in base
+    assert "Organization" in base
+    assert "SoftwareApplication" in base
+    assert "Service" in base
+    assert "hero-monolith" in base
+    assert ROBOTS.is_file()
+    assert SITEMAP.is_file()
+    robots = ROBOTS.read_text(encoding="utf-8")
+    sitemap = SITEMAP.read_text(encoding="utf-8")
+    assert "Sitemap:" in robots
+    assert "aethens.dev" in robots or "intendedSiteUrl" in robots
+    assert "urlset" in sitemap
+    assert "/audits/" in sitemap
 
 
 def test_domain_live_inspect_refs_include_c008() -> None:
@@ -134,3 +181,7 @@ def test_monolith_slots_and_theme_are_gated() -> None:
     assert "vault-gate" in readme
     logo = (REPO / "website" / "public" / "brand" / "logo-mark.svg").read_text(encoding="utf-8")
     assert "Split Gate" in logo
+    for name in ("hero-monolith.jpg", "audit-chamber.jpg", "vault-gate.jpg"):
+        path = REPO / "website" / "public" / "img" / name
+        assert path.is_file(), f"missing {name}"
+        assert path.stat().st_size > 10_000

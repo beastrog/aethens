@@ -1,0 +1,41 @@
+---
+import { contactEmail } from "../config/site";
+
+/**
+ * DOMAIN_LIVE-only team strip. Names only the founder; engineers stay undisclosed.
+ */
+const founderLinkedIn = "https://linkedin.com/in/aniruddha-dey-887b26312/";
+---
+
+<section id="team" class="band" aria-labelledby="team-heading">
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Team</p>
+    <h2 id="team-heading" class="sec-h2">Founder-led audits. Final review before delivery.</h2>
+    <p class="page-sub">
+      Engagements are scoped and delivered by the founder. Undisclosed engineers assist on
+      execution; the founder reviews every audit before it is sent.
+    </p>
+    <div class="team-grid">
+      <article class="trust-card team-card">
+        <p class="kicker">Founder</p>
+        <h3 class="trust-title">Ani Dey</h3>
+        <p class="page-sub">
+          Founder of Aethens. Owns scope, delivery, and the final review of every audit report.
+        </p>
+        <p class="page-sub" style="margin-top:16px;">
+          <a class="prose-link" href={founderLinkedIn}>LinkedIn</a>
+          {" · "}
+          <a class="prose-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        </p>
+      </article>
+      <article class="trust-card team-card">
+        <p class="kicker">Engineering</p>
+        <h3 class="trust-title">Undisclosed engineers</h3>
+        <p class="page-sub">
+          Engineers assist on audit execution under NDA. Names are not listed publicly. The founder
+          remains the final reviewer on every delivered report.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>

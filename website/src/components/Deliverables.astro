@@ -1,0 +1,44 @@
+---
+/**
+ * DOMAIN_LIVE-only: audit structure and what the engagement delivers.
+ */
+const items = [
+  {
+    title: "Written scope",
+    body: "Suite size, languages, checks in scope, and what a finding must include before any private tasks are shared.",
+  },
+  {
+    title: "Severity-ranked report",
+    body: "Each finding names the check, the task, the observed result, a seed, a one-line repro, confidence, and limits.",
+  },
+  {
+    title: "Fix diffs and CI gate",
+    body: "Suggested verifier fixes where the evidence supports them, plus wiring for the Aethens GitHub Action gate.",
+  },
+  {
+    title: "Engineering handoff",
+    body: "A 20-minute walkthrough of the report, the remaining limits, and what was deliberately not checked.",
+  },
+];
+---
+
+<section id="deliverables" class="band" aria-labelledby="deliverables-heading">
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Deliverables</p>
+    <h2 id="deliverables-heading" class="sec-h2">What a verifier audit delivers.</h2>
+    <p class="page-sub">
+      The engagement ends with evidence you can re-run, not a vague score. Structure stays the same
+      whether the suite is Python-only or multi-language Harbor.
+    </p>
+    <div class="offer-grid deliverables-grid">
+      {
+        items.map((item) => (
+          <article class="offer-card">
+            <h3 class="sec-h2 offer-title">{item.title}</h3>
+            <p class="page-sub">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

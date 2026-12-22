@@ -30,13 +30,15 @@ export const siteUrl = DOMAIN_LIVE ? intendedSiteUrl : pagesSiteUrl;
 export const contactEmail = "adey@aethens.dev";
 
 /**
- * Drop a booking-page URL here in one line. While this is empty, booking
- * buttons fall back to the mailbox with a fixed subject.
+ * Public aethens.dev CTAs always use the mailbox. Keep BOOKING_URL empty so
+ * every Request / Book button routes to mailto:adey@aethens.dev. Do not put a
+ * third-party scheduling URL on the public site.
  */
 export const BOOKING_URL = "";
 
 export const bookingMailto = `mailto:${contactEmail}?subject=${encodeURIComponent("Aethens Verifier Audit")}`;
 
+/** Public CTA target: mailto while BOOKING_URL is empty. */
 export const bookingHref = BOOKING_URL.trim() === "" ? bookingMailto : BOOKING_URL.trim();
 
 function findPyproject(): string {

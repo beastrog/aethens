@@ -26,6 +26,14 @@ const base = import.meta.env.BASE_URL;
         <a href={`${base}docs/`}>Docs</a>
         <a href={`${base}accuracy/`}>Accuracy</a>
         <a href={`${base}how-it-works/`}>How it works</a>
+        {
+          DOMAIN_LIVE ? (
+            <>
+              <a href={`${base}#offers`}>Pricing</a>
+              <a href={`${base}#team`}>Team</a>
+            </>
+          ) : null
+        }
       </div>
     </div>
     <div class="footer-col">

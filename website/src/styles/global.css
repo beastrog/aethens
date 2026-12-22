@@ -1520,8 +1520,26 @@ h4.font-serif {
 .offer-grid {
   grid-template-columns: 1fr 1fr;
 }
+.offer-grid--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.deliverables-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
 .trust-grid {
   grid-template-columns: repeat(3, 1fr);
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-top: 32px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.team-card + .team-card {
+  padding-left: 28px;
+  border-left: 1px solid var(--border);
 }
 .workflow-steps {
   grid-template-columns: repeat(4, 1fr);
@@ -1586,7 +1604,10 @@ h4.font-serif {
 
 @media (max-width: 960px) {
   .offer-grid,
+  .offer-grid--three,
+  .deliverables-grid,
   .trust-grid,
+  .team-grid,
   .workflow-steps,
   .booking-band {
     grid-template-columns: 1fr;
@@ -1597,7 +1618,8 @@ h4.font-serif {
   }
   .offer-card + .offer-card,
   .trust-card + .trust-card,
-  .workflow-step + .workflow-step {
+  .workflow-step + .workflow-step,
+  .team-card + .team-card {
     padding-left: 0;
     border-left: none;
     border-top: 1px solid var(--border);

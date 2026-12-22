@@ -1,0 +1,41 @@
+---
+/**
+ * DOMAIN_LIVE-only: what the commercial product and audit practice do.
+ */
+const pillars = [
+  {
+    title: "Verifier audits",
+    body: "Run the tests that score agents against solutions they should accept and solutions they should reject. Every finding carries a repro command and a statement of what was not checked.",
+  },
+  {
+    title: "Language coverage",
+    body: "Python tasks in aethens-task/v1, plus Harbor suites in Python, Go, TypeScript, JavaScript, and Rust. The open-source CLI stays Apache-2.0; the engagement scopes the suite you need reviewed.",
+  },
+  {
+    title: "Evidence, not opinions",
+    body: "Severity-ranked findings with observed results, seeds, and limits. A clean report is never a proof that a verifier is sound.",
+  },
+];
+---
+
+<section id="product" class="band" aria-labelledby="product-heading">
+  <div class="rail" style="padding:64px 0;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Product</p>
+    <h2 id="product-heading" class="sec-h2">Audit the tests that score your agents.</h2>
+    <p class="page-sub">
+      Aethens is an open-source verifier auditor and a scoped audit practice. The CLI and GitHub
+      Action stay free under Apache-2.0. Paid work is a written engagement: same checks, written
+      scope, delivered report.
+    </p>
+    <div class="trust-grid product-grid">
+      {
+        pillars.map((pillar) => (
+          <article class="trust-card">
+            <h3 class="trust-title">{pillar.title}</h3>
+            <p class="page-sub">{pillar.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

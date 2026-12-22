@@ -1,6 +1,6 @@
 # Monolith image slots
 
-These files are optional. The `DOMAIN_LIVE=true` build uses a carved-stone
+The `DOMAIN_LIVE=true` build uses these stills when present, and a carved-stone
 gradient when a slot is empty.
 
 Drop high-resolution stills here, using one of `.jpg`, `.jpeg`, `.webp`, or `.png`:

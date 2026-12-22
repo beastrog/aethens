@@ -1,9 +1,27 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const PUBLIC_DIR = resolve(fileURLToPath(new URL("../../public", import.meta.url)));
 const EXTENSIONS = [".jpg", ".jpeg", ".webp", ".png"] as const;
+
+function findPublicDir(): string {
+  let dir = process.cwd();
+  for (let i = 0; i < 6; i += 1) {
+    if (existsSync(resolve(dir, "astro.config.mjs"))) {
+      return resolve(dir, "public");
+    }
+    if (existsSync(resolve(dir, "website", "astro.config.mjs"))) {
+      return resolve(dir, "website", "public");
+    }
+    const parent = resolve(dir, "..");
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
+  }
+  throw new Error("website/public was not found above the build directory");
+}
+
+const PUBLIC_DIR = findPublicDir();
 
 /** Return a public-relative path when a bespoke slot image is present. */
 export function publicSlot(stem: string): string | null {

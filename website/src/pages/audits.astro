@@ -2,9 +2,12 @@
 import Page from "../layouts/Page.astro";
 import Observatory from "../components/Observatory.astro";
 import ClosingBand from "../components/ClosingBand.astro";
+import ProductOverview from "../components/ProductOverview.astro";
+import Deliverables from "../components/Deliverables.astro";
 import Pricing from "../components/Pricing.astro";
 import AuditWorkflow from "../components/AuditWorkflow.astro";
 import TrustBlock from "../components/TrustBlock.astro";
+import Team from "../components/Team.astro";
 import BookingCta from "../components/BookingCta.astro";
 import {
   DOMAIN_LIVE,
@@ -16,12 +19,13 @@ import {
 } from "../config/site";
 const base = import.meta.env.BASE_URL;
 const checkRange = DOMAIN_LIVE ? "C001–C008" : "C001–C007";
+const auditsDescription = DOMAIN_LIVE
+  ? "Scoped Aethens verifier audits: structure and deliverables, starting at $2,500, retainers from $2,000/mo, custom enterprise, 5-day workflow, 7-day deletion and NDA. Contact adey@aethens.dev."
+  : "What an Aethens audit covers, that it can run entirely on your own machines, and how to get in touch. No LLMs, no network for task code, no telemetry.";
 ---
 
-<Page
-  title="Audits — Aethens"
-  description="What an Aethens audit covers, that it can run entirely on your own machines, and how to get in touch. No LLMs, no network for task code, no telemetry."
->
+<Page title="Audits — Aethens" description={auditsDescription}>
+
   <section class="band">
     <div class="rail page-head">
       <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Audits</p>
@@ -45,9 +49,12 @@ const checkRange = DOMAIN_LIVE ? "C001–C008" : "C001–C007";
   {
     DOMAIN_LIVE ? (
       <>
+        <ProductOverview />
+        <Deliverables />
         <Pricing />
         <AuditWorkflow />
         <TrustBlock />
+        <Team />
         <BookingCta />
       </>
     ) : null
