@@ -29,7 +29,7 @@ from aethens import __version__
 from aethens._signals import HOLD_S, STOP_SIGNALS
 from aethens._text import visible
 from aethens.adapters import load_task, load_tasks
-from aethens.audit import default_jobs, run_audit
+from aethens.audit import default_jobs, refuse_unsupported, run_audit
 from aethens.cache import DockerImageDigest, ResultCache, default_cache_dir
 from aethens.checks import (
     C001GoldSanity,
@@ -53,7 +53,7 @@ from aethens.errors import (
     RunnerError,
     SchemaError,
 )
-from aethens.harbor.loader import is_harbor_task
+from aethens.harbor.loader import is_harbor_only
 from aethens.importers import read_jsonl, write_tasks
 from aethens.importers.bigcodebench import bigcodebench_drafts
 from aethens.importers.common import TaskDraft
@@ -599,9 +599,11 @@ def _main(argv: list[str] | None) -> int:
         runner: Runner
         tasks = load_tasks(args.path, max_file_bytes=args.max_file_bytes)
         docker_bin = "docker"
-        harbor_static = all(is_harbor_task(task.root) for task in tasks)
+        harbor_static = all(is_harbor_only(task.root) for task in tasks)
         default_ids = ["C008"] if harbor_static else [i for i in ALL_CHECKS if i != "C008"]
         ids = sorted(set(args.checks or default_ids))
+        checks = [ALL_CHECKS[i]() for i in ids]
+        refuse_unsupported(tasks, checks)  # before Docker is needed
         static_only = ids == ["C008"]
         if args.unsafe_local and args.profile != "default":
             raise AuditConfigError("--profile harbor cannot be combined with --unsafe-local")
@@ -634,7 +636,7 @@ def _main(argv: list[str] | None) -> int:
                 fingerprint = DockerImageDigest(docker_bin)
         report = run_audit(
             tasks,
-            [ALL_CHECKS[i]() for i in ids],
+            checks,
             ctx,
             jobs=jobs,
             cache=cache,

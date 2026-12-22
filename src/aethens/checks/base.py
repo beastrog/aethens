@@ -10,6 +10,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 
+from aethens.harbor.loader import is_harbor_only
 from aethens.models import Budget, Confidence, Coverage, Evidence, Finding, Severity, Task
 from aethens.runner import Runner, RunResult, RunSpec
 
@@ -33,6 +34,16 @@ class Check(ABC):
 
     @abstractmethod
     def run(self, task: Task, ctx: CheckContext) -> list[Finding]: ...
+
+    def unsupported(self, task: Task) -> str | None:
+        """Why this check can say nothing about ``task``, or None when it can.
+
+        The default is for checks that run the verifier. A Harbor directory has none they can run:
+        its paths and tools exist in its own image only, so every run would fail for that reason.
+        """
+        if is_harbor_only(task.root):
+            return "it is a Harbor directory without a task.yaml, and those get C008 only"
+        return None
 
     def cache_config(self) -> dict[str, str]:
         """Settings that change this check's results, included in the result-cache key.

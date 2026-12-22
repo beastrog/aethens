@@ -58,6 +58,7 @@ def run_audit(
     """
     if isinstance(jobs, bool) or not isinstance(jobs, int) or jobs < 1:
         raise AuditConfigError(f"jobs must be an integer >= 1, got {jobs!r}")
+    refuse_unsupported(tasks, checks)
     started = datetime.now(UTC).replace(microsecond=0).isoformat()
     t0 = time.monotonic()
     parts = _run_tasks(tasks, checks, ctx, jobs, cache, image_fingerprint)
@@ -74,6 +75,21 @@ def run_audit(
         started_at=started,
         duration_s=round(time.monotonic() - t0, 3),
     )
+
+
+def refuse_unsupported(tasks: Sequence[Task], checks: Sequence[Check]) -> None:
+    """Raise when a check can say nothing about one of the tasks, because of the task's format.
+
+    Its silence would read as a clean result, and its findings would be about the format.
+    """
+    for task in tasks:
+        for check in checks:
+            reason = check.unsupported(task)
+            if reason is not None:
+                raise AuditConfigError(
+                    f"{check.id} cannot check {task.id}: {reason}. "
+                    "Audit Harbor directories and aethens-task/v1 tasks in separate runs."
+                )
 
 
 class _StoppableRunner:

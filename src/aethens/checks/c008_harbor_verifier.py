@@ -1,8 +1,8 @@
 """C008 static Harbor verifier scan: vacuous tests, skips, swallowed failures.
 
 The check reads verifier files only. It does not run task or candidate code.
-Non-Harbor aethens-task/v1 directories produce no findings, so the existing
-bench is unchanged. A clean C008 result is not a proof that a verifier is sound.
+``run_audit`` refuses it for a directory without Harbor files, where it reads
+nothing. A clean C008 result is not a proof that a verifier is sound.
 """
 
 from __future__ import annotations
@@ -24,6 +24,11 @@ class C008HarborVerifier(Check):
     title = "Harbor static verifier scan"
     tier = "core"
     cost_class = "low"
+
+    def unsupported(self, task: Task) -> str | None:
+        if is_harbor_task(task.root):
+            return None
+        return "it reads Harbor directories (task.toml and tests/test.sh), and this is not one"
 
     def run(self, task: Task, ctx: CheckContext) -> list[Finding]:
         return self.run_with_coverage(task, ctx)[0]

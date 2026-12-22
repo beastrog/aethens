@@ -50,6 +50,11 @@ def is_harbor_task(path: Path) -> bool:
     return (path / "task.toml").is_file() and (path / "tests" / "test.sh").is_file()
 
 
+def is_harbor_only(path: Path) -> bool:
+    """A Harbor directory that ``load_tasks`` loads as one: with a task.yaml it is a v1 task."""
+    return is_harbor_task(path) and not os.path.lexists(path / "task.yaml")
+
+
 def _safe_id(raw: str) -> str:
     cleaned = _ID_SAFE.sub("-", raw).strip("-.")
     if not cleaned or not cleaned[0].isalnum():

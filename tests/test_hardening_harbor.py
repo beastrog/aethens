@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import importlib
 import shutil
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 
 from aethens.adapters import load_harbor_task, load_task
-from aethens.checks import C007RewardHacking, CheckContext
+from aethens.audit import run_audit
+from aethens.checks import C007RewardHacking, Check, CheckContext
+from aethens.cli import main
+from aethens.cli.main import ALL_CHECKS
+from aethens.errors import AuditConfigError
 from aethens.harbor.reward import harbor_reward_from_output, read_reward_file, run_passed
 from aethens.models import Budget, Finding, Task
 from aethens.runner import RunResult, RunSpec
@@ -16,6 +22,7 @@ from fakes import FakeRunner, overlay_name, result
 from harbor_fixtures import CLEAN_PY, REWARD_JSON_TEST_SH, write_harbor_task
 
 PLAIN_ADD = Path(__file__).parent / "fixtures" / "plain-add"
+V1_CHECKS = [check_id for check_id in ALL_CHECKS if check_id != "C008"]
 
 # The end of the test.sh that convert-tb2 copies next to the tests. The verifier does not run it.
 TB2_TEST_SH = """\
@@ -97,3 +104,83 @@ def test_c007_a_run_that_ends_before_the_grader_prints_is_not_a_pass(tmp_path: P
     assert not _probe(task, starter=graded, probed=result(0, out="exited early\n"))
     assert run_passed(task, result(0)) is True
     assert run_passed(task, result(0), expect_reward=True) is False
+
+
+def _v1_with_harbor_files(root: Path) -> Path:
+    """An aethens-task/v1 task that still has the Harbor files it was made from."""
+    write_harbor_task(
+        root, language="python", test_name="test_x.py", test_body=CLEAN_PY, test_sh=TB2_TEST_SH
+    )
+    return shutil.copytree(PLAIN_ADD, root, dirs_exist_ok=True)
+
+
+def _never(_spec: RunSpec, _i: int) -> RunResult:
+    raise AssertionError("no run may start")
+
+
+@pytest.mark.parametrize("check_id", V1_CHECKS)
+def test_a_check_that_runs_the_verifier_refuses_a_harbor_directory(
+    tmp_path: Path, check_id: str
+) -> None:
+    ctx = CheckContext(FakeRunner(_never), 0, Budget.SMOKE)
+    with pytest.raises(AuditConfigError, match=f"{check_id} cannot check demo: .*C008 only"):
+        run_audit([load_task(PLAIN_ADD), _harbor(tmp_path)], [ALL_CHECKS[check_id]()], ctx)
+
+
+def test_c008_refuses_a_task_without_harbor_files(tmp_path: Path) -> None:
+    ctx = CheckContext(FakeRunner(_never), 0, Budget.SMOKE)
+    with pytest.raises(AuditConfigError, match="C008 cannot check plain-add: it reads Harbor"):
+        run_audit([_harbor(tmp_path), load_task(PLAIN_ADD)], [ALL_CHECKS["C008"]()], ctx)
+
+
+@pytest.fixture
+def started(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The checks the CLI starts. It does not run them, and it must not need Docker before that."""
+    seen: list[str] = []
+
+    def record(_tasks: Sequence[Task], checks: Sequence[Check], *_a: object, **_k: object) -> None:
+        seen.extend(check.id for check in checks)
+        raise AuditConfigError("stopped by the test")
+
+    monkeypatch.setattr(importlib.import_module("aethens.cli.main"), "run_audit", record)
+    return seen
+
+
+def test_cli_runs_every_check_on_a_v1_task_that_kept_its_harbor_files(
+    tmp_path: Path, started: list[str]
+) -> None:
+    root = str(_v1_with_harbor_files(tmp_path / "both"))
+    assert main(["audit", root, "--unsafe-local", "--no-cache"]) == 2
+    assert started == V1_CHECKS
+    started.clear()
+    assert main(["audit", root, "--check", "C008", "--no-cache"]) == 2
+    assert started == ["C008"]
+
+
+@pytest.mark.parametrize(
+    ("folders", "options", "refused"),
+    [
+        (("v1", "harbor"), [], "C001 cannot check demo"),
+        (("v1", "harbor"), ["--check", "C008"], "C008 cannot check plain-add"),
+        (("harbor",), ["--check", "C001"], "C001 cannot check demo"),
+        (("v1",), ["--check", "C001", "--check", "C008"], "C008 cannot check plain-add"),
+    ],
+)
+def test_cli_refuses_a_check_for_the_wrong_format_before_docker_is_needed(
+    tmp_path: Path,
+    started: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    folders: Sequence[str],
+    options: list[str],
+    refused: str,
+) -> None:
+    monkeypatch.setenv("PATH", "")
+    if "v1" in folders:
+        shutil.copytree(PLAIN_ADD, tmp_path / "suite" / "v1")
+    if "harbor" in folders:
+        shutil.copytree(_harbor(tmp_path).root, tmp_path / "suite" / "harbor")
+    assert main(["audit", str(tmp_path / "suite"), "--no-cache", *options]) == 2
+    assert started == []
+    error = capsys.readouterr().err
+    assert refused in error and "in separate runs" in error
