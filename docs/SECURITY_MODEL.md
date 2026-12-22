@@ -36,6 +36,7 @@ docker run
   --label aethens.run=1
   --pull never
   --network none
+  --log-driver none
   --memory 1024m
   --memory-swap 1024m
   --cpus 1.0
@@ -50,6 +51,16 @@ docker run
   -e HOME=/tmp
   -e PYTHONDONTWRITEBYTECODE=1
   -e PYTHONUNBUFFERED=1
+  -e HTTP_PROXY=
+  -e HTTPS_PROXY=
+  -e FTP_PROXY=
+  -e NO_PROXY=
+  -e ALL_PROXY=
+  -e http_proxy=
+  -e https_proxy=
+  -e ftp_proxy=
+  -e no_proxy=
+  -e all_proxy=
   -e <each name from the run's own env, sorted>
   --entrypoint ""
   <image>
@@ -67,17 +78,22 @@ checks these strings. Details that match the function:
   `65534:65534` (`NOBODY` in `src/aethens/runner/docker.py`). The test
   `test_docker_user_never_root` covers the root case. The default profile
   never passes `--user 0:0`.
-- The host environment is not copied in. The fixed variables above are set,
+- The host environment is not copied in. The fixed variables above are set
+  (including empty proxy variables so a daemon default cannot inject a proxy),
   then `spec.env`. `validate_env` rejects a name that is not
   `[A-Za-z_][A-Za-z0-9_]*` or a value that contains a NUL.
+- `--log-driver none` stops the daemon writing the verifier's stdout and
+  stderr to an unbounded log file on the host. Aethens still keeps the last
+  `Limits.max_output_bytes` of each stream in memory.
 - There is no `--rm`. `DockerRunner.run` calls `DockerRunner._remove`, which
   runs `docker rm -f -v` on that container name, including after a timeout or
   an exception. The argv also has no `--privileged`, no custom seccomp
   profile, and no AppArmor profile. This page does not claim a particular
   daemon default for profiles the command does not set.
 - The image is whatever `task.yaml` names, or `python:3.12-slim` when the
-  field is omitted (`DEFAULT_IMAGE` in `task_loader.py`). `load_task` accepts
-  an image only if it matches `^[a-z0-9][A-Za-z0-9._/:@-]{0,254}$`.
+  field is omitted (`DEFAULT_IMAGE` in `task_loader.py`). Every image the
+  runner, loaders, cache and `convert-tb2` accept is checked with
+  `valid_image` so a value docker could read as an option is refused.
 - `--pull never` means this command does not download an image. A missing
   image raises `ContainerStartError` from `DockerRunner._execute`.
 - `--entrypoint ""` clears the image ENTRYPOINT so the explicit verifier
@@ -123,9 +139,10 @@ killed. The task default is 60 seconds and the maximum is 3600
 - `DockerRunner.run` creates a directory with `tempfile.mkdtemp(prefix="aethens-run-")`.
   `tmp_root` defaults to `None`, so this is the process temporary directory
   (`TMPDIR` when set, otherwise the platform default). The copy lives in
-  `work/` inside that directory. `build_workdir` copies each layer with
-  `shutil.copytree` and dereferences symlinks. The `finally` block deletes
-  the directory with `shutil.rmtree` after the container removal attempt.
+  `work/` inside that directory. `build_workdir` in
+  `src/aethens/runner/workdir.py` copies each layer with `copy_tree` (links,
+  clashes and read-only trees are refused). The `finally` block deletes the
+  directory with `remove_tree` after the container removal attempt.
 - The container's `/work` is a bind mount of that `work/` directory. Writes
   there are writes to the host directory. See O1 below.
 - The container's `/tmp` is the tmpfs from `--tmpfs`. It is not a directory
@@ -143,11 +160,16 @@ killed. The task default is 60 seconds and the maximum is 3600
   (`os.replace` of an fsynced temp file). `--no-cache` reads and writes
   nothing there. The layout is described in [cache.md](cache.md). The cache
   stays on the machine.
-- The loader reads the task tree in place. `_scan_tree` rejects a symlink
-  that escapes the task directory, a dangling symlink, a non-regular file,
-  and a file larger than `MAX_FILE_BYTES` (5 MiB). Harbor loading skips an oversized
-  or binary file and records the skip instead of failing the task; `--max-file-bytes`
-  raises the cap, with a 64 MiB ceiling.
+- The loader reads the task tree in place. `scan_tree` in
+  `src/aethens/_tree.py` rejects a symlink that escapes the task directory, a
+  dangling symlink, a non-regular file, and a file larger than
+  `MAX_FILE_BYTES` (5 MiB). Harbor loading skips an oversized or binary file
+  and records the skip instead of failing the task; `--max-file-bytes` raises
+  the cap, with a 64 MiB ceiling. Report and summary text escape control,
+  invisible and bidirectional characters (`src/aethens/_text.py`).
+- Every image name the runner, loaders, cache and `convert-tb2` accept is
+  checked with `valid_image` so a value docker could read as an option is
+  refused.
 
 ## What leaves the machine
 
@@ -160,12 +182,14 @@ Two other entry points do use the network. They are not the audit sandbox.
 
 1. The composite Action (`action.yml`) pulls each image in the `images`
    input (default `python:3.12-slim`) with `docker pull`, then installs this
-   action's checkout with `pip`. That install can download dependencies.
-   The audit step then runs `aethens audit` with `--output aethens-report.md`
-   and appends that file to `GITHUB_STEP_SUMMARY`. GitHub stores the job
-   summary with the workflow run, so the report text leaves the runner as
-   part of that run. The audit process itself still uses `--pull never` and
-   `--network none`.
+   action's checkout with `python -I -m pip` (isolated mode so a workspace
+   `pip.py` cannot run). That install can download dependencies. The audit
+   step removes any prior `aethens-report.md`, runs `aethens audit -- PATH`,
+   and appends at most 1 MiB of that report to `GITHUB_STEP_SUMMARY`. GitHub
+   stores the job summary with the workflow run, so the report text leaves
+   the runner as part of that run. The audit process itself still uses
+   `--pull never` and `--network none`. Image names from the `images` input
+   are pulled with `set -f` so shell globbing cannot rewrite them.
 2. `aethens convert-tb2` (`convert` in `src/aethens/tb2convert.py`) is
    preparation, not an audit. The oracle container is started with
    `docker run -d --name aethens-tb2-oracle-<task> --entrypoint sleep <digest> infinity`.
@@ -202,7 +226,7 @@ items below are not fixed. No later change in this tree closes them.
 |---|---|---|---|
 | O1 | high | not fixed | `/work` is a bind mount of a host temporary directory (`DockerRunner.build_argv` `--mount`, `DockerRunner.run`). The read-only root filesystem and the `/tmp` tmpfs size do not apply to it. A task can fill the disk that holds the temporary directory until `timeout_s` stops it. |
 | O2 | medium | not fixed | Cleanup runs in `DockerRunner.run`'s `finally`, which needs the process to still be alive. `SIGKILL` or the OOM killer skips that `finally`. A container left behind keeps running until its command exits. Containers are labelled `aethens.run=1`. `SECURITY.md` gives the removal command. |
-| O3 | low | not fixed; the review says it was not reproduced | If the container never started, `DockerRunner._execute` raises `ContainerStartError`. If it did start, the docker CLI's exit code, including 125, is returned as the verifier result (`code = proc.returncode` when the run did not time out). A daemon error of 125 after start can therefore look like a verifier failure. |
+| O3 | low | partially mitigated; the review says the original case was not reproduced | If the container never started, `DockerRunner._execute` raises `ContainerStartError`. If it did start, the docker CLI's exit code is returned as the verifier result only when the container itself ended with the same code (`_require_agreement`). A daemon error of 125 while the verifier is still running is a tool error. A verifier that itself exits 125 still counts as a verifier failure (OD12). |
 
 Other limits, also current:
 

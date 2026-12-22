@@ -78,11 +78,17 @@ Static coverage is in [tb2-harbor-coverage.md](tb2-harbor-coverage.md).
 `tests/test.sh`) or a directory of such tasks. The default check is C008: a static
 read of `tests/test.sh`, language test files, and added lines in `tests/test.patch`.
 It reports vacuous tests, skipped or ignored tests, always-true assertions, and
-`test.sh` patterns that swallow a failure (`|| true`, unconditional `exit 0`).
-C008 does not run task code. Language detection uses `[metadata].language` when
-present, otherwise `test.sh` and file names. Oversized or binary files are skipped
-and named in C008 coverage; they do not fail the load. `--max-file-bytes` raises
-the per-file cap.
+`test.sh` patterns that swallow a failure (`|| true` on a test command,
+unconditional `exit 0`). C008 does not run task code. Language detection uses
+`[metadata].language` when present, otherwise `test.sh` and file names. Oversized
+or binary files are skipped and named in C008 coverage; they do not fail the load.
+`--max-file-bytes` raises the per-file cap and is honoured by C008.
+
+A directory with `task.yaml` is an aethens-task/v1 task even when Harbor files are
+also present, and gets C001–C007 by default. C001–C007 refuse a Harbor-only
+directory; C008 refuses a directory without Harbor files. Audit the two formats in
+separate runs. An unknown `--only` id or an empty import export is exit 2 and
+writes nothing.
 
 ## Prime Intellect `verifiers` environments
 

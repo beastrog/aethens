@@ -10,6 +10,7 @@ DOC = REPO / "docs" / "SECURITY_MODEL.md"
 # Same isolation strings tests/test_runner_unit.py asserts on build_argv.
 _FLAGS = (
     "--network none",
+    "--log-driver none",
     "--memory 1024m",
     "--memory-swap 1024m",
     "--cpus 1.0",
