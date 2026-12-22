@@ -6,6 +6,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ### Changed
 - Site: night-observatory redesign. Deep obsidian canvas, Newsreader / IBM Plex Sans / IBM Plex Mono, Split Gate mark kept, and the three horizon artworks on the home, audits, and closing bands. Canonical URL stays on GitHub Pages until `aethens.dev` is verified. Interactive cursor and live-background effects are not included. Artwork provenance is recorded in `docs/LICENSING.md`.
+- Docs: GitHub README and `docs/README.md` lead with the Split Gate mark, the 22 live-verified Public Findings Ledger findings, a 0.3.0 quickstart, and the `beastrog/aethens@v0.3.0` Action pin. View and visitor badges are removed. Bench and external-bench tables stay generated.
 
 ## [0.3.0] - 2026-12-20
 
