@@ -36,6 +36,7 @@ The cache stores one result per finished task. The key is the sha256 of a canoni
 - the checks in order, plus each check's `cache_config()` (C004 records
   `filter_equivalent`)
 - an environment fingerprint
+- the task as it was parsed from `task.yaml`, without its location
 - a hash of the task tree
 
 The task hash covers every file and directory under the task root: relative path, kind, permission
@@ -61,6 +62,8 @@ be combined.
 
 Entries are JSON files in an internal `aethens-cache/v1` layout. That layout is not the report.
 A corrupt or mismatched entry is ignored and the task is run again; the new result overwrites it.
+A result that cannot be stored stays in the report, and the CLI prints a warning on stderr. That
+happens when the disk is full, or when the files of the task changed while its checks ran.
 Repro commands are rebuilt on a hit so they match the current working directory.
 
 `make bench` does not use this cache. The regression gate always re-executes.
@@ -74,11 +77,9 @@ command again. A task that was still running at Ctrl-C or SIGTERM is not stored:
 interrupt is delivered to the whole process group, so a verifier can die with `KeyboardInterrupt`
 and look like a real failure. The next command runs that task again.
 
-Tasks that have not started are cancelled. Tasks already in the pool are allowed to finish every
-remaining check, not only the verifier run that was in progress, so the runner can still remove
-each container. With `--budget deep` that wait can be as long as the rest of the task. There is
-no cancel channel into a container that has already started, and the Docker flags are unchanged.
-A `SIGKILL` of the whole process can still leak a container, which was already true.
+Tasks that have not started are cancelled. The verifier runs in progress are stopped: each
+container is killed and removed, and each working copy is deleted, before the command exits. A
+`SIGKILL` of the whole process can still leak a container, which was already true.
 
 `started_at` and `duration_s` in the report are the wall clock of this command. A fully cached
 run is short even though the evidence was collected earlier. The report does not list cache hits;

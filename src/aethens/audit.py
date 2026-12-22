@@ -17,7 +17,7 @@ from aethens import __version__
 from aethens._signals import STOP_SIGNALS, hold_signals
 from aethens.cache import ResultCache, cache_key, task_environment
 from aethens.checks.base import Check, CheckContext, repro
-from aethens.errors import AuditConfigError, RunCancelledError
+from aethens.errors import AethensError, AuditConfigError, RunCancelledError
 from aethens.models import Coverage, Finding, Report, Task
 from aethens.runner import Runner, RunResult, RunSpec
 
@@ -195,9 +195,14 @@ def _audit_one(
         return _refresh_repro(found, task, ctx), covered
     found, covered = _execute(task, checks, ctx)
     # Checked after the runs return: an interrupt during them must not be stored.
-    if cancel.is_set():
-        return found, covered
-    cache.put(key, task.id, found, covered)
+    if not cancel.is_set():
+        try:
+            if cache_key(task, checks, ctx, environment=environment) == key:
+                cache.put(key, task.id, found, covered)
+            else:
+                cache.note_not_stored(f"{task.id}: its files changed during the audit")
+        except AethensError as exc:  # the result is good, only the next run cannot reuse it
+            cache.note_not_stored(f"{task.id}: {exc}")
     return found, covered
 
 

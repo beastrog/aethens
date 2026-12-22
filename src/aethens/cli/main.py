@@ -603,6 +603,12 @@ def _main(argv: list[str] | None) -> int:
                 f"jobs={jobs}",
                 file=sys.stderr,
             )
+            if cache.not_stored:
+                print(
+                    f"aethens: warning: {len(cache.not_stored)} result(s) could not be stored for "
+                    f"the next run, first: {cache.not_stored[0]}",
+                    file=sys.stderr,
+                )
     except AethensError as exc:
         _print_tool_error(exc)
         return EXIT_TOOL_ERROR

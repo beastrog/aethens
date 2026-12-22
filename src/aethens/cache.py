@@ -8,6 +8,7 @@ half-written entry (D-068).
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import hashlib
 import json
@@ -51,7 +52,10 @@ _KEY_RE = re.compile(r"[0-9a-f]{64}")
 def default_cache_dir() -> Path:
     """``$XDG_CACHE_HOME/aethens``, or ``~/.cache/aethens`` when that variable is unset or empty."""
     base = os.environ.get("XDG_CACHE_HOME", "").strip()
-    root = Path(base) if base else Path.home() / ".cache"
+    try:
+        root = Path(base) if base else Path.home() / ".cache"
+    except RuntimeError as exc:  # no HOME, and this uid is not in the password database
+        raise CacheError(f"no default cache directory: {exc}") from exc
     return root / "aethens"
 
 
@@ -64,7 +68,10 @@ def hash_task_files(root: Path) -> str:
     cycle cannot hang the hash.
     """
     root = root.resolve()
-    entries = _collect(root)
+    try:
+        entries = _collect(root)
+    except OSError as exc:
+        raise CacheError(f"cannot read the files of {root}: {exc}") from exc
     digest = hashlib.sha256()
     for rel, payload in entries:
         digest.update(os.fsencode(rel))
@@ -121,11 +128,8 @@ def _symlink_entry(path: Path, root: Path) -> tuple[str, bytes]:
 
 def _file_entry(path: Path, root: Path) -> tuple[str, bytes]:
     rel = path.relative_to(root).as_posix()
-    try:
-        data = path.read_bytes()
-        mode = stat.S_IMODE(path.stat().st_mode)
-    except OSError as exc:
-        raise CacheError(f"cannot read {rel}: {exc}") from exc
+    data = path.read_bytes()
+    mode = stat.S_IMODE(path.stat().st_mode)
     payload = b"file\0" + str(mode).encode("ascii") + b"\0" + hashlib.sha256(data).digest()
     return rel, payload
 
@@ -280,7 +284,11 @@ def cache_key(
     tool_version: str | None = None,
     code_digest: str | None = None,
 ) -> str:
-    """sha256 of the canonical description of one task audit. Hex, 64 characters."""
+    """sha256 of the canonical description of one task audit. Hex, 64 characters.
+
+    The task as it was parsed is part of it, next to the files as they are now: the checks run the
+    parsed task, so a task.yaml edited in between must not get the result of the old one.
+    """
     described: list[dict[str, object]] = []
     for check in checks:
         config = check.cache_config()
@@ -301,6 +309,7 @@ def cache_key(
         "environment": environment,
         "host_python": _host_python(),
         "pyyaml": _pyyaml_version(),
+        "task": {name: value for name, value in task.to_dict().items() if name != "root"},
         "task_files": hash_task_files(task.root),
     }
     blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
@@ -319,6 +328,8 @@ class ResultCache:
         self._require_private()
         self.hits = 0
         self.misses = 0
+        self.not_stored: list[str] = []
+        """Why a finished result is not in the cache. The result itself is in the report."""
         self._lock = threading.Lock()
 
     def _path(self, key: str) -> Path:
@@ -334,19 +345,12 @@ class ResultCache:
         A corrupt entry is not used. The next ``put`` for the same key overwrites it.
         """
         path = self._path(key)
-        try:
-            text = path.read_text(encoding="utf-8")
-        except FileNotFoundError:
-            self._count(hit=False)
-            return None
-        except OSError as exc:
-            raise CacheError(f"cannot read cache entry {path}: {exc}") from exc
-        try:
-            parsed = _parse_entry(json.loads(text), key, task_id)
-        except (json.JSONDecodeError, SchemaError, CacheError, TypeError, ValueError):
-            self._count(hit=False)
-            return None
-        self._count(hit=True)
+        parsed = None
+        # Bytes that are not UTF-8, nesting too deep to parse, an entry that cannot be opened:
+        # whatever is wrong with it, the task can be run again.
+        with contextlib.suppress(OSError, ValueError, RecursionError, SchemaError, CacheError):
+            parsed = _parse_entry(json.loads(path.read_text(encoding="utf-8")), key, task_id)
+        self._count(hit=parsed is not None)
         return parsed
 
     def put(
@@ -376,9 +380,14 @@ class ResultCache:
             os.chmod(tmp, 0o600)  # os.open applies the umask; the entry must not be world-readable
             os.replace(tmp, path)
         except OSError as exc:
-            if tmp.exists():
-                tmp.unlink(missing_ok=True)
             raise CacheError(f"cannot write cache entry {path}: {exc}") from exc
+        finally:
+            with contextlib.suppress(OSError):
+                tmp.unlink(missing_ok=True)
+
+    def note_not_stored(self, reason: str) -> None:
+        with self._lock:
+            self.not_stored.append(reason)
 
     def _require_private(self) -> None:
         """Refuse a cache another local user could plant an entry in."""
