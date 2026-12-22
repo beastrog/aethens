@@ -180,7 +180,11 @@ def test_action_installs_with_isolated_pip_and_caps_the_summary() -> None:
     audit = next(s for s in action["runs"]["steps"] if s.get("id") == "audit")
     script = audit["run"]
     assert "rm -f -- aethens-report.md" in script
-    assert 'audit -- "$AETHENS_PATH"' in script
+    assert 'audit -- "$AETHENS_PATH"' not in script
+    # The path must come after every option, behind --.
+    assert 'args+=(-- "$AETHENS_PATH")' in script
+    assert script.index("--output aethens-report.md") < script.index('args+=(-- "$AETHENS_PATH")')
+    assert script.index('args+=(-- "$AETHENS_PATH")') < script.index('aethens "${args[@]}"')
     assert "head -c 1048576 aethens-report.md" in script
 
 
