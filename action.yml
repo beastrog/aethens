@@ -80,7 +80,7 @@ runs:
         set -uo pipefail
         rm -f -- aethens-report.md
         args=(
-          audit -- "$AETHENS_PATH"
+          audit
           --budget "$AETHENS_BUDGET"
           --fail-on "$AETHENS_FAIL_ON"
           --seed "$AETHENS_SEED"
@@ -95,6 +95,7 @@ runs:
         elif [ -n "$AETHENS_CACHE_DIR" ]; then
           args+=(--cache-dir "$AETHENS_CACHE_DIR")
         fi
+        args+=(-- "$AETHENS_PATH")
         aethens "${args[@]}"
         code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
