@@ -37,8 +37,10 @@ LANGUAGES: tuple[LanguageSpec, ...] = (
         test_sh=_rx(r"\b(pytest|python3?\s+-m\s+pytest|python3?\s+-m\s+unittest)\b"),
         assertion=_rx(r"\b(assert|self\.assert\w+|pytest\.raises|raises\()\b"),
         skip=_rx(r"@(pytest\.mark\.)?(skip|skipif)|unittest\.skip|pytest\.skip\("),
-        always_true=_rx(r"assert\s+(True|1)\b|assertTrue\(\s*True\s*\)"),
-        test_decl=_rx(r"^\s*def\s+test_"),
+        # Require the end of the expression so `assert 1 == f()` is not an always-true hit.
+        always_true=_rx(r"assert\s+(True|1)\s*(?:$|[,#;])|assertTrue\(\s*True\s*\)"),
+        # Tabs/spaces only: a leading `\s` made blank lines quadratic in the Python RE engine.
+        test_decl=_rx(r"^[ \t]*def\s+test_"),
     ),
     LanguageSpec(
         name="go",
@@ -51,7 +53,7 @@ LANGUAGES: tuple[LanguageSpec, ...] = (
             r"assert\.\w+|require\.\w+|So\(|SoMsg\()"
         ),
         skip=_rx(r"\bt\.Skip(Now|f)?\("),
-        always_true=_rx(r"if\s+true\s*\{|t\.Log\(\"ok\"\)"),
+        always_true=_rx(r"if\s+true\s*\{"),
         test_decl=_rx(r"func\s+Test[A-Z]\w*\s*\("),
     ),
     LanguageSpec(

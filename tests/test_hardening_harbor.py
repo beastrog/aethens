@@ -6,6 +6,7 @@ import importlib
 import json
 import shlex
 import shutil
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -17,8 +18,11 @@ from aethens.cache import cache_key
 from aethens.checks import C007RewardHacking, Check, CheckContext
 from aethens.cli import main
 from aethens.cli.main import ALL_CHECKS
-from aethens.errors import AuditConfigError
+from aethens.errors import AuditConfigError, ImporterError, SchemaError
+from aethens.harbor.languages import LANGUAGE_BY_NAME
 from aethens.harbor.reward import harbor_reward_from_output, read_reward_file, run_passed
+from aethens.harbor.scan import scan_harbor
+from aethens.importers.harbor import scan_harbor_task
 from aethens.models import Budget, Finding, Task
 from aethens.runner import RunResult, RunSpec
 from fakes import FakeRunner, overlay_name, result
@@ -223,3 +227,98 @@ def test_the_file_limit_is_part_of_the_cache_key(tmp_path: Path) -> None:
         for limit in (None, 6 * MIB, 8 * MIB)
     }
     assert len(keys) == 3
+
+
+def test_blank_lines_do_not_make_c008_quadratic() -> None:
+    r"""A leading ``\s`` in the test-declaration pattern was quadratic on blank lines."""
+    decl = LANGUAGE_BY_NAME["python"].test_decl
+    text = "\n" * 80_000
+    t0 = time.monotonic()
+    assert decl.search(text) is None
+    assert time.monotonic() - t0 < 0.5
+
+
+@pytest.mark.parametrize(
+    ("source", "hit"),
+    [
+        ("def test_x():\n    assert True\n", True),
+        ("def test_x():\n    assert 1\n", True),
+        ("def test_x():\n    assert 1 == f()\n", False),
+        ("def test_x():\n    assert 1 <= f()\n", False),
+        ("def test_x():\n    assert True is f()\n", False),
+        ('func TestX(t *testing.T) {\n\tt.Log("ok")\n}\n', False),
+        ("func TestX(t *testing.T) {\n\tif true { t.Fatal(1) }\n}\n", True),
+    ],
+)
+def test_always_true_needs_the_end_of_the_expression(source: str, hit: bool) -> None:
+    language = "go" if source.startswith("func") else "python"
+    assert bool(LANGUAGE_BY_NAME[language].always_true.search(source)) is hit
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        ': > "$RUN_LOG" 2>/dev/null || true\npytest tests\necho 1 > /logs/verifier/reward.txt\n',
+        "mkdir -p /logs || true\npytest tests\necho 1 > /logs/verifier/reward.txt\n",
+        "kill $SERVER 2>/dev/null || true\npytest tests\necho 1 > /logs/verifier/reward.txt\n",
+    ],
+)
+def test_setup_or_true_is_not_a_swallowed_test_failure(tmp_path: Path, script: str) -> None:
+    root = write_harbor_task(
+        tmp_path / "ok",
+        language="python",
+        test_name="test_x.py",
+        test_body=CLEAN_PY,
+        test_sh="#!/bin/bash\n" + script,
+    )
+    kinds = {h.kind for h in scan_harbor(load_harbor_task(root))}
+    assert "swallowed-failure" not in kinds
+
+
+def test_test_command_or_true_is_still_a_swallowed_failure(tmp_path: Path) -> None:
+    root = write_harbor_task(
+        tmp_path / "bad",
+        language="python",
+        test_name="test_x.py",
+        test_body=CLEAN_PY,
+        test_sh=("#!/bin/bash\npytest tests || true\necho 1 > /logs/verifier/reward.txt\nexit 0\n"),
+    )
+    assert any(h.kind == "swallowed-failure" for h in scan_harbor(load_harbor_task(root)))
+
+
+@pytest.mark.parametrize(
+    ("toml", "ok"),
+    [
+        ('[metadata]\nlanguage = "python"\n[verifier]\ntimeout_sec = inf\n', True),
+        ('[metadata]\nlanguage = "python"\n[verifier]\ntimeout_sec = nan\n', True),
+        ("x = " + "9" * 5000 + "\n", False),
+        ("x = " + "[" * 3000 + "]" * 3000 + "\n", False),
+    ],
+)
+def test_odd_task_toml_is_a_schema_error_not_a_crash(tmp_path: Path, toml: str, ok: bool) -> None:
+    root = write_harbor_task(
+        tmp_path / "t",
+        language="python",
+        test_name="test_x.py",
+        test_body=CLEAN_PY,
+        test_sh=REWARD_JSON_TEST_SH,
+    )
+    (root / "task.toml").write_text(toml, encoding="utf-8")
+    if ok:
+        assert load_harbor_task(root).task.timeout_s == 60
+    else:
+        with pytest.raises(SchemaError):
+            load_harbor_task(root)
+
+
+def test_importer_scan_reports_unreadable_toml(tmp_path: Path) -> None:
+    root = write_harbor_task(
+        tmp_path / "t",
+        language="python",
+        test_name="test_x.py",
+        test_body=CLEAN_PY,
+        test_sh=REWARD_JSON_TEST_SH,
+    )
+    (root / "task.toml").write_bytes(b"\xff")
+    with pytest.raises(ImporterError, match=r"task\.toml"):
+        scan_harbor_task(root)

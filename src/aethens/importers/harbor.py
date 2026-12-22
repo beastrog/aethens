@@ -58,21 +58,41 @@ def scan_harbor_task(task_dir: Path) -> HarborTaskInfo:
         raise ImporterError(f"{task_dir}: no task.toml (not a Harbor task)")
     try:
         meta = tomllib.loads(toml_path.read_text(encoding="utf-8"))
-    except tomllib.TOMLDecodeError as exc:
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
         raise ImporterError(f"{toml_path}: {exc}") from exc
+    if not isinstance(meta, dict):
+        raise ImporterError(f"{toml_path}: expected a table")
     env = meta.get("environment", {})
+    if not isinstance(env, dict):
+        env = {}
     test_sh = task_dir / "tests" / "test.sh"
     if not test_sh.is_file():
         raise ImporterError(f"{task_dir}: no tests/test.sh")
-    tests = test_sh.read_text(encoding="utf-8", errors="replace")
+    try:
+        tests = test_sh.read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        raise ImporterError(f"{test_sh}: {exc}") from exc
     solve_path = task_dir / "solution" / "solve.sh"
-    solve = solve_path.read_text(encoding="utf-8", errors="replace") if solve_path.is_file() else ""
+    try:
+        solve = (
+            solve_path.read_text(encoding="utf-8", errors="replace") if solve_path.is_file() else ""
+        )
+    except OSError as exc:
+        raise ImporterError(f"{solve_path}: {exc}") from exc
+    task_tbl = meta.get("task", {})
+    name = task_dir.name
+    if isinstance(task_tbl, dict) and task_tbl.get("name") is not None:
+        name = str(task_tbl["name"])
+    try:
+        gpus = int(env.get("gpus", 0) or 0)
+    except (TypeError, ValueError) as exc:
+        raise ImporterError(f"{toml_path}: gpus is not an integer: {exc}") from exc
     return HarborTaskInfo(
-        name=str(meta.get("task", {}).get("name", task_dir.name)),
+        name=name,
         docker_image=str(env.get("docker_image", "")),
         allow_internet=bool(env.get("allow_internet", True)),
         tests_need_network=bool(_NETWORK.search(tests)),
         solution_needs_network=bool(_NETWORK.search(solve)),
         writes_outside_workdir=bool(_ROOT_PATHS.search(tests) or _ROOT_PATHS.search(solve)),
-        gpus=int(env.get("gpus", 0) or 0),
+        gpus=gpus,
     )

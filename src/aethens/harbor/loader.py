@@ -50,6 +50,21 @@ def is_harbor_task(path: Path) -> bool:
     return (path / "task.toml").is_file() and (path / "tests" / "test.sh").is_file()
 
 
+def timeout_sec(verifier: object, *, default: int = 60) -> int:
+    """Clamp ``[verifier].timeout_sec`` to 1..3600. Non-finite or huge values stay at *default*."""
+    if not isinstance(verifier, dict):
+        return default
+    raw = verifier.get("timeout_sec")
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return default
+    if raw != raw or raw in (float("inf"), float("-inf")):  # NaN or ±inf
+        return default
+    try:
+        return max(1, min(3600, int(raw)))
+    except (OverflowError, ValueError):
+        return default
+
+
 def is_harbor_only(path: Path) -> bool:
     """A Harbor directory that ``load_tasks`` loads as one: with a task.yaml it is a v1 task."""
     return is_harbor_task(path) and not os.path.lexists(path / "task.yaml")
@@ -101,7 +116,8 @@ def load_harbor_task(
     scan_tree(root)
     try:
         meta = tomllib.loads(toml_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError, ValueError, RecursionError) as exc:
+        # ValueError: integer past the digit limit. RecursionError: deeply nested tables/arrays.
         raise SchemaError(f"{toml_path}: {exc}") from exc
     if not isinstance(meta, dict):
         raise SchemaError(f"{toml_path}: expected a table")
@@ -175,12 +191,7 @@ def load_harbor_task(
             raise SchemaError(
                 f"task.toml: docker_image {image[:300]!r} is not a valid image reference"
             )
-    timeout = 60
-    verifier_tbl = meta.get("verifier")
-    if isinstance(verifier_tbl, dict):
-        raw_timeout = verifier_tbl.get("timeout_sec")
-        if isinstance(raw_timeout, (int, float)) and not isinstance(raw_timeout, bool):
-            timeout = max(1, min(3600, int(raw_timeout)))
+    timeout = timeout_sec(meta.get("verifier"), default=60)
 
     starter = Path("environment") if (root / "environment").is_dir() else Path("tests")
     gold = Path("solution") if (root / "solution").is_dir() else Path("tests")

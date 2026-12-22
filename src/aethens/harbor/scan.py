@@ -79,10 +79,13 @@ def _scan_test_sh(text: str) -> list[StaticHit]:
     ]
     # `set +e` alone is common in Harbor frames that still grade reports. Flag
     # `|| true` and a bare `exit 0` after a test command, plus reward=1 with no test command.
+    # A bare `exit 0`, or `|| true` / `|| :` on the same line as a test command.
+    # Setup such as `: > "$RUN_LOG" || true` is not a swallowed test failure.
     dangerous = [
         line
         for line in swallow_lines
-        if "|| true" in line or line.startswith("exit 0") or "|| :" in line
+        if line.startswith("exit 0")
+        or (("|| true" in line or "|| :" in line) and _TEST_CMD.search(line))
     ]
     if dangerous:
         hits.append(
@@ -99,17 +102,6 @@ def _scan_test_sh(text: str) -> list[StaticHit]:
                 "reward-without-tests",
                 "tests/test.sh",
                 "reward is written as success without running a test command",
-                "error",
-            )
-        )
-    # Unconditional success: `|| true` then reward 1, even when a test command exists.
-    already_swallowed = any(hit.kind == "swallowed-failure" for hit in hits)
-    if "|| true" in text and _REWARD_ALWAYS.search(text) and not already_swallowed:
-        hits.append(
-            StaticHit(
-                "swallowed-failure",
-                "tests/test.sh",
-                "test command is followed by || true and reward 1",
                 "error",
             )
         )
