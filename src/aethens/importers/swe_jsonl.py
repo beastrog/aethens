@@ -24,8 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
-
+from aethens._yaml import UnreadableYamlError, read_yaml, show
 from aethens.errors import FieldMapError
 from aethens.importers.common import TaskDraft
 from aethens.importers.swebench import swebench_drafts
@@ -47,26 +46,6 @@ START_TEST_OUTPUT = ": '>>>>> Start Test Output'"
 END_TEST_OUTPUT = ": '>>>>> End Test Output'"
 
 
-class _UniqueKeyLoader(yaml.SafeLoader):
-    """SafeLoader that rejects duplicate mapping keys."""
-
-
-def _construct_mapping(loader: _UniqueKeyLoader, node: yaml.MappingNode) -> dict[Any, Any]:
-    seen: set[Any] = set()
-    for key_node, _ in node.value:
-        key = loader.construct_object(key_node)
-        if key in seen:
-            raise FieldMapError(f"duplicate key {key!r} at line {key_node.start_mark.line + 1}")
-        seen.add(key)
-    return loader.construct_mapping(node)
-
-
-_UniqueKeyLoader.add_constructor(
-    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
-    _construct_mapping,
-)
-
-
 @dataclass(frozen=True)
 class FieldMap:
     """A validated field map: canonical name -> source path, plus optional parser aliases."""
@@ -81,21 +60,21 @@ def load_field_map(path: Path) -> FieldMap:
     if not path.is_file():
         raise FieldMapError(f"{path}: no such map file")
     try:
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)  # noqa: S506
-    except FieldMapError:
-        raise
-    except yaml.YAMLError as exc:
-        raise FieldMapError(f"{path}: invalid YAML: {exc}") from exc
+        raw = read_yaml(path)
+    except UnreadableYamlError as exc:
+        raise FieldMapError(f"{path}: {exc}") from None
     if not isinstance(raw, dict):
         raise FieldMapError(f"{path}: expected a mapping at the top level")
     schema = raw.get("schema")
     if schema != MAP_SCHEMA:
-        raise FieldMapError(f"{path}: schema must be {MAP_SCHEMA!r}, got {schema!r}")
+        raise FieldMapError(f"{path}: schema must be {MAP_SCHEMA!r}, got {show(schema)}")
     fields_raw = raw.get("fields")
     if not isinstance(fields_raw, dict):
         raise FieldMapError(f"{path}: missing field fields")
     unknown = sorted(
-        str(k) for k in fields_raw if k not in REQUIRED_FIELDS and k not in OPTIONAL_FIELDS
+        k if isinstance(k, str) else show(k)
+        for k in fields_raw
+        if k not in REQUIRED_FIELDS and k not in OPTIONAL_FIELDS
     )
     if unknown:
         raise FieldMapError(f"{path}: unknown field {unknown[0]}")
