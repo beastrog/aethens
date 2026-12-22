@@ -14,7 +14,6 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from aethens.adapters.task_loader import resolve_max_file_bytes
 from aethens.errors import (
     MissingFileError,
     SchemaError,
@@ -24,6 +23,7 @@ from aethens.errors import (
 from aethens.harbor.detect import detect_language, language_from_toml
 from aethens.harbor.languages import LANGUAGES
 from aethens.harbor.limits import MAX_HARBOR_READ_BYTES, looks_binary
+from aethens.limits import resolve_max_file_bytes
 from aethens.models import Task
 
 _ID_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
