@@ -281,10 +281,12 @@ def _point_task_at_slim(task: Path) -> None:
     yaml_path = task / "task.yaml"
     text = yaml_path.read_text(encoding="utf-8")
     assert "aethens-evalplus:py3.12" in text
-    yaml_path.write_text(
-        text.replace("image: aethens-evalplus:py3.12", f"image: {IMAGE}"),
-        encoding="utf-8",
+    # Importers quote the image (json.dumps); older drafts were bare.
+    rewritten = text.replace('image: "aethens-evalplus:py3.12"', f"image: {IMAGE}").replace(
+        "image: aethens-evalplus:py3.12", f"image: {IMAGE}"
     )
+    assert rewritten != text
+    yaml_path.write_text(rewritten, encoding="utf-8")
 
 
 def _summarize(report_path: Path) -> str:
