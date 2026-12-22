@@ -91,7 +91,7 @@ const base = import.meta.env.BASE_URL;
             </h3>
             <div class="grid gap-4 lg:grid-cols-2">
               {group.checks.map((c) => (
-                <article class:list={["border border-line p-6", c.id === "C007" && "lg:col-span-2"]} id={c.id.toLowerCase()}>
+                <article class:list={["border border-line p-6", c.id === "C007" && "lg:col-span-2"]} id={c.id.toLowerCase()} data-check-id={c.id}>
                   <p class="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-muted">
                     {c.id}
                   </p>

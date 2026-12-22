@@ -104,5 +104,69 @@ const ogImage = new URL(assetUrl("images/hero-horizon.jpg"), `${publicOrigin}/`)
         }, 1600);
       });
     </script>
+    {
+      DOMAIN_LIVE ? (
+        <script>
+          function bindInspect() {
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+            const rows = document.querySelectorAll<HTMLElement>("[data-inspect]");
+            rows.forEach((row) => {
+              if (row.dataset.inspectBound === "true") return;
+              row.dataset.inspectBound = "true";
+
+              const activate = () => {
+                const panelId = row.getAttribute("aria-controls");
+                const panel = panelId ? document.getElementById(panelId) : null;
+                const open = row.getAttribute("aria-expanded") === "true";
+                const next = !open;
+
+                document.querySelectorAll<HTMLElement>("[data-inspect]").forEach((other) => {
+                  if (other === row) return;
+                  other.setAttribute("aria-expanded", "false");
+                  other.classList.remove("is-inspected", "is-pulsing");
+                  const otherPanelId = other.getAttribute("aria-controls");
+                  const otherPanel = otherPanelId ? document.getElementById(otherPanelId) : null;
+                  if (otherPanel) otherPanel.hidden = true;
+                });
+
+                row.setAttribute("aria-expanded", next ? "true" : "false");
+                row.classList.toggle("is-inspected", next);
+                if (panel) panel.hidden = !next;
+
+                const ids = (row.dataset.checkIds ?? "").split(/\s+/).filter(Boolean);
+                document.querySelectorAll<HTMLElement>("[data-check-id]").forEach((node) => {
+                  const id = node.getAttribute("data-check-id") ?? "";
+                  node.classList.toggle("is-check-match", next && ids.includes(id));
+                });
+                document.querySelectorAll<HTMLElement>(".chk-id, .t-code").forEach((node) => {
+                  const id = node.textContent?.trim() ?? "";
+                  node.classList.toggle("is-check-match", next && ids.includes(id));
+                });
+
+                if (next && !reduce.matches) {
+                  row.classList.remove("is-pulsing");
+                  void row.offsetWidth;
+                  row.classList.add("is-pulsing");
+                  window.setTimeout(() => row.classList.remove("is-pulsing"), 180);
+                } else {
+                  row.classList.remove("is-pulsing");
+                }
+              };
+
+              row.addEventListener("click", (event) => {
+                const target = event.target;
+                if (target instanceof Element && target.closest("a, button[data-copy-target]")) {
+                  return;
+                }
+                activate();
+              });
+            });
+          }
+
+          bindInspect();
+          document.addEventListener("astro:page-load", bindInspect);
+        </script>
+      ) : null
+    }
   </body>
 </html>

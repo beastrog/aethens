@@ -11,7 +11,7 @@ import ClosingBand from "../components/ClosingBand.astro";
 import SectionLinks from "../components/SectionLinks.astro";
 import numbers from "../data/numbers.json";
 import { fmtScore, frac } from "../lib/format";
-import { packageTag } from "../config/site";
+import { DOMAIN_LIVE, packageTag } from "../config/site";
 
 const m = numbers.internal;
 const x = numbers.external;
@@ -56,16 +56,47 @@ const checks = [
         </div>
         <div class="receipt-rows">
           {
-            checks.map((c) => (
-              <div class="t-row">
-                <span class="t-code">{c.id}</span>
-                <div>
-                  <div class="t-name">{c.name}</div>
-                  <div class="t-meta">{c.meta}</div>
+            checks.map((c) =>
+              DOMAIN_LIVE ? (
+                <>
+                  <button
+                    type="button"
+                    class="t-row t-row--inspect"
+                    data-inspect
+                    data-check-ids={c.id}
+                    data-check-id={c.id}
+                    aria-expanded="false"
+                    aria-controls={`receipt-inspect-${c.id}`}
+                  >
+                    <span class="t-code">{c.id}</span>
+                    <span>
+                      <span class="t-name">{c.name}</span>
+                      <span class="t-meta">{c.meta}</span>
+                    </span>
+                    <span class="status-pill status-pill--info">CHECK</span>
+                  </button>
+                  <div id={`receipt-inspect-${c.id}`} class="inspect-panel inspect-panel--receipt" hidden>
+                    <p class="inspect-kicker">Example repro</p>
+                    <p class="inspect-note">This page does not run the check.</p>
+                    <div class="cmd-frame">
+                      <pre class="cmd" tabindex="0"><code id={`repro-receipt-${c.id}`}>{`aethens audit ./task --check ${c.id} --budget standard --seed 0`}</code></pre>
+                      <button type="button" class="copy-btn" data-copy-target={`repro-receipt-${c.id}`}>
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div class="t-row" data-check-id={c.id}>
+                  <span class="t-code">{c.id}</span>
+                  <div>
+                    <div class="t-name">{c.name}</div>
+                    <div class="t-meta">{c.meta}</div>
+                  </div>
+                  <span class="status-pill status-pill--info">CHECK</span>
                 </div>
-                <span class="status-pill status-pill--info">CHECK</span>
-              </div>
-            ))
+              ),
+            )
           }
         </div>
         <div class="receipt-foot">

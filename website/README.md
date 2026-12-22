@@ -14,6 +14,7 @@ This is a static Astro site, deployed to GitHub Pages at
 - Self-hosted fonts: Newsreader, IBM Plex Sans, and IBM Plex Mono (Fontsource). Night-observatory tokens live in `src/styles/tokens.css`.
 - Split Gate brand marks live in `public/brand/` (`logo-mark.svg`, light and monochrome variants, and `favicon.svg`).
 - Horizon artworks live in `public/images/` (`hero-horizon.jpg`, `greek-observatory.jpg`, `aegean-horizon.jpg`). They are bespoke AI-generated images created for Aethens and committed under Apache-2.0; see `docs/LICENSING.md`. Image URLs go through Astro `BASE_URL` so they work on GitHub Pages and on a future `/` base.
+- Hero parallax is always on, including GitHub Pages. The ambient starfield and click-to-inspect finding pulse render only when `DOMAIN_LIVE` is true. Both respect `prefers-reduced-motion`.
 - Bench figures are generated at build time from the repository's JSON, not typed into the page
 
 `astro.config.mjs` sets `site` to `https://beastrog.github.io` and `base` to `/aethens`.

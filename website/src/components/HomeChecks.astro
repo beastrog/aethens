@@ -1,6 +1,7 @@
 ---
 import numbers from "../data/numbers.json";
 import { fmtScore, frac } from "../lib/format";
+import { DOMAIN_LIVE } from "../config/site";
 
 const base = import.meta.env.BASE_URL;
 const m = numbers.internal;
@@ -42,12 +43,47 @@ const checks = [
         <tbody>
           {
             checks.map((c) => (
-              <tr>
-                <td class="chk-id">{c.id}</td>
-                <td>{c.name}</td>
-                <td>{c.asks}</td>
-                <td style="color:var(--ink-muted);">{c.limit}</td>
-              </tr>
+              <>
+                <tr data-check-id={c.id}>
+                  <td class="chk-id">
+                    {DOMAIN_LIVE ? (
+                      <button
+                        type="button"
+                        class="chk-inspect"
+                        data-inspect
+                        data-check-ids={c.id}
+                        aria-expanded="false"
+                        aria-controls={`check-inspect-${c.id}`}
+                      >
+                        {c.id}
+                      </button>
+                    ) : (
+                      c.id
+                    )}
+                  </td>
+                  <td>{c.name}</td>
+                  <td>{c.asks}</td>
+                  <td style="color:var(--ink-muted);">{c.limit}</td>
+                </tr>
+                {DOMAIN_LIVE ? (
+                  <tr id={`check-inspect-${c.id}`} class="inspect-row" hidden>
+                    <td colspan="4">
+                      <div class="inspect-panel">
+                        <p class="inspect-kicker">Example repro</p>
+                        <p class="inspect-note">
+                          One command for {c.id}. This page does not run the check.
+                        </p>
+                        <div class="cmd-frame">
+                          <pre class="cmd" tabindex="0"><code id={`repro-check-${c.id}`}>{`aethens audit ./task --check ${c.id} --budget standard --seed 0`}</code></pre>
+                          <button type="button" class="copy-btn" data-copy-target={`repro-check-${c.id}`}>
+                            Copy
+                          </button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ) : null}
+              </>
             ))
           }
         </tbody>

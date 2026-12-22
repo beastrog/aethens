@@ -1,54 +1,96 @@
 ---
-import { findings } from "../config/site";
+import { DOMAIN_LIVE, findings } from "../config/site";
+import tb2 from "../../data/ledger/terminal-bench-2-issue-107.json";
+import swe from "../../data/ledger/swe-bench-issue-733.json";
+import deepSwe from "../../data/ledger/deepswe-audit.json";
+import django from "../../data/ledger/swebench-verified-django-10097.json";
+import mbpp from "../../data/ledger/evalplus-mbppplus.json";
+import humaneval from "../../data/ledger/evalplus-humanevalplus.json";
 
 const rows = [
   {
+    id: "swe-bench",
     bench: findings.sweBench.title,
     href: findings.sweBench.href,
     issue: "SWE-bench/SWE-bench#733",
     title: "Wrong patches graded resolved on 9 instances.",
     body: "Eight test gaps across sphinx-doc, astropy, django, and pydata/xarray, plus a sympy log-parser bug that can leave a failing test recorded as passed. Confirmed with swebench.harness.run_evaluation from swebench 5.0.2.",
     harness: "swebench 5.0.2",
+    checks: ["C003", "C007"],
+    checkNote:
+      "Related checks: C003 covers labelled false accepts; C007 includes the pytest-conftest hook recorded in docs/reproduce-findings.md. Grades were confirmed with swebench 5.0.2, not by this page.",
+    repro: swe.reproduce.commands,
+    reproDoc: swe.reproduce.doc,
   },
   {
+    id: "terminal-bench-2",
     bench: findings.terminalBench2.title,
     href: findings.terminalBench2.href,
     issue: "harbor-framework/terminal-bench-2#107",
     title: "A broken solution scored full reward.",
     body: "3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench’s own harness.",
     harness: "Terminal-Bench 2 harness",
+    checks: ["C003"],
+    checkNote:
+      "Related check: C003 looks for a labelled invalid candidate that the tests accept. This finding was confirmed with Terminal-Bench’s own harness. Aethens did not grade the task.",
+    repro: tb2.reproduce.commands,
+    reproDoc: tb2.reproduce.doc,
   },
   {
+    id: "deepswe",
     bench: findings.deepSwe.title,
     href: findings.deepSwe.href,
     issue: "docs/deepswe-audit.md",
     title: "Gold patches that omitted their own test hunks scored 0.",
     body: "Two confirmed true positives: onedump-dump-encryption-pipeline and expr-try-catch-errors. The gold patch updated tests that tests/test.patch left out.",
     harness: "DeepSWE Harbor tasks",
+    checks: ["C001"],
+    checkNote:
+      "Related check: C001 asks whether the gold solution passes. The published confirmation used the task verifier’s reward.json after the held-out test hunks were removed.",
+    repro: deepSwe.reproduce.commands,
+    reproDoc: deepSwe.reproduce.doc,
   },
   {
+    id: "django-10097",
     bench: findings.django10097.title,
     href: findings.django10097.href,
     issue: "docs/swebench-verified-django-10097.md",
     title: "The gold patch still does not resolve django__django-10097.",
     body: "Already public in SWE-bench #267, #487, and #496. Official swebench==5.0.2 with --predictions_path gold still fails on the :latest image created 2026-08-13. FAIL_TO_PASS: 431 success, 7 failure.",
     harness: "swebench 5.0.2",
+    checks: ["C001"],
+    checkNote:
+      "Related check: C001 asks whether the gold solution passes. This gold-fail was confirmed with official swebench==5.0.2 --predictions_path gold.",
+    repro: django.reproduce.commands,
+    reproDoc: django.reproduce.doc,
   },
   {
+    id: "mbppplus",
     bench: findings.mbppplus.title,
     href: findings.mbppplus.href,
     issue: "docs/REAL_WORLD_RESULTS.md",
     title: "16 confirmed MBPP+ findings.",
     body: "12 surviving mutants also pass official evalplus==0.3.1. 4 defects are Hugging Face export-only: official EvalPlus rejects those mutants.",
     harness: "evalplus==0.3.1",
+    checks: ["C001", "C004"],
+    checkNote:
+      "Related checks: the Ledger repro runs C001 and C004. Surviving mutants are a C004 class. Official evalplus==0.3.1 is the outside confirmation for the 12 mutants that also pass it.",
+    repro: mbpp.reproduce.commands,
+    reproDoc: mbpp.reproduce.doc,
   },
   {
+    id: "humanevalplus",
     bench: findings.humanevalplus.title,
     href: findings.humanevalplus.href,
     issue: "docs/REAL_WORLD_RESULTS.md",
     title: "3 confirmed HumanEval+ findings.",
     body: "2 surviving mutants also pass official evalplus==0.3.1. HumanEval/32 is a gold-fail that was already public upstream.",
     harness: "evalplus==0.3.1",
+    checks: ["C001", "C004"],
+    checkNote:
+      "Related checks: HumanEval/32 is a C001 gold-fail; the surviving mutants are a C004 class. Official evalplus==0.3.1 confirmed the published grades.",
+    repro: humaneval.reproduce.commands,
+    reproDoc: humaneval.reproduce.doc,
   },
 ];
 ---
@@ -66,20 +108,62 @@ const rows = [
     </div>
     <div class="evidence-list">
       {
-        rows.map((row) => (
-          <article class="ev-row">
-            <div>
-              <span class="ev-bench">{row.bench}</span>
+        rows.map((row) =>
+          DOMAIN_LIVE ? (
+            <article class="ev-row ev-row--inspect">
+              <button
+                type="button"
+                class="ev-inspect-btn"
+                data-inspect
+                data-check-ids={row.checks.join(" ")}
+                aria-expanded="false"
+                aria-controls={`inspect-${row.id}`}
+              >
+                <span class="ev-inspect-main">
+                  <span class="ev-bench">{row.bench}</span>
+                  <span class="ev-title">{row.title}</span>
+                  <span class="ev-body">{row.body}</span>
+                  <span class="ev-foot">{row.harness}</span>
+                </span>
+                <span class="status-pill status-pill--fail">Confirmed</span>
+              </button>
               <a class="ev-issue" href={row.href}>{row.issue}</a>
-            </div>
-            <div>
-              <h3 class="ev-title">{row.title}</h3>
-              <p class="ev-body">{row.body}</p>
-              <p class="ev-foot">{row.harness}</p>
-            </div>
-            <span class="status-pill status-pill--fail">Confirmed</span>
-          </article>
-        ))
+              <div id={`inspect-${row.id}`} class="inspect-panel" hidden>
+                <p class="inspect-kicker">Related check</p>
+                <p class="inspect-ids">
+                  {row.checks.map((id) => (
+                    <span class="chk-id" data-check-id={id}>
+                      {id}
+                    </span>
+                  ))}
+                </p>
+                <p class="inspect-note">{row.checkNote} This page does not run a check.</p>
+                <div class="cmd-frame">
+                  <pre class="cmd" tabindex="0"><code id={`repro-${row.id}`}>{row.repro}</code></pre>
+                  <button type="button" class="copy-btn" data-copy-target={`repro-${row.id}`}>
+                    Copy
+                  </button>
+                </div>
+                <p class="inspect-note">
+                  Full steps: <code>{row.reproDoc}</code>
+                </p>
+              </div>
+            </article>
+          ) : (
+            <article class="ev-row">
+              <div>
+                <span class="ev-bench">{row.bench}</span>
+                <a class="ev-issue" href={row.href}>{row.issue}</a>
+              </div>
+              <div>
+                <h3 class="ev-title">{row.title}</h3>
+                <p class="ev-body">{row.body}</p>
+                <p class="ev-foot">{row.harness}</p>
+              </div>
+              <span class="status-pill status-pill--fail">Confirmed</span>
+            </article>
+          ),
+        )
       }
     </div>
   </div>

@@ -1,10 +1,11 @@
 ---
 import { assetUrl } from "../lib/asset";
+import { DOMAIN_LIVE } from "../config/site";
 
 const base = import.meta.env.BASE_URL;
 ---
 
-<section id="top" class="hero-stage" aria-labelledby="hero-heading">
+<section id="top" class="hero-stage" aria-labelledby="hero-heading" data-hero-parallax>
   <img
     class="hero-photo"
     src={assetUrl("images/hero-horizon.jpg")}
@@ -13,6 +14,11 @@ const base = import.meta.env.BASE_URL;
     height="720"
     fetchpriority="high"
   />
+  {
+    DOMAIN_LIVE ? (
+      <div class="hero-stars" aria-hidden="true" data-hero-stars></div>
+    ) : null
+  }
   <div class="hero-scrim" aria-hidden="true"></div>
   <div class="hero-copy">
     <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Verifier auditor · Apache-2.0</p>
@@ -34,3 +40,90 @@ const base = import.meta.env.BASE_URL;
     </p>
   </div>
 </section>
+
+<script>
+  const MAX_SHIFT_PX = 8;
+
+  function bindHeroParallax() {
+    const stage = document.querySelector<HTMLElement>("[data-hero-parallax]");
+    if (!stage || stage.dataset.parallaxBound === "true") return;
+    stage.dataset.parallaxBound = "true";
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarse = window.matchMedia("(pointer: coarse)");
+
+    const enabled = () => !reduce.matches && !coarse.matches;
+
+    const setShift = (x: number, y: number) => {
+      stage.style.setProperty("--hero-shift-x", `${x.toFixed(2)}px`);
+      stage.style.setProperty("--hero-shift-y", `${y.toFixed(2)}px`);
+    };
+
+    const reset = () => {
+      stage.classList.remove("is-tracking");
+      stage.classList.toggle("is-parallax", enabled());
+      setShift(0, 0);
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (!enabled() || event.pointerType === "touch") {
+        reset();
+        return;
+      }
+      const rect = stage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+      const x = Math.max(-MAX_SHIFT_PX, Math.min(MAX_SHIFT_PX, nx * MAX_SHIFT_PX));
+      const y = Math.max(-MAX_SHIFT_PX, Math.min(MAX_SHIFT_PX, ny * MAX_SHIFT_PX));
+      stage.classList.add("is-parallax", "is-tracking");
+      setShift(x, y);
+    };
+
+    stage.addEventListener("pointermove", onMove);
+    stage.addEventListener("pointerleave", reset);
+    reduce.addEventListener("change", reset);
+    coarse.addEventListener("change", reset);
+    reset();
+  }
+
+  bindHeroParallax();
+  document.addEventListener("astro:page-load", bindHeroParallax);
+</script>
+
+{
+  DOMAIN_LIVE ? (
+    <script>
+      function bindHeroStars() {
+        const stars = document.querySelector<HTMLElement>("[data-hero-stars]");
+        const stage = document.querySelector<HTMLElement>("[data-hero-parallax]");
+        if (!stars || !stage || stars.dataset.starsBound === "true") return;
+        stars.dataset.starsBound = "true";
+
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let onscreen = true;
+
+        const sync = () => {
+          const paused = reduce.matches || document.hidden || !onscreen;
+          stars.classList.toggle("is-paused", paused);
+          stars.hidden = reduce.matches;
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            onscreen = entries.some((entry) => entry.isIntersecting);
+            sync();
+          },
+          { threshold: 0.05 },
+        );
+        observer.observe(stage);
+        document.addEventListener("visibilitychange", sync);
+        reduce.addEventListener("change", sync);
+        sync();
+      }
+
+      bindHeroStars();
+      document.addEventListener("astro:page-load", bindHeroStars);
+    </script>
+  ) : null
+}
