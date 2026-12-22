@@ -1,0 +1,90 @@
+"""C008 static Harbor verifier scan: vacuous tests, skips, swallowed failures.
+
+The check reads verifier files only. It does not run task or candidate code.
+Non-Harbor aethens-task/v1 directories produce no findings, so the existing
+bench is unchanged. A clean C008 result is not a proof that a verifier is sound.
+"""
+
+from __future__ import annotations
+
+from aethens.checks.base import Check, CheckContext, make_finding
+from aethens.harbor.loader import is_harbor_task, load_harbor_task
+from aethens.harbor.scan import scan_harbor
+from aethens.models import Confidence, Coverage, Evidence, Finding, Severity, Task
+
+LIMITS = (
+    "Static read of Harbor tests/test.sh, test sources and added lines in test patches. "
+    "No test or candidate code is executed. Language coverage is Python, Go, TypeScript, "
+    "JavaScript and Rust. A clean result is not a proof that the verifier is sound."
+)
+
+
+class C008HarborVerifier(Check):
+    id = "C008"
+    title = "Harbor static verifier scan"
+    tier = "core"
+    cost_class = "low"
+
+    def run(self, task: Task, ctx: CheckContext) -> list[Finding]:
+        return self.run_with_coverage(task, ctx)[0]
+
+    def run_with_coverage(
+        self, task: Task, ctx: CheckContext
+    ) -> tuple[list[Finding], list[Coverage]]:
+        if not is_harbor_task(task.root):
+            return [], []
+        loaded = load_harbor_task(task.root)
+        hits = scan_harbor(loaded)
+        findings: list[Finding] = []
+        for hit in hits:
+            severity = Severity.ERROR if hit.severity == "error" else Severity.WARNING
+            findings.append(
+                make_finding(
+                    check_id=self.id,
+                    severity=severity,
+                    task=task,
+                    title=f"Harbor verifier: {hit.kind} in {hit.path}",
+                    detail=hit.detail,
+                    ev=Evidence(
+                        subject=f"static:{hit.kind}:{hit.path}",
+                        command=task.verifier,
+                        observed=hit.detail,
+                        exit_codes=(),
+                        timed_out=False,
+                        stdout_tail="",
+                        stderr_tail="",
+                        extra={
+                            "kind": hit.kind,
+                            "path": hit.path,
+                            "language": loaded.language,
+                            "skipped_files": str(len(loaded.skipped_files)),
+                        },
+                    ),
+                    ctx=ctx,
+                    confidence=Confidence.NEEDS_REVIEW,
+                    limits=LIMITS,
+                )
+            )
+        coverage = [
+            Coverage(
+                check_id=self.id,
+                task_id=task.id,
+                statement=(
+                    f"C008 scanned Harbor language {loaded.language}; "
+                    f"{len(loaded.verifier_files)} verifier file(s) read; "
+                    f"{len(loaded.skipped_files)} file(s) skipped; "
+                    f"{len(hits)} structural hit(s). "
+                    "A clean static scan is not a proof that the verifier is sound."
+                ),
+                stats={
+                    "language": loaded.language,
+                    "verifier_files": str(len(loaded.verifier_files)),
+                    "skipped_files": str(len(loaded.skipped_files)),
+                    "hits": str(len(hits)),
+                },
+            )
+        ]
+        if loaded.skipped_files:
+            skipped = ", ".join(f"{item.path} ({item.reason})" for item in loaded.skipped_files[:8])
+            coverage[0].stats["skipped"] = skipped
+        return findings, coverage

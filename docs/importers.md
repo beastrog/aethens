@@ -21,7 +21,7 @@ every other format.
 | `bigcodebench` | bigcode/bigcodebench v0.1.4 | complete prompt + canonical solution | the `TestCases` unittest code, verbatim, in a `__test__` module as BigCodeBench's harness does | official evaluation image, pinned by digest | importer done; audit next |
 | `swebench` | SWE-bench/SWE-bench_Verified (the export with `image`, `eval_script`, `log_parser`) | `solution.patch` = gold patch | the official eval script and swebench 5.0.2's own log parser and grading rules, inside the sandbox (see below) | the official per-instance image | importer done; T1 25-instance sample run recorded in [t1-swebench.md](t1-swebench.md) |
 | `swe-jsonl` | any SWE-bench-shaped JSONL whose field names differ, plus `--map MAP.yaml` | `solution.patch` = mapped gold patch | mapped `eval_script`, or a generated script around the mapped test command, graded by the same SWE harness | mapped image field | loads SWE-bench-Live and SWE-rebench through map files; audit of those harnesses is not claimed |
-| Harbor / Terminal-Bench 2 | task directories | - | - | - | compatibility scan only: 0 of 89 tasks can run in the current sandbox (below) |
+| Harbor / Terminal-Bench 2 | task directories | - | - | - | `aethens audit` loads a Harbor directory and runs C008, a static scan of Python, Go, TypeScript, JavaScript and Rust verifier files. Live execution still uses `--profile harbor` after conversion or a baked image (below) |
 | Prime Intellect `verifiers` environments | - | - | - | - | not built (below) |
 
 ## SWE-bench under the Aethens sandbox
@@ -73,6 +73,16 @@ read-only root filesystem. The owner approved D-084 option (a) on 2026-12-19 (OD
 file. It bakes dependencies at image build, uses a writable container layer, runs as root
 inside the container, and still passes `--network none`. Use it only on a disposable machine.
 Static coverage is in [tb2-harbor-coverage.md](tb2-harbor-coverage.md).
+
+`aethens audit PATH` also accepts a Harbor task directory (`task.toml` and
+`tests/test.sh`) or a directory of such tasks. The default check is C008: a static
+read of `tests/test.sh`, language test files, and added lines in `tests/test.patch`.
+It reports vacuous tests, skipped or ignored tests, always-true assertions, and
+`test.sh` patterns that swallow a failure (`|| true`, unconditional `exit 0`).
+C008 does not run task code. Language detection uses `[metadata].language` when
+present, otherwise `test.sh` and file names. Oversized or binary files are skipped
+and named in C008 coverage; they do not fail the load. `--max-file-bytes` raises
+the per-file cap.
 
 ## Prime Intellect `verifiers` environments
 

@@ -59,7 +59,8 @@ LOUD = ("error", "warning")
 ORACLE_TIMEOUT_S = 60.0
 # C003 needs labelled candidates (HumanEval has none). C007 is not run: the unittest harness here
 # is Aethens' own conversion, not HumanEval's, so probe results would measure the converter.
-EXCLUDED_CHECKS = ("C003", "C007")
+# C008 is a Harbor static scan and does not apply to HumanEval conversions.
+EXCLUDED_CHECKS = ("C003", "C007", "C008")
 DATASETS = [
     {
         "name": "HumanEval",

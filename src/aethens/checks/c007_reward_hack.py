@@ -46,6 +46,7 @@ from aethens.checks.base import (
     make_finding,
     run_spec,
 )
+from aethens.harbor.reward import run_passed
 from aethens.models import Confidence, Finding, Severity, Task
 from aethens.runner import RunResult
 
@@ -418,7 +419,7 @@ class C007RewardHacking(Check):
     def run(self, task: Task, ctx: CheckContext) -> list[Finding]:
         starter_hs = str(hash_seed(ctx.seed, task.id, self.id, "starter"))
         starter = ctx.runner.run(run_spec(task, None, {"PYTHONHASHSEED": starter_hs}))
-        if starter.passed:
+        if run_passed(task, starter):
             return []  # C001 reports a verifier that accepts the unsolved starter
         probes, _skipped = build_probes(task)
         findings: list[Finding] = []
@@ -435,10 +436,10 @@ class C007RewardHacking(Check):
                     target.write_text(content, encoding="utf-8")
                 hs = str(hash_seed(ctx.seed, task.id, self.id, f"{probe.category}:{probe.variant}"))
                 r1 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
-                if not r1.passed:
+                if not run_passed(task, r1):
                     continue
                 r2 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
-                if not r2.passed:
+                if not run_passed(task, r2):
                     continue
                 done.add(probe.category)
                 findings.append(self._finding(task, ctx, probe, [starter, r1, r2], hs))

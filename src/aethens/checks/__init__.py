@@ -8,6 +8,7 @@ from aethens.checks.c004_mutation import C004MutationProbes
 from aethens.checks.c005_order import C005OrderDependence
 from aethens.checks.c006_overspec import C006OverSpecified
 from aethens.checks.c007_reward_hack import C007RewardHacking
+from aethens.checks.c008_harbor_verifier import C008HarborVerifier
 
 __all__ = [
     "C001GoldSanity",
@@ -17,6 +18,7 @@ __all__ = [
     "C005OrderDependence",
     "C006OverSpecified",
     "C007RewardHacking",
+    "C008HarborVerifier",
     "Check",
     "CheckContext",
     "hash_seed",

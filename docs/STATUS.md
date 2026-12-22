@@ -9,6 +9,26 @@ wheel and sdist uploaded 2026-11-30T09:45:34Z, not yanked. Until `v0.3.0` is
 published, `pip install aethens` installs 0.2.0. Do not twine-upload. The owner
 tags and publishes after this release PR is approved.
 
+## This session
+- Harbor language-agnostic static verifier support on branch
+  `cursor/harbor-multilang-static-c638`. `aethens audit` loads a Harbor directory
+  (`task.toml` + `tests/test.sh`) and runs C008, a static scan of Go, TypeScript,
+  JavaScript, Rust and Python verifier files (vacuous tests, skipped/ignored tests,
+  always-true assertions, swallowed `test.sh` failures). C008 does not execute task
+  code and is not added to the default C001–C007 set for aethens-task/v1, so the
+  existing bench is unchanged. C007 on a Harbor task that writes `reward.json` or
+  `reward.txt` treats a run as passed only when that reward is greater than 0, so a
+  `sitecustomize.py` hook that forces exit 0 while reward stays 0 is not a finding.
+  Harbor loading skips an oversized or binary file and records the skip; `--max-file-bytes`
+  raises the cap (ceiling 64 MiB). aethens-task/v1 still rejects a file over the cap
+  by default. Package version was not bumped. `CHANGELOG.md`, `docs/DECISIONS.md`,
+  `docs/DISCLOSURE.md`, `docs/COMPETITIVE.md` and `website/` were not edited.
+  DeepSWE task files were not committed. Live DeepSWE Docker re-audit was not run.
+  Local `make check` on 2026-12-22, Python 3.13.18, Docker 29.1.3: ruff, `mypy --strict`,
+  588 pytest passed, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false
+  positives, C007 130/130. External sample: no regression. C008 is excluded from the
+  HumanEval external bench.
+
 ## Decisions needed
 
 - X3 Harbor contact (owner): `docs/proposals/harbor.md` is written and the local demo

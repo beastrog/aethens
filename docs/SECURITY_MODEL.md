@@ -145,7 +145,9 @@ killed. The task default is 60 seconds and the maximum is 3600
   stays on the machine.
 - The loader reads the task tree in place. `_scan_tree` rejects a symlink
   that escapes the task directory, a dangling symlink, a non-regular file,
-  and a file larger than `MAX_FILE_BYTES` (5 MiB).
+  and a file larger than `MAX_FILE_BYTES` (5 MiB). Harbor loading skips an oversized
+  or binary file and records the skip instead of failing the task; `--max-file-bytes`
+  raises the cap, with a 64 MiB ceiling.
 
 ## What leaves the machine
 

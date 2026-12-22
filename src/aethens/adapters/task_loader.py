@@ -35,6 +35,19 @@ DEFAULT_IMAGE = "python:3.12-slim"
 DEFAULT_TIMEOUT_S = 60
 MAX_TIMEOUT_S = 3600
 MAX_FILE_BYTES = 5 * 1024 * 1024
+MAX_FILE_BYTES_CEILING = 64 * 1024 * 1024
+
+
+def resolve_max_file_bytes(value: int | None) -> int:
+    """Return a positive cap, defaulting to ``MAX_FILE_BYTES``."""
+    if value is None:
+        return MAX_FILE_BYTES
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"max_file_bytes must be an integer >= 1, got {value!r}")
+    if value > MAX_FILE_BYTES_CEILING:
+        raise ValueError(f"max_file_bytes {value} exceeds the ceiling {MAX_FILE_BYTES_CEILING}")
+    return value
+
 
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 _IMAGE_RE = re.compile(r"^[a-z0-9][A-Za-z0-9._/:@-]{0,254}$")
@@ -83,7 +96,7 @@ def _inside(path: Path, root: Path) -> bool:
     return path == root or path.is_relative_to(root)
 
 
-def _scan_tree(root: Path) -> None:
+def _scan_tree(root: Path, max_file_bytes: int = MAX_FILE_BYTES) -> None:
     """Reject escaping or dangling symlinks, special files and oversized files anywhere in root."""
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         for name in sorted(dirnames + filenames):
@@ -102,9 +115,9 @@ def _scan_tree(root: Path) -> None:
                 continue
             if not stat.S_ISREG(st.st_mode):
                 raise SchemaError(f"{p.relative_to(root)} is not a regular file or directory")
-            if st.st_size > MAX_FILE_BYTES:
+            if st.st_size > max_file_bytes:
                 raise OversizedFileError(
-                    f"{p.relative_to(root)} is {st.st_size} bytes; the limit is {MAX_FILE_BYTES}"
+                    f"{p.relative_to(root)} is {st.st_size} bytes; the limit is {max_file_bytes}"
                 )
 
 
@@ -199,7 +212,7 @@ def _load_candidates(root: Path) -> tuple[Candidate, ...]:
     return tuple(found)
 
 
-def load_task(path: str | os.PathLike[str]) -> Task:
+def load_task(path: str | os.PathLike[str], *, max_file_bytes: int | None = None) -> Task:
     """Load and validate one aethens-task/v1 directory. Raises a TaskLoadError subclass."""
     given = Path(path)
     if not given.is_dir():
@@ -208,7 +221,11 @@ def load_task(path: str | os.PathLike[str]) -> Task:
     yaml_path = root / "task.yaml"
     if not os.path.lexists(yaml_path):
         raise MissingFileError(f"{root}: no task.yaml")
-    _scan_tree(root)  # rejects an escaping task.yaml symlink before it is read
+    try:
+        cap = resolve_max_file_bytes(max_file_bytes)
+    except ValueError as exc:
+        raise SchemaError(str(exc)) from exc
+    _scan_tree(root, cap)  # rejects an escaping task.yaml symlink before it is read
     data = _read_yaml(yaml_path, "task.yaml")
     if not isinstance(data, dict):
         raise SchemaError("task.yaml: expected a mapping at the top level")
@@ -263,30 +280,44 @@ def load_task(path: str | os.PathLike[str]) -> Task:
     )
 
 
-def load_tasks(path: str | os.PathLike[str]) -> tuple[Task, ...]:
+def load_tasks(
+    path: str | os.PathLike[str], *, max_file_bytes: int | None = None
+) -> tuple[Task, ...]:
     """Load one task directory, or every task directory found under ``path`` (sorted by path).
 
     Discovery does not follow symlinks, skips hidden directories, and does not descend into a
-    directory once it holds a task.yaml.
+    directory once it holds a task.yaml or a Harbor ``task.toml``. A directory with task.yaml
+    is an aethens-task/v1 task even if task.toml is also present.
     """
+    from aethens.harbor.loader import is_harbor_task, load_harbor_task
+
     base = Path(path)
     if not base.is_dir():
         raise MissingFileError(f"{base}: not a directory")
     if os.path.lexists(base / "task.yaml"):
-        return (load_task(base),)
-    roots: list[Path] = []
+        return (load_task(base, max_file_bytes=max_file_bytes),)
+    if is_harbor_task(base):
+        return (load_harbor_task(base, max_file_bytes=max_file_bytes).task,)
+    roots: list[tuple[Path, str]] = []
     for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
         dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        here = Path(dirpath)
         if "task.yaml" in filenames:
-            roots.append(Path(dirpath))
+            roots.append((here, "v1"))
+            dirnames[:] = []
+        elif is_harbor_task(here):
+            roots.append((here, "harbor"))
             dirnames[:] = []
     if not roots:
-        raise MissingFileError(f"{base}: no task.yaml found")
+        raise MissingFileError(f"{base}: no task.yaml or Harbor task.toml found")
     tasks: list[Task] = []
     seen: dict[str, Path] = {}
-    for r in sorted(roots):
+    for r, kind in sorted(roots, key=lambda item: item[0]):
         try:
-            task = load_task(r)
+            if kind == "harbor":
+                task = load_harbor_task(r, max_file_bytes=max_file_bytes).task
+            else:
+                task = load_task(r, max_file_bytes=max_file_bytes)
         except TaskLoadError as exc:
             raise type(exc)(f"{r}: {exc}") from exc
         if task.id in seen:

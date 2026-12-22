@@ -32,6 +32,7 @@ from aethens.checks import (
     C005OrderDependence,
     C006OverSpecified,
     C007RewardHacking,
+    C008HarborVerifier,
     Check,
     CheckContext,
 )
@@ -41,8 +42,10 @@ from aethens.errors import (
     DockerUnavailableError,
     FieldMapError,
     MissingFileError,
+    RunnerError,
     SchemaError,
 )
+from aethens.harbor.loader import is_harbor_task
 from aethens.importers import read_jsonl, write_task
 from aethens.importers.bigcodebench import bigcodebench_drafts
 from aethens.importers.common import TaskDraft
@@ -52,7 +55,7 @@ from aethens.importers.swebench import swebench_drafts
 from aethens.models import Budget, Report, Severity
 from aethens.probes import one_mutant, partial_gold, read_gold, write_probes
 from aethens.report import render_json, render_markdown
-from aethens.runner import DockerRunner, LocalRunner, Runner
+from aethens.runner import DockerRunner, LocalRunner, Runner, RunResult, RunSpec
 from aethens.runner.docker import LEDGER
 from aethens.scaffold import write_example
 from aethens.summary import build_summary, render_summary_json, render_summary_markdown
@@ -66,6 +69,7 @@ ALL_CHECKS: dict[str, type[Check]] = {
     "C005": C005OrderDependence,
     "C006": C006OverSpecified,
     "C007": C007RewardHacking,
+    "C008": C008HarborVerifier,
 }
 
 IMPORT_FORMATS: dict[str, Callable[[Iterable[Mapping[str, Any]]], Iterator[TaskDraft]]] = {
@@ -176,7 +180,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         choices=sorted(ALL_CHECKS),
         dest="checks",
-        help="run only this check (repeatable). Default: C001 through C007",
+        help=(
+            "run only this check (repeatable). Default: C001 through C007 "
+            "for aethens-task/v1; C008 for a Harbor task directory"
+        ),
     )
     audit.add_argument("--output", help="write the report to this file instead of stdout")
     audit.add_argument(
@@ -239,6 +246,15 @@ def build_parser() -> argparse.ArgumentParser:
             "container, writable container layer, dependencies baked into the image, "
             "still --network none. Select it only with this flag, never from a task file. "
             "Use harbor only on a disposable machine"
+        ),
+    )
+    audit.add_argument(
+        "--max-file-bytes",
+        type=int,
+        default=None,
+        help=(
+            "per-file size cap in bytes (default: 5242880). aethens-task/v1 rejects a "
+            "larger file; Harbor loading skips it and records the skip"
         ),
     )
     init = sub.add_parser(
@@ -344,6 +360,15 @@ def run_import(args: argparse.Namespace) -> int:
         return EXIT_TOOL_ERROR
     print(f"aethens: imported {len(written)} task(s) into {args.out}")
     return EXIT_OK
+
+
+class _StaticRunner:
+    """Runner used when the selected checks never execute task code (C008)."""
+
+    mode = "static"
+
+    def run(self, spec: RunSpec) -> RunResult:
+        raise RunnerError("static Harbor checks do not execute task code")
 
 
 class Terminated(BaseException):  # not Exception: generic handlers must not swallow it
@@ -491,11 +516,17 @@ def _main(argv: list[str] | None) -> int:
         return EXIT_OK
     try:
         runner: Runner
-        tasks = load_tasks(args.path)
+        tasks = load_tasks(args.path, max_file_bytes=args.max_file_bytes)
         docker_bin = "docker"
+        harbor_static = all(is_harbor_task(task.root) for task in tasks)
+        default_ids = ["C008"] if harbor_static else [i for i in ALL_CHECKS if i != "C008"]
+        ids = sorted(set(args.checks or default_ids))
+        static_only = ids == ["C008"]
         if args.unsafe_local and args.profile != "default":
             raise AuditConfigError("--profile harbor cannot be combined with --unsafe-local")
-        if args.unsafe_local:
+        if static_only:
+            runner = _StaticRunner()
+        elif args.unsafe_local:
             print(UNSAFE_WARNING, file=sys.stderr)
             runner = LocalRunner(allow_unsafe_local=True)
         else:
@@ -505,7 +536,6 @@ def _main(argv: list[str] | None) -> int:
             runner = docker
             if args.profile == "harbor":
                 print(HARBOR_WARNING, file=sys.stderr)
-        ids = sorted(set(args.checks or ALL_CHECKS))
         ctx = CheckContext(
             runner=runner,
             seed=args.seed,
@@ -519,7 +549,7 @@ def _main(argv: list[str] | None) -> int:
         if not args.no_cache:
             cache_dir = args.cache_dir if args.cache_dir is not None else default_cache_dir()
             cache = ResultCache(cache_dir)
-            if not args.unsafe_local:
+            if not args.unsafe_local and not static_only:
                 fingerprint = DockerImageDigest(docker_bin)
         report = run_audit(
             tasks,

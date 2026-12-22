@@ -65,7 +65,7 @@ note: optional free text
 | `DuplicateIdError` | two tasks share an id, or two candidates share a name |
 | `UnsafePathError` | an absolute path or `..` in a path field |
 | `SymlinkEscapeError` | any symlink in the task directory (including task.yaml) resolves outside it |
-| `OversizedFileError` | any file is larger than 5 MiB |
+| `OversizedFileError` | any file is larger than 5 MiB (override with `aethens audit --max-file-bytes`) |
 
 ## Examples
 

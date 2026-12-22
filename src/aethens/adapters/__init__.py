@@ -1,4 +1,4 @@
-"""Task adapters. v0.1 has one: the aethens-task/v1 directory format."""
+"""Task adapters: aethens-task/v1 directories and Harbor task directories."""
 
 from aethens.adapters.task_loader import (
     DEFAULT_IMAGE,
@@ -8,12 +8,15 @@ from aethens.adapters.task_loader import (
     load_task,
     load_tasks,
 )
+from aethens.harbor.loader import is_harbor_task, load_harbor_task
 
 __all__ = [
     "DEFAULT_IMAGE",
     "DEFAULT_TIMEOUT_S",
     "MAX_FILE_BYTES",
     "MAX_TIMEOUT_S",
+    "is_harbor_task",
+    "load_harbor_task",
     "load_task",
     "load_tasks",
 ]
