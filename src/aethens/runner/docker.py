@@ -56,6 +56,10 @@ from aethens.runner.workdir import build_workdir, remove_tree
 NOBODY = "65534:65534"
 # Extra wall time allowed for container creation, start and teardown on a loaded host (D-064).
 STARTUP_GRACE_S = 60.0
+# The docker CLI adds the "proxies" of ~/.docker/config.json, password included, to the environment
+# of every container, unless the variable is set explicitly. There is no network to use them on.
+_PROXY_NAMES = ("HTTP_PROXY", "HTTPS_PROXY", "FTP_PROXY", "NO_PROXY", "ALL_PROXY")
+_NO_PROXIES = {spelled: "" for name in _PROXY_NAMES for spelled in (name, name.lower())}
 # How often to re-ask the daemon while the container has not started yet or is tearing down.
 POLL_S = 0.5
 _TS = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$")
@@ -246,8 +250,13 @@ class DockerRunner:
         if "," in str(workdir) or "=" in str(workdir):
             raise RunnerError(f"work directory path not usable in --mount: {workdir}")
         lim = spec.limits
-        env = {"HOME": "/tmp", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"}  # noqa: S108 - container tmpfs
-        env.update(spec.env)
+        env = {
+            "HOME": "/tmp",  # noqa: S108 - container tmpfs
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONUNBUFFERED": "1",
+            **_NO_PROXIES,
+            **spec.env,
+        }
         argv = [
             self.docker_bin,
             "run",
@@ -258,6 +267,10 @@ class DockerRunner:
             "--pull",
             "never",
             "--network",
+            "none",
+            # The attached output is all that is read. The default driver also writes it to a file
+            # on the host, without any limit.
+            "--log-driver",
             "none",
             "--memory",
             f"{lim.memory_mb}m",
