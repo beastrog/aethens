@@ -31,13 +31,13 @@ from aethens.errors import (
 )
 from aethens.limits import MAX_FILE_BYTES, resolve_max_file_bytes
 from aethens.models import TASK_SCHEMA, Candidate, Label, LabelSource, Task
+from aethens.runner import valid_image
 
 DEFAULT_IMAGE = "python:3.12-slim"
 DEFAULT_TIMEOUT_S = 60
 MAX_TIMEOUT_S = 3600
 
-_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
-_IMAGE_RE = re.compile(r"^[a-z0-9][A-Za-z0-9._/:@-]{0,254}$")
+_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")  # always with fullmatch: `$` allows "x\n"
 _REQUIRED = ("schema", "id", "language", "statement", "starter", "tests", "verifier", "gold")
 _OPTIONAL = ("image", "timeout_s")
 # The harbor runner profile is selected only with ``aethens audit --profile harbor``.
@@ -173,7 +173,7 @@ def _load_candidates(root: Path) -> tuple[Candidate, ...]:
         if others:
             raise SchemaError(f"candidates/{label.value}/{others[0].name}: unexpected file")
         for d in dirs:
-            if not _ID_RE.match(d.name):
+            if not _ID_RE.fullmatch(d.name):
                 raise SchemaError(f"candidates/{label.value}/{d.name}: invalid candidate name")
             if d.name in names:
                 raise DuplicateIdError(f"candidate name {d.name!r} is used more than once")
@@ -231,12 +231,12 @@ def load_task(path: str | os.PathLike[str], *, max_file_bytes: int | None = None
     if data["schema"] != TASK_SCHEMA:
         raise SchemaError(f"task.yaml: schema must be {TASK_SCHEMA!r}, got {data['schema']!r}")
     task_id = data["id"]
-    if not isinstance(task_id, str) or not _ID_RE.match(task_id):
+    if not isinstance(task_id, str) or not _ID_RE.fullmatch(task_id):
         raise SchemaError(f"task.yaml: id {task_id!r} must match {_ID_RE.pattern}")
     if data["language"] != "python":
         raise SchemaError(f"task.yaml: language must be 'python' in v0.1, got {data['language']!r}")
     image = data.get("image", DEFAULT_IMAGE)
-    if not isinstance(image, str) or not _IMAGE_RE.match(image):
+    if not isinstance(image, str) or not valid_image(image):
         raise SchemaError(f"task.yaml: image {image!r} is not a valid image reference")
     timeout = data.get("timeout_s", DEFAULT_TIMEOUT_S)
     if (

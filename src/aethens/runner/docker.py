@@ -37,7 +37,14 @@ from datetime import datetime
 from pathlib import Path
 
 from aethens.errors import ContainerStartError, DockerUnavailableError, RunnerError
-from aethens.runner.base import RunResult, RunSpec, TailPump, run_quiet, validate_env
+from aethens.runner.base import (
+    RunResult,
+    RunSpec,
+    TailPump,
+    run_quiet,
+    validate_env,
+    validate_image,
+)
 from aethens.runner.workdir import build_workdir
 
 NOBODY = "65534:65534"
@@ -209,6 +216,7 @@ class DockerRunner:
         return f"{uid}:{gid}"
 
     def build_argv(self, spec: RunSpec, workdir: Path, name: str) -> list[str]:
+        validate_image(spec.image)
         validate_env(spec.env)
         if "," in str(workdir) or "=" in str(workdir):
             raise RunnerError(f"work directory path not usable in --mount: {workdir}")

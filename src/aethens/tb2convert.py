@@ -51,6 +51,8 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+from aethens.runner import valid_image
+
 UV_IMAGE = "ghcr.io/astral-sh/uv:0.9.5"
 VENV = "/opt/aethens/venv"
 MAX_FILE_BYTES = 5 * 1024 * 1024  # aethens-task/v1 per-file limit
@@ -285,6 +287,8 @@ def convert(task_dir: Path, out: Path, docker: Docker) -> dict[str, Any]:
     env = meta.get("environment", {})
     deps, pytest_args = parse_test_sh((task_dir / "tests" / "test.sh").read_text(encoding="utf-8"))
     image = str(env["docker_image"])
+    if not valid_image(image):
+        raise Skip(f"docker_image {image[:300]!r} is not a valid image reference")
     if int(env.get("gpus", 0) or 0):
         raise Skip("needs a GPU")
     docker.run(["image", "inspect", image])  # must be pulled already (fails loudly otherwise)

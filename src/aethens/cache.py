@@ -37,7 +37,7 @@ from aethens.errors import (
     SymlinkEscapeError,
 )
 from aethens.models import Coverage, Finding, Task
-from aethens.runner.base import run_quiet
+from aethens.runner.base import run_quiet, validate_image
 
 CACHE_SCHEMA = "aethens-cache/v1"
 _SHA_RE = re.compile(r"sha256:[0-9a-f]{64}")
@@ -174,6 +174,7 @@ def inspect_image_fingerprint(docker_bin: str, image: str) -> str:
     built image has no registry digest, and a republish changes the registry digest. Not
     verified on Podman or Docker Desktop.
     """
+    validate_image(image)
     argv = [docker_bin, "image", "inspect", "--format", "{{.Id}}|{{json .RepoDigests}}", image]
     try:
         completed = run_quiet(argv, 30)

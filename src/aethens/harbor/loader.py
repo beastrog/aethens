@@ -25,6 +25,7 @@ from aethens.harbor.languages import LANGUAGES
 from aethens.harbor.limits import MAX_HARBOR_READ_BYTES, looks_binary
 from aethens.limits import resolve_max_file_bytes
 from aethens.models import Task
+from aethens.runner import valid_image
 
 _ID_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
@@ -190,6 +191,10 @@ def load_harbor_task(
     image = "python:3.12-slim"
     if isinstance(env, dict) and isinstance(env.get("docker_image"), str) and env["docker_image"]:
         image = str(env["docker_image"])
+        if not valid_image(image):
+            raise SchemaError(
+                f"task.toml: docker_image {image[:300]!r} is not a valid image reference"
+            )
     timeout = 60
     verifier_tbl = meta.get("verifier")
     if isinstance(verifier_tbl, dict):

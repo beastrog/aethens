@@ -12,7 +12,9 @@ from typing import IO, Protocol
 
 from aethens.errors import RunnerError
 
-_ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Starts with a letter or digit, so the docker CLI can never read an image name as an option.
+_IMAGE_NAME = re.compile(r"[a-z0-9][A-Za-z0-9._/:@-]{0,254}")
 
 
 @dataclass(frozen=True)
@@ -65,9 +67,23 @@ class Runner(Protocol):
     def run(self, spec: RunSpec) -> RunResult: ...
 
 
+def valid_image(image: str) -> bool:
+    return _IMAGE_NAME.fullmatch(image) is not None
+
+
+def validate_image(image: str) -> None:
+    """Raise unless ``image`` is safe to put on a docker command line.
+
+    The runner checks this itself, whatever the loader did: the image comes from the task, and
+    ``docker run --volume=/:/host ...`` would give a task the host.
+    """
+    if not valid_image(image):
+        raise RunnerError(f"not a valid image reference: {image[:300]!r}")
+
+
 def validate_env(env: Mapping[str, str]) -> None:
     for k, v in env.items():
-        if not _ENV_NAME.match(k) or "\x00" in v:
+        if not _ENV_NAME.fullmatch(k) or "\x00" in v:
             raise RunnerError(f"invalid environment variable for a run: {k!r}")
 
 
