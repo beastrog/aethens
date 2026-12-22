@@ -10,11 +10,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Protocol
 
-from aethens.errors import RunnerError
+from aethens.errors import RunCancelledError, RunnerError
 
 _ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 # Starts with a letter or digit, so the docker CLI can never read an image name as an option.
 _IMAGE_NAME = re.compile(r"[a-z0-9][A-Za-z0-9._/:@-]{0,254}")
+# How often a run looks at ``RunSpec.cancel``.
+CANCEL_POLL_S = 0.5
 
 
 @dataclass(frozen=True)
@@ -33,7 +35,9 @@ class RunSpec:
     """One verifier run.
 
     ``layers`` are (source directory, destination relative to the work directory) pairs, copied in
-    order; later layers overwrite earlier files.
+    order; later layers overwrite earlier files. A runner stops the run, cleans up and raises
+    ``RunCancelledError`` soon after ``cancel`` is set. It is not part of what is run, so two specs
+    that differ only in ``cancel`` are equal.
     """
 
     image: str
@@ -42,6 +46,7 @@ class RunSpec:
     timeout_s: float
     env: Mapping[str, str] = field(default_factory=dict)
     limits: Limits = field(default_factory=Limits)
+    cancel: threading.Event | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -87,6 +92,11 @@ def validate_env(env: Mapping[str, str]) -> None:
             raise RunnerError(f"invalid environment variable for a run: {k!r}")
 
 
+def raise_if_cancelled(spec: RunSpec) -> None:
+    if spec.cancel is not None and spec.cancel.is_set():
+        raise RunCancelledError("the audit was interrupted before this run finished")
+
+
 def tail_text(data: bytes, limit: int) -> tuple[str, bool]:
     """Return the last ``limit`` bytes as text and whether anything was cut."""
     if len(data) <= limit:
@@ -130,7 +140,17 @@ class TailPump:
 
 
 def run_quiet(argv: list[str], timeout: float = 60.0) -> subprocess.CompletedProcess[str]:
-    """Run a short helper command (docker inspect/rm/kill) with an argument list."""
+    """Run a short helper command (docker inspect/rm/kill) with an argument list.
+
+    It gets its own session: Ctrl-C goes to the terminal's whole process group, and must not kill
+    the ``docker rm`` that is cleaning up after it.
+    """
     return subprocess.run(  # noqa: S603 - argument list, never a shell
-        argv, capture_output=True, text=True, timeout=timeout, check=False
+        argv,
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+        check=False,
+        start_new_session=True,
     )

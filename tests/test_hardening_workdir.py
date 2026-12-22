@@ -332,6 +332,26 @@ def test_remove_tree_says_when_something_is_left(tmp_path: Path) -> None:
         parent.chmod(0o755)
 
 
+@not_root
+def test_a_verifier_cannot_leave_its_copy_behind(tmp_path: Path) -> None:
+    src = _tree(
+        tmp_path / "src",
+        {
+            "v.py": (
+                "import os\n"
+                "os.makedirs('a/b')\nopen('a/b/f', 'w').close()\n"
+                "os.chmod('a/b', 0)\nos.chmod('a', 0o500)\nos.chmod('.', 0o500)\n"
+            )
+        },
+    )
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    runner = LocalRunner(allow_unsafe_local=True, tmp_root=runs)
+    out = runner.run(RunSpec("python:3.12-slim", (sys.executable, "v.py"), ((src, HERE),), 30))
+    assert out.exit_code == 0, out.stderr_tail
+    assert list(runs.iterdir()) == []
+
+
 def test_a_batch_names_the_task_that_cannot_be_copied(tmp_path: Path) -> None:
     _write_task(tmp_path / "suite" / "good")
     bad = _write_task(tmp_path / "suite" / "bad")

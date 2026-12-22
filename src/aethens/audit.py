@@ -14,10 +14,12 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from aethens import __version__
+from aethens._signals import STOP_SIGNALS, hold_signals
 from aethens.cache import ResultCache, cache_key, task_environment
 from aethens.checks.base import Check, CheckContext, repro
-from aethens.errors import AuditConfigError
+from aethens.errors import AuditConfigError, RunCancelledError
 from aethens.models import Coverage, Finding, Report, Task
+from aethens.runner import Runner, RunResult, RunSpec
 
 # One task's checks share a check instance with the other workers. run() must not mutate self.
 _TaskPart = tuple[tuple[Finding, ...], tuple[Coverage, ...]]
@@ -74,6 +76,25 @@ def run_audit(
     )
 
 
+class _StoppableRunner:
+    """The audit's runner, plus its cancel event: an interrupt stops the runs in flight.
+
+    Without it, leaving the pool waits for every remaining run of every task already started.
+    That took longer than the grace period of ``docker stop`` or a CI cancel, and the SIGKILL
+    that follows leaves the containers running.
+    """
+
+    def __init__(self, inner: Runner, cancel: threading.Event) -> None:
+        self.mode = inner.mode
+        self._inner = inner
+        self._cancel = cancel
+
+    def run(self, spec: RunSpec) -> RunResult:
+        if self._cancel.is_set():
+            raise RunCancelledError("the audit was interrupted; no further run is started")
+        return self._inner.run(replace(spec, cancel=self._cancel))
+
+
 def _run_tasks(
     tasks: Sequence[Task],
     checks: Sequence[Check],
@@ -82,10 +103,11 @@ def _run_tasks(
     cache: ResultCache | None,
     image_fingerprint: Callable[[str], str] | None,
 ) -> list[_TaskPart]:
-    # Set on SIGINT and on any exception out of the pool. A task still inside _execute when this
-    # is set must not be cached: a terminal SIGINT is delivered to the whole process group, so a
-    # verifier can die with KeyboardInterrupt and look like an ordinary failure (false C002).
+    # Set on a stop signal and on any interrupt out of the pool. A task still inside _execute when
+    # this is set must not be cached: a terminal SIGINT is delivered to the whole process group, so
+    # a verifier can die with KeyboardInterrupt and look like an ordinary failure (false C002).
     cancel = threading.Event()
+    ctx = replace(ctx, runner=_StoppableRunner(ctx.runner, cancel))
     with _note_interrupts(cancel):
         if jobs == 1 or len(tasks) <= 1:
             try:
@@ -119,31 +141,40 @@ def _run_tasks(
             raise
         finally:
             # Wait for tasks already in the pool so each runner's finally still removes its
-            # container. That wait is the rest of those tasks, not only the current verifier run.
+            # container. After an ordinary error those tasks finish all their checks, and may be
+            # cached. After an interrupt ``cancel`` stops their current runs, so the wait is one
+            # cleanup. A further signal must not end the wait early, or containers stay behind.
             # Not-yet-started tasks were cancelled. Their results are not cached (D-068).
-            pool.shutdown(wait=True, cancel_futures=True)
+            with hold_signals(cancel.set):
+                pool.shutdown(wait=True, cancel_futures=True)
 
 
 @contextlib.contextmanager
 def _note_interrupts(cancel: threading.Event) -> Iterator[None]:
-    """Set ``cancel`` as soon as the main thread sees SIGINT, then keep the previous handler."""
+    """Set ``cancel`` as soon as the main thread sees a stop signal, then run the usual handler.
+
+    Only signals that already have a Python handler are watched. The default action of SIGTERM
+    and SIGHUP is not changed for a library caller.
+    """
     if threading.current_thread() is not threading.main_thread():
         yield
         return
-    previous = signal.getsignal(signal.SIGINT)
+    previous: dict[int, Callable[[int, types.FrameType | None], object]] = {}
 
     def handler(signum: int, frame: types.FrameType | None) -> None:
         cancel.set()
-        if callable(previous):
-            previous(signum, frame)
-            return
-        raise KeyboardInterrupt
+        previous[signum](signum, frame)
 
-    signal.signal(signal.SIGINT, handler)
+    for signum in STOP_SIGNALS:
+        usual = signal.getsignal(signum)
+        if callable(usual):
+            previous[signum] = usual
+            signal.signal(signum, handler)
     try:
         yield
     finally:
-        signal.signal(signal.SIGINT, previous)
+        for number, usual in previous.items():
+            signal.signal(number, usual)
 
 
 def _audit_one(

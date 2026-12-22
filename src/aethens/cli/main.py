@@ -4,9 +4,9 @@ Exit codes: 0 pass, 1 findings at or above --fail-on, 2 tool error, 3 timeout (a
 in C001 or C002 hit the task's timeout, so the gold verdict could not be established).
 Precedence: 2 > 3 > 1 > 0.
 
-An unexpected internal error, a report that cannot be written, SIGTERM and Ctrl-C (SIGINT) are
-tool errors (2): an uncaught exception would make Python exit 1, which CI reads as "findings".
-SIGTERM is turned into an exception so every runner's cleanup (container removal, temp
+An unexpected internal error, a report that cannot be written, SIGTERM, SIGHUP and Ctrl-C (SIGINT)
+are tool errors (2): an uncaught exception would make Python exit 1, which CI reads as "findings".
+The signals are turned into exceptions so every runner's cleanup (container removal, temp
 directories) still runs; the message then says what that cleanup confirmed.
 """
 
@@ -15,12 +15,14 @@ from __future__ import annotations
 import argparse
 import signal
 import sys
+import time
 import traceback
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
 from aethens import __version__
+from aethens._signals import HOLD_S, STOP_SIGNALS
 from aethens.adapters import load_task, load_tasks
 from aethens.audit import default_jobs, run_audit
 from aethens.cache import DockerImageDigest, ResultCache, default_cache_dir
@@ -372,15 +374,32 @@ class _StaticRunner:
 
 
 class Terminated(BaseException):  # not Exception: generic handlers must not swallow it
-    """SIGTERM arrived; raised in the main thread so cleanup code runs."""
+    """SIGTERM or SIGHUP arrived; raised in the main thread so cleanup code runs."""
 
 
-def _on_sigterm(signum: int, _frame: object) -> None:
-    # Python runs this in the main thread between bytecode instructions. A wait in
-    # subprocess.Popen.wait (DockerRunner._wait) is interrupted, so the runner's finally removes
-    # the container. A future wait inside C code that ignores signals would delay this until it
-    # returns.
-    raise Terminated(f"terminated by signal {signum}")
+class _StopOnSignal:
+    """Turns the first stop signal into an exception and ignores repeats for ``HOLD_S`` seconds.
+
+    A cancelled CI job gets SIGINT and then SIGTERM, and people press Ctrl-C twice. The second
+    signal must not cut the cleanup short: that left containers running.
+
+    Python runs this in the main thread between bytecode instructions. A wait in
+    ``subprocess.Popen.wait`` (``DockerRunner._wait``) is interrupted, so the runner's finally
+    removes the container. A future wait inside C code that ignores signals would delay this
+    until it returns.
+    """
+
+    def __init__(self) -> None:
+        self._stopping_since: float | None = None
+
+    def __call__(self, signum: int, _frame: object) -> None:
+        now = time.monotonic()
+        if self._stopping_since is not None and now - self._stopping_since < HOLD_S:
+            return
+        self._stopping_since = now
+        if signum == signal.SIGINT:
+            raise KeyboardInterrupt
+        raise Terminated(f"terminated by signal {signum}")
 
 
 def cleanup_summary() -> str:
@@ -396,9 +415,25 @@ def cleanup_summary() -> str:
     return f"cleanup ran: removal of all {started} container(s) confirmed"
 
 
+def _warn_about_leftovers() -> None:
+    left = LEDGER.directories_left()
+    if left:
+        print(
+            f"aethens: warning: {len(left)} work director{'y' if len(left) == 1 else 'ies'} could "
+            f"not be deleted (they may hold another user's files): {' '.join(left)}",
+            file=sys.stderr,
+        )
+
+
 def main(argv: list[str] | None = None) -> int:
     LEDGER.reset()
-    previous = signal.signal(signal.SIGTERM, _on_sigterm)
+    stop = _StopOnSignal()
+    # An ignored SIGINT or SIGHUP stays ignored: that is how nohup and `&` in a script work.
+    previous = {
+        signum: signal.signal(signum, stop)
+        for signum in STOP_SIGNALS
+        if signum == signal.SIGTERM or signal.getsignal(signum) != signal.SIG_IGN
+    }
     try:
         return _main(argv)
     except Terminated as exc:
@@ -412,7 +447,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"aethens: internal error: {type(exc).__name__}: {exc}", file=sys.stderr)
         return EXIT_TOOL_ERROR
     finally:
-        signal.signal(signal.SIGTERM, previous)
+        _warn_about_leftovers()
+        for signum, handler in previous.items():
+            signal.signal(signum, handler or signal.SIG_DFL)  # None: not installed by Python
 
 
 def error_hint(exc: AethensError) -> str | None:

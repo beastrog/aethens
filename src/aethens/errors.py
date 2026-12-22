@@ -53,6 +53,10 @@ class ContainerStartError(RunnerError):
     """Docker could not create or start the container (for example a missing image)."""
 
 
+class RunCancelledError(RunnerError):
+    """A run was stopped, or not started, because the audit is being interrupted."""
+
+
 class UnsafeLocalNotAllowedError(RunnerError):
     """Local (non-container) execution was requested without the explicit opt-in."""
 
