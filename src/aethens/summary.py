@@ -11,6 +11,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from aethens._text import md_text
 from aethens.models import Budget, Finding, JSONDict, Report, Severity
 from aethens.stats import clopper_pearson
 
@@ -196,10 +197,6 @@ def render_summary_json(summary: Summary) -> str:
     return json.dumps(summary.to_dict(), indent=2, sort_keys=False)
 
 
-def _esc(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ")
-
-
 def render_summary_markdown(summary: Summary) -> str:
     share = summary.tasks_with_error
     if share.low is None or share.high is None:
@@ -246,7 +243,7 @@ def render_summary_markdown(summary: Summary) -> str:
     ]
     for row in summary.tasks_audited:
         lines.append(
-            f"| {_esc(row.task_id)} | {row.verdict} | {row.error} | {row.warning} | {row.info} |"
+            f"| {md_text(row.task_id)} | {row.verdict} | {row.error} | {row.warning} | {row.info} |"
         )
     lines += ["", "### Tasks skipped", ""]
     if not summary.tasks_skipped:
@@ -254,7 +251,7 @@ def render_summary_markdown(summary: Summary) -> str:
     else:
         lines += ["| task | reason |", "|---|---|"]
         for skipped in summary.tasks_skipped:
-            lines.append(f"| {_esc(skipped.task_id)} | {_esc(skipped.reason)} |")
+            lines.append(f"| {md_text(skipped.task_id)} | {md_text(skipped.reason)} |")
         lines.append("")
     lines += [
         "KEEP / FIX / DROP follow the OD7 rule: DROP when C001 has an error "

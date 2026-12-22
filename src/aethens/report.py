@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
+from aethens._text import html_text, md_block, md_code, md_text
 from aethens.models import Finding, Report, Severity
 
 _MD_TAIL = 1500
@@ -14,46 +15,36 @@ def render_json(report: Report) -> str:
     return json.dumps(report.to_dict(), indent=2, sort_keys=False)
 
 
-def _esc(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ")
-
-
-def _fence(text: str) -> str:
+def _tail_md(text: str) -> str:
     text = text if len(text) <= _MD_TAIL else "[...]\n" + text[-_MD_TAIL:]
-    return "```text\n" + text.replace("```", "``\u200b`").rstrip() + "\n```"
+    return md_block(text.replace("|", "\\|"), "text")
 
 
 def _finding_md(f: Finding) -> list[str]:
     ev = f.evidence
     lines = [
         f"<details><summary><b>{f.severity.value}</b> {f.check_id} "
-        f"<code>{f.task_id}</code>: {_esc(f.title)}</summary>",
+        f"<code>{html_text(f.task_id)}</code>: {html_text(f.title)}</summary>",
         "",
-        _esc(f.detail),
+        md_text(f.detail),
         "",
-        f"- Observed: {_esc(ev.observed)}",
-        f"- Subject: `{ev.subject}`; confidence: `{f.confidence.value}`; seed: `{f.seed}`",
-        f"- Command: `{_esc(' '.join(ev.command))}`",
-        f"- Limits: {_esc(f.limits)}",
+        f"- Observed: {md_text(ev.observed)}",
+        f"- Subject: {md_code(ev.subject)}; confidence: `{f.confidence.value}`; seed: `{f.seed}`",
+        f"- Command: {md_code(' '.join(ev.command))}",
+        f"- Limits: {md_text(f.limits)}",
         "",
         "Reproduce:",
         "",
-        "```sh",
-        f.repro,
-        "```",
+        md_block(f.repro, "sh"),
     ]
     if "diff" in ev.extra:
-        lines += ["", "Mutant diff:", "", "```diff", ev.extra["diff"], "```"]
+        lines += ["", "Mutant diff:", "", md_block(ev.extra["diff"], "diff")]
     if ev.stderr_tail.strip():
-        lines += ["", "stderr (tail):", "", _fence(_esc_block(ev.stderr_tail))]
+        lines += ["", "stderr (tail):", "", _tail_md(ev.stderr_tail)]
     if ev.stdout_tail.strip():
-        lines += ["", "stdout (tail):", "", _fence(_esc_block(ev.stdout_tail))]
+        lines += ["", "stdout (tail):", "", _tail_md(ev.stdout_tail)]
     lines += ["", "</details>", ""]
     return lines
-
-
-def _esc_block(text: str) -> str:
-    return text.replace("|", "\\|")
 
 
 def render_markdown(report: Report) -> str:
@@ -79,7 +70,9 @@ def render_markdown(report: Report) -> str:
     out += ["| severity | check | task | title |", "|---|---|---|---|"]
     order = sorted(report.findings, key=lambda f: (-f.severity.rank, f.task_id, f.check_id, f.id))
     for f in order:
-        out.append(f"| {f.severity.value} | {f.check_id} | {_esc(f.task_id)} | {_esc(f.title)} |")
+        out.append(
+            f"| {f.severity.value} | {f.check_id} | {md_text(f.task_id)} | {md_text(f.title)} |"
+        )
     out.append("")
     for f in order:
         out += _finding_md(f)
@@ -97,6 +90,6 @@ def _coverage_md(report: Report) -> list[str]:
     out = ["### Coverage (what was established where nothing was found)", ""]
     out += ["| check | task | statement |", "|---|---|---|"]
     for c in sorted(report.coverage, key=lambda c: (c.task_id, c.check_id)):
-        out.append(f"| {c.check_id} | {_esc(c.task_id)} | {_esc(c.statement)} |")
+        out.append(f"| {c.check_id} | {md_text(c.task_id)} | {md_text(c.statement)} |")
     out.append("")
     return out
