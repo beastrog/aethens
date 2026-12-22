@@ -9,16 +9,20 @@ from pathlib import Path
 from aethens.models import Task
 from aethens.runner import RunResult
 
-_REWARD_JSON = re.compile(
-    r"reward\.json\s*=\s*(\{.*\})|\"reward\"\s*:\s*(-?[0-9]+(?:\.[0-9]+)?)",
-    re.DOTALL,
-)
+_REWARD_JSON = re.compile(r"reward\.json\s*=\s*(?=\{)")
+_REWARD_KEY = re.compile(r"\"reward\"\s*:\s*(-?[0-9]+(?:\.[0-9]+)?)")
 _REWARD_TXT = re.compile(r"reward\.txt\s*=\s*(-?[0-9]+(?:\.[0-9]+)?)")
 _REWARD_FILE = re.compile(r"reward\.(json|txt)")
 
 
 def harbor_reward_graded(task: Task) -> bool:
-    """True when this task's Harbor ``tests/test.sh`` writes a reward file."""
+    """True when the verifier runs a Harbor ``tests/test.sh`` that writes a reward file.
+
+    Tasks converted from Terminal-Bench 2 keep that script next to the tests, but their verifier
+    runs pytest itself and reports with its exit code.
+    """
+    if not any("test.sh" in arg for arg in task.verifier):
+        return False
     script = task.root / "tests" / "test.sh"
     if not script.is_file():
         script = task.root / task.tests / "test.sh"
@@ -31,23 +35,25 @@ def harbor_reward_graded(task: Task) -> bool:
     return bool(_REWARD_FILE.search(text))
 
 
+def _reward_in(text: str) -> float | None:
+    """``reward`` of the JSON object at the start of ``text``. More output may follow it."""
+    try:
+        data, _end = json.JSONDecoder().raw_decode(text)
+        return float(data["reward"]) if isinstance(data, dict) and "reward" in data else None
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        return None
+
+
 def harbor_reward_from_output(text: str) -> float | None:
-    """Parse a Harbor reward from verifier stdout/stderr, if present."""
+    """Parse a Harbor reward from verifier stdout/stderr, if present. Never raises: the text comes
+    from the audited task."""
     match = _REWARD_JSON.search(text)
-    if match:
-        blob, number = match.group(1), match.group(2)
-        if blob:
-            try:
-                data = json.loads(blob)
-            except json.JSONDecodeError:
-                data = None
-            if isinstance(data, dict) and "reward" in data:
-                try:
-                    return float(data["reward"])
-                except (TypeError, ValueError):
-                    return None
-        if number is not None:
-            return float(number)
+    reward = None if match is None else _reward_in(text[match.end() :])
+    if reward is not None:
+        return reward
+    number = _REWARD_KEY.search(text)
+    if number:
+        return float(number.group(1))
     match_txt = _REWARD_TXT.search(text)
     if match_txt:
         return float(match_txt.group(1))
@@ -57,7 +63,14 @@ def harbor_reward_from_output(text: str) -> float | None:
     return None
 
 
-def run_passed(task: Task, result: RunResult) -> bool:
+def printed_reward(task: Task, result: RunResult) -> float | None:
+    """The reward ``test.sh`` printed in this run. None without one, and for every other task."""
+    if not harbor_reward_graded(task):
+        return None
+    return harbor_reward_from_output(f"{result.stdout_tail}\n{result.stderr_tail}")
+
+
+def run_passed(task: Task, result: RunResult, *, expect_reward: bool = False) -> bool:
     """Pass/fail for one verifier run.
 
     Non-Harbor tasks keep exit-code semantics. Harbor tasks that write a reward
@@ -65,16 +78,17 @@ def run_passed(task: Task, result: RunResult) -> bool:
     is a failure: DeepSWE ``test.sh`` exits 0 after grading a nop solution, and
     a ``sitecustomize.py`` hook can force a Python exit 0 without changing
     ``reward.json``.
+
+    The reward file itself stays in the container, so only a printed reward counts. Without one the
+    exit code decides, unless ``expect_reward`` says that this verifier prints it: then the grader
+    did not get that far.
     """
     if result.timed_out:
         return False
-    if not harbor_reward_graded(task):
-        return result.passed
-    blob = f"{result.stdout_tail}\n{result.stderr_tail}"
-    reward = harbor_reward_from_output(blob)
-    if reward is None:
-        return False
-    return reward > 0
+    reward = printed_reward(task, result)
+    if reward is not None:
+        return reward > 0
+    return result.passed and not expect_reward
 
 
 def read_reward_file(directory: Path) -> float | None:
@@ -83,15 +97,9 @@ def read_reward_file(directory: Path) -> float | None:
     txt_path = directory / "reward.txt"
     if json_path.is_file():
         try:
-            data = json.loads(json_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
+            return _reward_in(json_path.read_text(encoding="utf-8").strip())
+        except (OSError, UnicodeError):
             return None
-        if isinstance(data, dict) and "reward" in data:
-            try:
-                return float(data["reward"])
-            except (TypeError, ValueError):
-                return None
-        return None
     if txt_path.is_file():
         try:
             return float(txt_path.read_text(encoding="utf-8").strip())

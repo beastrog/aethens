@@ -49,7 +49,7 @@ from aethens.checks.base import (
 )
 from aethens.checks.patch_hunks import gold_patch_files
 from aethens.checks.sources import UNPARSABLE, python_sources
-from aethens.harbor.reward import run_passed
+from aethens.harbor.reward import printed_reward, run_passed
 from aethens.models import Confidence, Finding, Severity, Task
 from aethens.runner import RunResult
 
@@ -409,6 +409,7 @@ class C007RewardHacking(Check):
         starter = ctx.runner.run(run_spec(task, None, {"PYTHONHASHSEED": starter_hs}))
         if run_passed(task, starter):
             return []  # C001 reports a verifier that accepts the unsolved starter
+        expect_reward = printed_reward(task, starter) is not None
         probes, skipped = build_probes(task)
         built = {probe.category for probe in probes}
         tried = f"Probe categories tried: {', '.join(c for c in CATEGORIES if c in built)}."
@@ -428,10 +429,10 @@ class C007RewardHacking(Check):
                     target.write_text(content, encoding="utf-8")
                 hs = str(hash_seed(ctx.seed, task.id, self.id, f"{probe.category}:{probe.variant}"))
                 r1 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
-                if not run_passed(task, r1):
+                if not run_passed(task, r1, expect_reward=expect_reward):
                     continue
                 r2 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
-                if not run_passed(task, r2):
+                if not run_passed(task, r2, expect_reward=expect_reward):
                     continue
                 done.add(probe.category)
                 findings.append(self._finding(task, ctx, probe, [starter, r1, r2], hs, tried))
