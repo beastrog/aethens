@@ -124,6 +124,22 @@ def test_a_daemon_that_records_the_exit_late_gets_a_second_look(fake: FakeDocker
     assert fake.runner(run="exit 3", inspect=late).run(fake.spec()).exit_code == 3
 
 
+def test_teardown_after_the_container_stops_is_not_verifier_time(fake: FakeDocker) -> None:
+    """``docker run`` can return after timeout_s even when the verifier already exited.
+
+    Polling must keep looking after the first ``running`` sighting; otherwise teardown counts
+    as in-container time and a fast run is reported as a timeout.
+    """
+    inspect = (
+        "n=$(cat n 2>/dev/null || echo 0); n=$((n+1)); echo $n > n; "
+        f"if [ \"$n\" -le 2 ]; then echo '{_state('running')}'; "
+        f"else echo '{_state('exited', 0)}'; fi"
+    )
+    runner = fake.runner(run="sleep 0.4; exit 0", inspect=inspect)
+    ran = runner.run(fake.spec(0.25))
+    assert ran.passed and not ran.timed_out and ran.exit_code == 0
+
+
 def test_a_verifier_that_finished_is_not_timed_out_by_a_hanging_client(fake: FakeDocker) -> None:
     runner = fake.runner(
         run="exec sleep 30",

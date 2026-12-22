@@ -535,29 +535,32 @@ class DockerRunner:
                 # Verifier already stopped. Wait out teardown until the client exits or the
                 # hard cap, without letting that wait grow the in-container bound.
                 wait_for = hard - now
-            elif running_mark is not None:
-                wait_for = min(timeout - (now - running_mark), hard - now)
             else:
+                # Keep polling after the container is running so a stop is observed even when
+                # `docker run` is slow to return. Waiting out the rest of timeout_s without
+                # looking lets teardown count as verifier time and marks a fast run timed out.
                 wait_for = min(POLL_S, hard - now)
+                if running_mark is not None:
+                    wait_for = min(wait_for, timeout - (now - running_mark))
             try:
                 proc.wait(timeout=max(min(wait_for, longest_wait), 0.05))
             except subprocess.TimeoutExpired:
                 now = time.monotonic()
             else:
                 return waited(time.monotonic(), exited=True)
-            if stopped_at is not None or running_mark is not None:
+            if stopped_at is not None:
                 continue
-            if now >= hard:
+            if now >= hard or (running_mark is not None and now - running_mark >= timeout):
                 return waited(now, exited=False)
             try:
                 kind = self._phase(name)
             except RunnerError:
                 kind = "unknown"  # the daemon is too busy to answer; ask again shortly
-            if kind == "running":
+            if kind == "running" and running_mark is None:
                 running_mark = now
             elif kind == "stopped":
                 stopped_at = now
-            elif kind == "absent":
+            elif kind == "absent" and running_mark is None:
                 # Positively not started yet. An unknown inspect must not move this mark.
                 last_absent = now
 
