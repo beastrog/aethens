@@ -1,11 +1,53 @@
 # Competitive landscape
 
+## 22 Dec 2026 update
+
+Read on 22 Dec 2026 from public pages only. Aethens did not run rlgate, Envil, Harbor Hub, or
+Manifest's products on the same inputs. Where a claim comes from a project's own page, it is
+that project's claim. This section updates the landscape; the 18 Nov 2026 survey below is kept
+as the earlier record.
+
+Verified from the publisher's own page:
+
+- **Manifest.** On 15 Dec 2026 Manifest announced a $60M seed round led by a16z and Laude
+  Ventures, and made Harbor Hub generally available. Harbor Hub is described as a rollout
+  server, a registry for tasks and datasets, and a system of record for Harbor experiments.
+  Sources: [manifest.sh](https://www.manifest.sh/),
+  [a16z, 15 Dec 2026](https://a16z.com/announcement/investing-in-manifest/),
+  [Laude Ventures, 15 Dec 2026](https://laude.vc/news/manifest-the-company-for-eval-driven-development).
+  a16z's post confirms the co-lead, the board seat, and the Harbor Hub launch; the $60M figure
+  is on Manifest's and Laude's pages.
+- **rlgate.** The README at [github.com/deepak-foundryai/rlgate](https://github.com/deepak-foundryai/rlgate)
+  states 76 rules (more than 50 checks), native Harbor / Terminal-Bench loading, and an optional
+  LLM `--deep-review` with judges and agents. Standard checks are described as deterministic.
+  The README still says "Not yet built: dedup and calibration." The 76-rule count was not
+  independently tallied from `docs/rules.md`. rlgate was not run here.
+- **Patronus AI Envil.** Published 4 Dec 2026:
+  [patronus.ai/benchmarks/envil](https://www.patronus.ai/benchmarks/envil). The page states
+  336 tasks from 64 benchmarks, 1,071 known weaknesses, and 524 human-verified findings.
+  Envil is a benchmark and taxonomy for auditing agentic RL environments, with a reported
+  static-check baseline and LLM auditor scores. Those scores were not reproduced here.
+
+Aethens' moat is verified real-world findings, language-agnostic Harbor QA, and repeat
+customer trust. Deterministic checks alone are not the moat. rlgate already ships a larger
+rule list, native Harbor loading, and an optional LLM review. Envil shows that LLM auditors
+can reach high recall with low precision, and that a static-check baseline can score well by
+flagging Harbor-default rows. Manifest now sells Harbor Hub as the place teams run and store
+Harbor tasks. What those products do not replace is a public, live-verified Ledger of
+findings, Harbor QA that covers Go, TypeScript, Rust, and JavaScript as well as Python, and
+audits a customer will run again.
+
+The next engineering priority is that language-agnostic Harbor work (`ROADMAP.yaml` phase H,
+OD15). New Python-only checks wait behind it.
+
+## 18 Nov 2026 survey
+
 Researched 18 Nov 2026 from public sources only: GitHub repository pages and READMEs, arXiv, and
 project blogs. Star counts are what GitHub showed on 18 Nov 2026 and change quickly. Where a claim
 comes from a project's own README, it is that project's claim and has not been reproduced here.
 "Not verified" means I could not confirm it. This file is analysis only: it changes no code, check
 semantics, schema or roadmap, and nothing in it is approved for building (see docs/IDEAS.md and
-AGENTS.md).
+AGENTS.md). The 22 Dec 2026 update above is the current landscape.
 
 ## Headline
 
@@ -234,5 +276,8 @@ Low effort, high marketing value, real risk of overclaiming, so it comes last.
 
 ## Sources
 
-All links are inline above. Star counts and README claims were read on 18 Nov 2026. Items marked
-Rows marked as October 2026 plan notes were checked 27–28 Oct 2026 and not re-verified today.
+All links are inline above. Star counts and README claims in the 18 Nov 2026 survey were read
+on 18 Nov 2026. Rows marked as October 2026 plan notes were checked 27–28 Oct 2026 and not
+re-verified today. The 22 Dec 2026 update cites Manifest, a16z, Laude Ventures, the rlgate
+README, and Patronus AI's Envil page, all read on 22 Dec 2026. Those products were not run
+on Aethens inputs.

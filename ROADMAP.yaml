@@ -1,23 +1,24 @@
 project: Aethens
 version: 6
-updated: "2026-12-17"
+updated: "2026-12-22"
 supersedes: >
   ROADMAP.yaml version 5 (28 Oct 2026). Where docs/AETHENS_PLAN.md (v5) disagrees with this file,
   this file wins. Business, pricing, customers and sales live in the private ops repository
   (OPS_ROADMAP.yaml). This file never names customers, prices, or the owner's employers or clients.
 note: >
-  v0.2.0 is released (tag v0.2.0, PyPI 0.2.0, Marketplace Action). The next goal has two parts.
-  First, a team can audit its own real tasks (SWE-style repositories with patches, EvalPlus-style
-  functions, and Harbor tasks if the owner approves a profile) and get one summary it can act on.
-  Second, the project keeps a public, disclosure-respecting record of audited benchmarks (the
-  Ledger). Most of the code for the first part already exists in open PRs #3 (importers and the
-  SWE-bench harness bridge) and #16 (parallel runs and a resumable cache), so phase Q lands those
-  before anything new is written. Dates are targets. Slip the date, never an acceptance criterion.
-current_phase: Q
-parallel_phases: [Q, R]
+  v0.3.0 is the current package version in this tree. The #1 engineering priority for v0.3.1 /
+  v0.4.0 is language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript), ahead of adding
+  new Python-only checks (OD15, 2026-12-22). That work also includes the two queued Harbor fixes
+  from the DeepSWE audit: C007 sitecustomize.py false positives, and the 5 MiB loader cap.
+  Disclosure follows the split D-097 policy (OD14). Commercial and distribution next steps are
+  recorded as owner direction (OD16) and stay unbuilt until a later engineering milestone.
+  Dates are targets. Slip the date, never an acceptance criterion.
+current_phase: H
+parallel_phases: [H]
 global_status: >
-  RELEASED 0.2.0. OD2 to OD5 are decided, so Phase Q is unblocked. Phase R can start now (docs and
-  site only), except R3, which waits on OD1 and a contact email.
+  OD14, OD15 and OD16 are decided (2026-12-22). Phase H is the current engineering work.
+  Earlier phases Q, R, T, L, X and P stay on this file as the record of what shipped or is
+  still open; they are not the current build order.
 
 how_agents_use_this_file:
   - "Read AGENTS.md first. This file says what to build and in what order. AGENTS.md says how."
@@ -126,8 +127,146 @@ owner_decisions:
     blocks: [T7]
     recommendation: "Decide before v0.3.0 so the release notes can state the answers."
     status: DECIDED
+  - id: OD14
+    question: "Split D-097: keep open-first publication for public academic and community benchmarks, and add a private 7-day heads-up for commercial-vendor benchmarks and RL environments?"
+    decide_by: "2026-12-22"
+    blocks: [L2, L3, L4, L5]
+    recommendation: >
+      Keep open-first for SWE-bench, EvalPlus, Terminal-Bench and similar public academic or
+      community sets. For commercial vendors, send a private 7-day heads-up with reproducible
+      evidence before public disclosure or promotion. Hold further public promotion of the
+      Datacurve DeepSWE findings pending owner sign-off. Keep the ledger schema unchanged.
+    status: DECIDED
+  - id: OD15
+    question: "Make language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript) the #1 engineering priority for v0.3.1 / v0.4.0, ahead of new Python-only checks, and include the DeepSWE Harbor fixes (C007 sitecustomize.py false positives and the 5 MiB loader cap)?"
+    decide_by: "2026-12-22"
+    blocks: [H1, H2, H3, H4]
+    recommendation: >
+      Approve. The DeepSWE audit live-checked 16 of 113 tasks; 79 of 113 are Go, TypeScript,
+      Rust or JavaScript. Python-only live checks skip about 70% of that set. New Python-only
+      checks wait until Harbor tasks in those languages can be audited.
+    status: DECIDED
+  - id: OD16
+    question: "Record the next commercial and distribution milestones: paid pilot audits with RL-environment / eval builders, a Manifest / Harbor Hub QA integration pitch after language-agnostic Harbor checks land, and a paid hosted / batch tier while the core CLI stays Apache-2.0 and free?"
+    decide_by: "2026-12-22"
+    blocks: [H5, H6, H7]
+    recommendation: >
+      Record them as owner-directed next steps. Agents do not contact Manifest, Harbor
+      maintainers, or prospective customers. Prices and customer names stay in the private
+      ops repository.
+    status: DECIDED
 
 phases:
+  - id: H
+    name: Language-agnostic Harbor QA
+    window: "2026-12-22 onward, v0.3.1 / v0.4.0"
+    why: >
+      Harbor tasks are not Python-only. On Datacurve DeepSWE (113 Harbor v1.1 tasks:
+      typescript 35, go 34, python 34, rust 5, javascript 5) the Python-only live path
+      skipped about 70% of the set. Language-agnostic Harbor support is the #1 engineering
+      priority for v0.3.1 / v0.4.0, ahead of adding new Python-only checks (OD15).
+    status: TODO
+    milestones:
+      - id: H1
+        title: "Language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript)"
+        owner: both
+        needs_decision: [OD15]
+        description: >
+          Audit Harbor tasks whose gold, tests, or verifier are Go, TypeScript, Rust, or
+          JavaScript, not only Python. This is the #1 engineering priority for v0.3.1 /
+          v0.4.0. Do not add new Python-only checks until this milestone can run those
+          Harbor languages. Isolation flags stay unchanged unless the owner approves a
+          change.
+        acceptance:
+          - "a Harbor task in each of Go, TypeScript, Rust, and JavaScript can be loaded and audited, or the skip reason is a typed error that names the language or missing piece"
+          - "Python Harbor tasks keep their current results on the existing fixtures"
+          - "planted-defect fixture, clean control, unit tests, and bench update for any check whose output changes (AGENTS.md rule 5)"
+          - "docs/STATUS.md records a local run on a public Harbor set that includes non-Python tasks, with coverage and skip reasons"
+        status: TODO
+      - id: H2
+        title: "C007 sitecustomize.py false positives on Harbor audits"
+        owner: agent
+        needs_decision: [OD15]
+        depends_on: [H1]
+        description: >
+          The DeepSWE audit recorded 5 C007 sitecustomize-hook findings that were false
+          positives caused by the local Harbor audit wrapper. DeepSWE's reward.json stayed 0.
+          Fix the false positives without weakening a true sitecustomize finding on a
+          Python task whose work directory is on PYTHONPATH.
+        acceptance:
+          - "the DeepSWE Harbor-wrapper shape no longer reports those sitecustomize-hook false positives"
+          - "bench task hack-sitecustomize still reports sitecustomize-hook"
+          - "planted-defect fixture, clean control, unit test, and bench update (AGENTS.md rule 5)"
+        status: TODO
+      - id: H3
+        title: "5 MiB loader cap for Harbor tasks"
+        owner: both
+        needs_decision: [OD15]
+        description: >
+          The DeepSWE static scan blocked 1 of 113 tasks on the 5 MiB file cap
+          (MAX_FILE_BYTES in src/aethens/adapters/task_loader.py). Terminal-Bench 2 coverage
+          also skips tasks that ship files over 5 MiB. Raise or special-case the cap for
+          Harbor loads only after the owner confirms the new limit. Changing the default
+          aethens-task/v1 cap is a threshold change and needs that approval.
+        acceptance:
+          - "the previously blocked DeepSWE task can be loaded, or STATUS.md records why the owner kept the cap"
+          - "a file over the new Harbor limit still raises OversizedFileError"
+          - "the default aethens-task/v1 5 MiB cap stays unless the owner records a new limit"
+        status: TODO
+      - id: H4
+        title: "Release v0.3.1 or v0.4.0 with language-agnostic Harbor QA"
+        owner: owner
+        depends_on: [H1, H2, H3]
+        description: >
+          The agent prepares RELEASE_NOTES.md and the CHANGELOG section. The owner tags
+          and publishes (AGENTS.md protocol). Version number is the owner's choice:
+          v0.3.1 if the change is a patch on 0.3.0, v0.4.0 if Harbor language support is
+          treated as a minor release.
+        acceptance:
+          - "pip install aethens gives the tagged version and the Action example pins that tag"
+        status: TODO
+      - id: H5
+        title: "Paid pilot audits with RL-environment / eval builders"
+        owner: owner
+        needs_decision: [OD16]
+        description: >
+          Owner-directed commercial milestone: 3 paid pilot audits ($1k-$10k) with
+          RL-environment / eval builders within 60-90 days of 2026-12-22. Agents do
+          not contact prospects. Customer names stay out of this file. No run on
+          someone else's private tasks before P1.
+        acceptance:
+          - "the owner records progress in the ops repository; this public file names no customer and no price"
+        status: TODO
+      - id: H6
+        title: "Manifest / Harbor Hub QA integration pitch"
+        owner: owner
+        needs_decision: [OD16]
+        depends_on: [H1]
+        description: >
+          Once language-agnostic Harbor checks land, the owner may pitch Aethens as
+          execution-based QA beside Harbor Hub. Manifest launched Harbor Hub on
+          15 Dec 2026 (public sources in docs/COMPETITIVE.md). Agents write any
+          technical note the owner asks for. Agents never contact Manifest or Harbor
+          maintainers (AGENTS.md rule 12).
+        acceptance:
+          - "H1 acceptance has passed"
+          - "any public claim about Harbor Hub matches a cited public source"
+        status: TODO
+      - id: H7
+        title: "Paid hosted / batch tier"
+        owner: owner
+        needs_decision: [OD16]
+        description: >
+          Owner-directed later product: hosted batch audits, LLM-generated adversarial or
+          wrong solutions, and human-verified signed audit reports. The core CLI stays
+          Apache-2.0 and free. LLM candidate generation and hosted anything stay unbuilt
+          in this repository until a later milestone starts that work. Every finding is
+          still confirmed by running it (AGENTS.md rule 3).
+        acceptance:
+          - "the core CLI remains Apache-2.0"
+          - "no hosted service is added to this repository in H1-H4"
+        status: TODO
+
   - id: Q
     name: Unblock the queue
     window: "2026-12-18 to 2026-12-23"
@@ -405,7 +544,8 @@ phases:
         description: >
           Run with the summary. Unverified findings go only to audits/private/. The agent drafts
           per-instance evidence. The owner verifies every finding by hand. Confirmed, live-verified
-          true positives may be published, then the owner notifies maintainers (docs/DISCLOSURE.md).
+          true positives follow docs/DISCLOSURE.md (OD14): open-first on public academic and
+          community benchmarks, with a private 7-day heads-up first for commercial vendors.
         acceptance:
           - "audits/private/swebench-verified/ holds the summary, the evidence and a notice draft"
           - "the owner's verification is recorded per finding (verified, rejected or unsure)"
@@ -590,14 +730,14 @@ completed:
 deferred_until_evidence:
   - "hosted platform and cloud engine (trigger C)"
   - "LLM candidate generation, bring your own key, with a cost cap (trigger D)"
-  - "languages other than Python (trigger D)"
+  - "languages other than Python, except Harbor-task Go, TypeScript, Rust, and JavaScript unlocked by OD15 (trigger D for the rest)"
   - "adapters for verifiers, inspect_evals, OpenEnv and Gymnasium (trigger D)"
   - "dashboards (trigger B, self-hosted, only on request)"
   - "aethens-shield runtime guardrails (only when users ask for it)"
   - "hardware and electronics verification"
 
 risks:
-  - "Competitors ship similar probes (rlgate, BenchJack, Assay). The answer is measured accuracy, real-task coverage and the Ledger, not more probe families."
+  - "Competitors ship similar probes (rlgate, BenchJack, Assay) and, in December 2026, Manifest launched Harbor Hub while Patronus AI published Envil. The answer is verified real-world findings, language-agnostic Harbor QA, and repeat customer trust, not more probe families (docs/COMPETITIVE.md)."
   - "Owner review is the bottleneck. Agents collect questions under 'Decisions needed' in docs/STATUS.md and keep working on unblocked milestones. The owner clears that list once a week."
   - "SWE-bench and Harbor runs need a lot of disk and CPU. Sample first (OD9)."
   - "Running other people's code is a real attack surface. No run on someone else's private tasks before P1."
