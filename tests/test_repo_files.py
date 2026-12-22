@@ -171,6 +171,19 @@ def test_readme_does_not_overclaim() -> None:
     assert "known misses" in text
 
 
+def test_action_installs_with_isolated_pip_and_caps_the_summary() -> None:
+    action = _yaml(REPO / "action.yml")
+    install = next(s for s in action["runs"]["steps"] if "pip install" in s.get("run", ""))
+    assert "python -I -m pip" in install["run"]
+    pull = next(s for s in action["runs"]["steps"] if "docker pull" in s.get("run", ""))
+    assert "set -f" in pull["run"]
+    audit = next(s for s in action["runs"]["steps"] if s.get("id") == "audit")
+    script = audit["run"]
+    assert "rm -f -- aethens-report.md" in script
+    assert 'audit -- "$AETHENS_PATH"' in script
+    assert "head -c 1048576 aethens-report.md" in script
+
+
 def test_action_audit_step_survives_findings_exit_code() -> None:
     # GitHub runs `shell: bash` with -e; without `set +e` a findings exit (1) would abort the step
     # before the report reaches the job summary and the exit-code output.
