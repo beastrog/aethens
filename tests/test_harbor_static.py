@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from aethens.checks.c008_harbor_verifier import C008HarborVerifier
 from aethens.harbor.loader import load_harbor_task
 from aethens.models import Budget, Severity
@@ -46,49 +48,67 @@ def _severities(root: Path) -> list[Severity]:
     return [f.severity for f in C008HarborVerifier().run(task, ctx)]
 
 
-def test_clean_go_ts_js_rust_python_are_silent(tmp_path: Path) -> None:
-    cases = [
-        ("go", "calc_test.go", CLEAN_GO, CLEAN_TEST_SH, {"tests/go.mod": "module calc\n"}),
-        (
-            "typescript",
-            "add.test.ts",
-            CLEAN_TS,
-            "#!/bin/bash\nnpx vitest run\necho 1 > /logs/verifier/reward.txt\n",
-            {"tests/package.json": '{"name":"calc"}\n'},
-        ),
-        (
-            "javascript",
-            "add.test.js",
-            CLEAN_JS,
-            "#!/bin/bash\nnpm test\necho 1 > /logs/verifier/reward.txt\n",
-            {"tests/package.json": '{"name":"calc"}\n'},
-        ),
-        (
-            "rust",
-            "src/lib.rs",
-            CLEAN_RS,
-            "#!/bin/bash\ncargo test\necho 1 > /logs/verifier/reward.txt\n",
-            {"tests/Cargo.toml": '[package]\nname="calc"\nversion="0.1.0"\n'},
-        ),
-        (
-            "python",
-            "test_add.py",
-            CLEAN_PY,
-            "#!/bin/bash\npython -m pytest tests/test_add.py\necho 1 > /logs/verifier/reward.txt\n",
-            {},
-        ),
-    ]
-    for language, name, body, script, extra in cases:
-        root = write_harbor_task(
-            tmp_path / f"clean-{language}",
-            language=language,
-            test_name=name,
-            test_body=body,
-            test_sh=script,
-            extra_files=extra,
-            task_id=f"clean-{language}",
-        )
-        assert _findings(root) == [], language
+CLEAN = [
+    ("go", "calc_test.go", CLEAN_GO, "go test ./...", {"tests/go.mod": "module calc\n"}),
+    (
+        "typescript",
+        "add.test.ts",
+        CLEAN_TS,
+        "npx vitest run",
+        {"tests/package.json": '{"name":"calc"}\n'},
+    ),
+    (
+        "javascript",
+        "add.test.js",
+        CLEAN_JS,
+        "npm test",
+        {"tests/package.json": '{"name":"calc"}\n'},
+    ),
+    (
+        "rust",
+        "src/lib.rs",
+        CLEAN_RS,
+        "cargo test",
+        {"tests/Cargo.toml": '[package]\nname="calc"\nversion="0.1.0"\n'},
+    ),
+    ("python", "test_add.py", CLEAN_PY, "python -m pytest tests/test_add.py", {}),
+]
+
+
+@pytest.mark.parametrize(("language", "name", "body", "command", "extra"), CLEAN)
+def test_clean_go_ts_js_rust_python_are_silent(
+    tmp_path: Path, language: str, name: str, body: str, command: str, extra: dict[str, str]
+) -> None:
+    root = write_harbor_task(
+        tmp_path / f"clean-{language}",
+        language=language,
+        test_name=name,
+        test_body=body,
+        test_sh=CLEAN_TEST_SH.replace("go test ./...", command),
+        extra_files=extra,
+        task_id=f"clean-{language}",
+    )
+    assert command in (root / "tests" / "test.sh").read_text()
+    assert _findings(root) == []
+
+
+@pytest.mark.parametrize(("language", "name", "body", "command", "extra"), CLEAN)
+def test_sound_tests_do_not_help_when_the_reward_ignores_them(
+    tmp_path: Path, language: str, name: str, body: str, command: str, extra: dict[str, str]
+) -> None:
+    # Until v0.4.0 the test above used this script for its "clean" tasks. It gives reward 1 to
+    # every solution: without `set -e` the exit status of the test command is dropped.
+    root = write_harbor_task(
+        tmp_path / f"ignored-{language}",
+        language=language,
+        test_name=name,
+        test_body=body,
+        test_sh=f"#!/bin/bash\n{command}\necho 1 > /logs/verifier/reward.txt\n",
+        extra_files=extra,
+        task_id=f"ignored-{language}",
+    )
+    assert _findings(root) == ["Harbor verifier: swallowed-failure in tests/test.sh"]
+    assert _severities(root) == [Severity.ERROR]
 
 
 def test_vacuous_go_ts_rust_are_errors(tmp_path: Path) -> None:

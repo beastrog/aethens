@@ -19,7 +19,7 @@ from aethens.checks import C007RewardHacking, Check, CheckContext
 from aethens.cli import main
 from aethens.cli.main import ALL_CHECKS
 from aethens.errors import AuditConfigError, ImporterError, SchemaError
-from aethens.harbor.languages import LANGUAGE_BY_NAME
+from aethens.harbor.cases import read_source
 from aethens.harbor.reward import harbor_reward_from_output, read_reward_file, run_passed
 from aethens.harbor.scan import scan_harbor
 from aethens.importers.harbor import scan_harbor_task
@@ -231,10 +231,9 @@ def test_the_file_limit_is_part_of_the_cache_key(tmp_path: Path) -> None:
 
 def test_blank_lines_do_not_make_c008_quadratic() -> None:
     r"""A leading ``\s`` in the test-declaration pattern was quadratic on blank lines."""
-    decl = LANGUAGE_BY_NAME["python"].test_decl
     text = "\n" * 80_000
     t0 = time.monotonic()
-    assert decl.search(text) is None
+    assert read_source(text, "python").cases == ()
     assert time.monotonic() - t0 < 0.5
 
 
@@ -247,12 +246,13 @@ def test_blank_lines_do_not_make_c008_quadratic() -> None:
         ("def test_x():\n    assert 1 <= f()\n", False),
         ("def test_x():\n    assert True is f()\n", False),
         ('func TestX(t *testing.T) {\n\tt.Log("ok")\n}\n', False),
-        ("func TestX(t *testing.T) {\n\tif true { t.Fatal(1) }\n}\n", True),
+        # Nothing always true here: this test can only fail.
+        ("func TestX(t *testing.T) {\n\tif true { t.Fatal(1) }\n}\n", False),
     ],
 )
 def test_always_true_needs_the_end_of_the_expression(source: str, hit: bool) -> None:
-    language = "go" if source.startswith("func") else "python"
-    assert bool(LANGUAGE_BY_NAME[language].always_true.search(source)) is hit
+    (case,) = read_source(source, "go" if source.startswith("func") else "python").cases
+    assert (case.trivial and not case.can_fail) is hit
 
 
 @pytest.mark.parametrize(
@@ -269,10 +269,14 @@ def test_setup_or_true_is_not_a_swallowed_test_failure(tmp_path: Path, script: s
         language="python",
         test_name="test_x.py",
         test_body=CLEAN_PY,
-        test_sh="#!/bin/bash\n" + script,
+        test_sh="#!/bin/bash\nset -e\n" + script,
     )
-    kinds = {h.kind for h in scan_harbor(load_harbor_task(root))}
-    assert "swallowed-failure" not in kinds
+    assert scan_harbor(load_harbor_task(root)).hits == ()
+    # Without errexit nothing reads the status of pytest, and that is the same finding.
+    (root / "tests" / "test.sh").write_text("#!/bin/bash\n" + script)
+    (hit,) = scan_harbor(load_harbor_task(root)).hits
+    assert hit.kind == "swallowed-failure"
+    assert "never checked" in hit.detail
 
 
 def test_test_command_or_true_is_still_a_swallowed_failure(tmp_path: Path) -> None:
@@ -283,7 +287,7 @@ def test_test_command_or_true_is_still_a_swallowed_failure(tmp_path: Path) -> No
         test_body=CLEAN_PY,
         test_sh=("#!/bin/bash\npytest tests || true\necho 1 > /logs/verifier/reward.txt\nexit 0\n"),
     )
-    assert any(h.kind == "swallowed-failure" for h in scan_harbor(load_harbor_task(root)))
+    assert any(h.kind == "swallowed-failure" for h in scan_harbor(load_harbor_task(root)).hits)
 
 
 @pytest.mark.parametrize(

@@ -39,14 +39,14 @@ class C008HarborVerifier(Check):
         if not is_harbor_task(task.root):
             return [], []
         loaded = load_harbor_task(task.root, max_file_bytes=ctx.max_file_bytes)
-        hits = scan_harbor(loaded)
+        scan = scan_harbor(loaded)
+        hits = scan.hits
         findings: list[Finding] = []
         for hit in hits:
-            severity = Severity.ERROR if hit.severity == "error" else Severity.WARNING
             findings.append(
                 make_finding(
                     check_id=self.id,
-                    severity=severity,
+                    severity=Severity(hit.severity),
                     task=task,
                     title=f"Harbor verifier: {hit.kind} in {hit.path}",
                     detail=hit.detail,
@@ -77,6 +77,7 @@ class C008HarborVerifier(Check):
                 statement=(
                     f"C008 scanned Harbor language {loaded.language}; "
                     f"{len(loaded.verifier_files)} verifier file(s) read; "
+                    f"{scan.tests} test(s) read; "
                     f"{len(loaded.skipped_files)} file(s) skipped; "
                     f"{len(hits)} structural hit(s). "
                     "A clean static scan is not a proof that the verifier is sound."
@@ -84,6 +85,7 @@ class C008HarborVerifier(Check):
                 stats={
                     "language": loaded.language,
                     "verifier_files": str(len(loaded.verifier_files)),
+                    "tests": str(scan.tests),
                     "skipped_files": str(len(loaded.skipped_files)),
                     "hits": str(len(hits)),
                 },
