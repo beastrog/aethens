@@ -194,9 +194,14 @@ def test_slower_task_does_not_jump_the_report_queue() -> None:
 
 
 def test_failed_task_is_not_cached_and_a_finished_sibling_is(tmp_path: Path) -> None:
+    sibling_started = threading.Event()
+
     def decide(spec: RunSpec, _i: int) -> RunResult:
         if spec.layers[0][0].parent.name == "add-two":
+            # A task that has not started when another one fails is not run at all.
+            assert sibling_started.wait(30)
             raise RunnerError("boom")
+        sibling_started.set()
         time.sleep(0.05)
         return _starter_fails(spec, _i)
 
