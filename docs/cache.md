@@ -32,7 +32,8 @@ The cache stores one result per finished task. The key is the sha256 of a canoni
   run on the host even when the verifier runs in Docker)
 - a sha256 of the installed package's `.py` files (the version string is still `0.1.0.dev0`
   across behaviour changes, so the source hash is what actually invalidates a dev build)
-- budget, seed, whether the run is `--unsafe-local`, runner mode (`docker` or `local`)
+- budget, seed, whether the run is `--unsafe-local`, runner mode (`docker`, `docker-harbor` or
+  `local`), and the file size cap (`--max-file-bytes`)
 - the checks in order, plus each check's `cache_config()` (C004 records
   `filter_equivalent`)
 - an environment fingerprint
@@ -63,7 +64,9 @@ be combined.
 Entries are JSON files in an internal `aethens-cache/v1` layout. That layout is not the report.
 A corrupt or mismatched entry is ignored and the task is run again; the new result overwrites it.
 A result that cannot be stored stays in the report, and the CLI prints a warning on stderr. That
-happens when the disk is full, or when the files of the task changed while its checks ran.
+happens when the disk is full, when the files of the task changed while its checks ran, or when they
+add up to more than 1 GiB: such a task is not hashed, so a sparse file that claims terabytes cannot
+stall the audit.
 Repro commands are rebuilt on a hit so they match the current working directory.
 
 `make bench` does not use this cache. The regression gate always re-executes.
@@ -78,8 +81,8 @@ interrupt is delivered to the whole process group, so a verifier can die with `K
 and look like a real failure. The next command runs that task again.
 
 Tasks that have not started are cancelled. The verifier runs in progress are stopped: each
-container is killed and removed, and each working copy is deleted, before the command exits. A
-`SIGKILL` of the whole process can still leak a container, which was already true.
+container is killed and removed, and each working copy is deleted, before the command exits. After a
+`SIGKILL` of the Aethens process, a helper process does the removal (D-099).
 
 `started_at` and `duration_s` in the report are the wall clock of this command. A fully cached
 run is short even though the evidence was collected earlier. The report does not list cache hits;

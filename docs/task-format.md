@@ -31,7 +31,8 @@ my-task/
 | `timeout_s` | no | integer | wall-clock limit per verifier run, 1 to 3600, default 60 |
 | `gold` | yes | path | directory |
 
-Unknown keys and duplicate keys are errors. Paths must be relative, must not contain `..`, and must
+Unknown keys and duplicate keys are errors. The file may hold at most 256 KiB, and so may a label
+sidecar. Paths must be relative, must not contain `..`, and must
 resolve inside the task directory. The runner profile is not a task.yaml field: `profile`,
 `runner`, `runner_profile`, and `harbor` are rejected. Select the opt-in harbor profile only
 with `aethens audit --profile harbor`.
@@ -61,7 +62,7 @@ note: optional free text
 | error | when |
 |---|---|
 | `MissingFileError` | task.yaml, a path field, or a label sidecar is missing; a symlink dangles |
-| `SchemaError` | wrong schema, unknown or duplicate keys, wrong types, bad id or image, empty verifier, special files (FIFOs, devices) |
+| `SchemaError` | wrong schema, unknown or duplicate keys, wrong types, bad id or image, empty verifier, `task.yaml` or a label sidecar over 256 KiB, special files (FIFOs, devices), more than 100 directories inside each other |
 | `DuplicateIdError` | two tasks share an id, or two candidates share a name |
 | `UnsafePathError` | an absolute path or `..` in a path field |
 | `SymlinkEscapeError` | any symlink in the task directory (including task.yaml) resolves outside it |

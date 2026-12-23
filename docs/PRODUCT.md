@@ -97,8 +97,9 @@ disposable machine. A task file cannot select this profile.
 where the OS supports them, and a process group that is killed after the run.
 It is not a sandbox.
 
-Open items from the 27 Nov 2026 security review are not fixed: O1 (writes to
-`/work` have no size limit), O2 (a killed Aethens process can leave a container
-running), and O3 (docker exit code 125). They are stated in
-[review-2026-11-27.md](review-2026-11-27.md). How to report a vulnerability is
+Open items from the 27 Nov 2026 security review: O1 (writes to `/work` have no
+hard quota; a run that fills the disk is stopped), O2 (a killed Aethens process
+can leave a container running; a helper process removes it) and O3 (docker exit
+code 125) are reduced, not closed. They are stated in
+[SECURITY_MODEL.md](SECURITY_MODEL.md). How to report a vulnerability is
 [SECURITY.md](../SECURITY.md).

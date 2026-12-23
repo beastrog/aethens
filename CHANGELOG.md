@@ -4,7 +4,23 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+Second hardening pass before v0.4.0, on top of #83. Everything a task directory, a benchmark checkout or a container can control was treated as hostile. Each fix has a regression test.
+
+### Security
+- Runner: a run that fills the disk through `/work` is stopped (D-098), and a helper process removes containers and work directories when Aethens is killed with SIGKILL or by the OOM killer (D-099).
+- Resource exhaustion on the host before any container starts: a sparse `task.toml` or asset (a few KB on disk, 2 GB of memory), 1 MB of YAML, very large or deeply nested Python files in a gold solution, and patterns with quadratic time in C007 and C008. All are limited now (D-101).
+- A file name with a line break could put GitHub Actions workflow commands and forged messages into the job log, and text from a task could mention people when a Markdown report is posted as a comment. Both are taken apart now, and the Action turns workflow commands off while `aethens` runs (D-102).
+- Website workflow: the job that runs npm packages no longer holds the permissions to deploy the site or to request an identity token (D-104).
+- `aethens convert-tb2` no longer quotes a file outside the checkout in its log, and no longer keeps everything that `solve.sh` prints in memory (D-106).
+
+### Added
+- C008 reports a file or script that it could not follow as an info finding, `unread-verifier-file`.
+- C004 names the files of a gold solution that it could not search for mutants.
+
 ### Changed
+- C008 judges each test, and follows `tests/test.sh` instead of searching it for patterns: it no longer reports `|| true` in clean-up lines or `exit 0` after grading, and finds results that are lost in a pipeline or never read. Some errors are now warnings (D-100). **Changes C008's findings and severities; owner approval requested.**
+- C004 reports a surviving mutant in code that no test leads to. It used to be hidden as "probably an equivalent mutant" (D-105). **More C004 info findings; owner approval requested.**
+- New limits: 8 GiB and 1,000,000 files in `/work`; 256 KiB for `task.yaml`, `task.toml` and labels; 100 directories inside each other; 512 KiB per Python file that is probed; a task of more than 1 GiB is audited without the cache (D-098, D-101). **Agent-chosen limits; owner approval requested.**
 - Docs: `docs/DISCLOSURE.md` (D-097, OD14, 2026-12-22) keeps open-first publication for confirmed, live-verified findings on public academic and community benchmarks, and adds a private 7-day heads-up for commercial-vendor benchmarks and RL environments before public disclosure or promotion. Further public promotion of the Datacurve DeepSWE findings is held pending owner sign-off. The existing Ledger entry stays public so `ledger.py check` keeps passing.
 - Docs: `ROADMAP.yaml`, `docs/STATUS.md`, and `docs/PRODUCT.md` record language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript) as the #1 engineering priority for v0.3.1 / v0.4.0, including the DeepSWE Harbor fixes for C007 `sitecustomize.py` false positives and the 5 MiB loader cap (OD15). Next commercial and distribution milestones are recorded (OD16): 3 paid pilot audits ($1k–$10k) within 60–90 days, a Manifest / Harbor Hub QA pitch after language-agnostic Harbor checks land, and a paid hosted / batch tier while the core CLI stays Apache-2.0 and free.
 - Docs: `docs/COMPETITIVE.md` records the December 2026 landscape from public sources: Manifest's $60M seed and Harbor Hub launch (15 Dec 2026), rlgate's 76 rules with native Harbor and optional LLM `--deep-review`, and Patronus AI's Envil benchmark (336 tasks, 1,071 weaknesses, published 4 Dec 2026). Aethens' stated moat is verified real-world findings, language-agnostic Harbor QA, and repeat customer trust.
@@ -13,6 +29,15 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Site: `DOMAIN_LIVE` stays false in the committed tree so GitHub Pages remains the open-source CLI, docs, and ledger at `/aethens/`. `PUBLIC_DOMAIN_LIVE=true` or `DOMAIN_LIVE=true` at build time turns on the Vercel `aethens.dev` commercial surface at root `/`: product and deliverables sections, verifier-audit / retainer / custom enterprise starting anchors, the 5-day audit workflow, the 7-day deletion / isolated-execution / NDA trust block, a Team strip (Founder Ani Dey; undisclosed engineers for final audit review), public CTAs to `mailto:adey@aethens.dev` only (no Calendly), and inspect copy that includes C008. SEO for the live build adds Open Graph / Twitter cards, JSON-LD (`Organization`, `SoftwareApplication`, `Service`), canonical URLs, `sitemap.xml`, and `robots.txt`. The commercial build uses a carved obsidian / Aegean-cobalt architectural treatment and three committed monolith JPGs under `website/public/img/` (`hero-monolith`, `audit-chamber`, `vault-gate`), with dark-gradient fallbacks if a file is absent.
 
 - Docs: GitHub README and `docs/README.md` lead with the Split Gate mark, the 22 live-verified Public Findings Ledger findings, a 0.3.0 quickstart, and the `beastrog/aethens@v0.3.0` Action pin. View and visitor badges are removed. Bench and external-bench tables stay generated.
+
+### Fixed
+- `--profile harbor` for users other than root: the verifier could not write to `/work`, so a sound task got a confirmed C001 error (D-103). **Changes verdicts for those users; owner approval requested.**
+- A verifier script that only its owner may execute (mode 0744 or 0700) did not start when Aethens ran as root.
+- A stop signal that arrived while Docker was still creating a container could leave that container behind. Clean-up now waits for it, up to 5 seconds (D-099).
+- A mutant of a file that Python can parse but not print again ended the whole batch with an internal error in C004.
+- C003, C004, C006 and C007 delete each changed copy of a solution after its runs instead of keeping all of them until the check ends.
+- `gpus = inf` in a Harbor `task.toml` was an `OverflowError` in the importer's scan, and directories nested about 1,000 deep were a `RecursionError` on Python 3.11.
+- Python's warnings about the source of a task (`invalid escape sequence`) no longer fill stderr.
 
 ## [0.3.0] - 2026-12-20
 

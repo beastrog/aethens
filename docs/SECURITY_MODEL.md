@@ -115,7 +115,13 @@ the default sandbox:
   `Limits` in `src/aethens/runner/base.py`).
 - `--read-only` is omitted, so the container layer is writable
   (`DockerRunner.build_argv` when `self.profile == "harbor"`).
-- `--user` is `0:0` (`HARBOR_USER`, `DockerRunner._user`).
+- `--user` is `0:0` (`HARBOR_USER`, `DockerRunner._user`). This root has no
+  capabilities, so it cannot write to files of another user. Whenever the
+  container's user is not the owner of the copy in `/work`, `_open_up` makes that
+  copy writable for every user; its parent directory is private (mode `0700`).
+- Directories that the container's root leaves in `/work` cannot be deleted by a
+  normal user. `DockerRunner._give_back` then starts one more container with the
+  same image and flags that runs `chmod -R a+rwX /work`.
 - The image must already contain the verifier's dependencies. The runner
   does not install packages and does not enable the network to install them.
 - `tests/test_harbor_profile.py` (`test_harbor_profile_argv_root_writable_still_no_network`)
@@ -140,9 +146,13 @@ killed. The task default is 60 seconds and the maximum is 3600
   `tmp_root` defaults to `None`, so this is the process temporary directory
   (`TMPDIR` when set, otherwise the platform default). The copy lives in
   `work/` inside that directory. `build_workdir` in
-  `src/aethens/runner/workdir.py` copies each layer with `copy_tree` (links,
-  clashes and read-only trees are refused). The `finally` block deletes the
-  directory with `remove_tree` after the container removal attempt.
+  `src/aethens/runner/workdir.py` copies each layer with `copy_tree`: symlinks
+  are followed within limits, and cycles, links that multiply the content, and
+  layers that disagree about a file or directory are refused. The `finally` block
+  deletes the directory with `remove_tree` after the container removal attempt.
+- C003, C004, C006 and C007 also keep one changed copy of a solution per task in
+  progress, in a directory `aethens-overlay-*` next to it. It is deleted after
+  the runs that use it.
 - The container's `/work` is a bind mount of that `work/` directory. Writes
   there are writes to the host directory. See O1 below.
 - The container's `/tmp` is the tmpfs from `--tmpfs`. It is not a directory
@@ -162,14 +172,33 @@ killed. The task default is 60 seconds and the maximum is 3600
   stays on the machine.
 - The loader reads the task tree in place. `scan_tree` in
   `src/aethens/_tree.py` rejects a symlink that escapes the task directory, a
-  dangling symlink, a non-regular file, and a file larger than
-  `MAX_FILE_BYTES` (5 MiB). Harbor loading skips an oversized or binary file
-  and records the skip instead of failing the task; `--max-file-bytes` raises
-  the cap, with a 64 MiB ceiling. Report and summary text escape control,
-  invisible and bidirectional characters (`src/aethens/_text.py`).
+  dangling symlink, a non-regular file, more than 100 directories inside each
+  other, and a file larger than `MAX_FILE_BYTES` (5 MiB). Harbor loading skips an
+  oversized or binary file and records the skip instead of failing the task;
+  `--max-file-bytes` raises the cap, with a 64 MiB ceiling. `task.yaml`,
+  `task.toml` and label files have their own limit of 256 KiB. The limits are in
+  `src/aethens/limits.py`.
+- The cache key needs a hash of every file of the task. Files are hashed in blocks,
+  and a task of more than 1 GiB is audited without the cache.
 - Every image name the runner, loaders, cache and `convert-tb2` accept is
   checked with `valid_image` so a value docker could read as an option is
   refused.
+
+## What the Aethens process does with task content
+
+No task code runs in the Aethens process, but it does parse task files and print
+parts of them. Both are attack surfaces:
+
+- Python files are parsed with `ast` to build probes (C003, C004, C006, C007). A file
+  over 512 KiB, or one the parser or printer cannot take, gets no probes, and C004
+  names it. C008 reads Go, TypeScript, JavaScript, Rust, Python and `test.sh` with its
+  own readers (`src/aethens/harbor/`). They are written to need time that grows with
+  the size of the file, and `tests/test_linear_time.py` checks that with hostile input.
+- File names, test output and task ids end up on a terminal, in a CI log, in Markdown
+  and in a job summary. `src/aethens/_text.py` makes control, invisible and
+  bidirectional characters visible, escapes Markdown and HTML, marks every further
+  line of a message, and takes GitHub Actions workflow commands (`::error::`,
+  `##[group]`) and `@name` mentions apart with an invisible character.
 
 ## What leaves the machine
 
@@ -185,8 +214,9 @@ Two other entry points do use the network. They are not the audit sandbox.
    action's checkout with `python -I -m pip` (isolated mode so a workspace
    `pip.py` cannot run). That install can download dependencies. The audit
    step removes any prior `aethens-report.md`, runs `aethens audit -- PATH`,
-   and appends at most 1 MiB of that report to `GITHUB_STEP_SUMMARY`. GitHub
-   stores the job summary with the workflow run, so the report text leaves
+   and appends at most 1 MiB of that report to `GITHUB_STEP_SUMMARY`. While
+   `aethens` runs, the step turns workflow commands off (`::stop-commands::`).
+   GitHub stores the job summary with the workflow run, so the report text leaves
    the runner as part of that run. The audit process itself still uses
    `--pull never` and `--network none`. Image names from the `images` input
    are pulled with `set -f` so shell globbing cannot rewrite them.
@@ -198,7 +228,9 @@ Two other entry points do use the network. They are not the audit sandbox.
    `solve.sh` run as root with network. The same command later runs
    `docker build` from a Dockerfile that copies `ghcr.io/astral-sh/uv:0.9.5`
    and installs packages, which uses the network during the build. Output is
-   the directory the user passed, including `aethens-image/Dockerfile`.
+   the directory the user passed, including `aethens-image/Dockerfile`. A task
+   with a symlink out of its directory is not converted, and what is kept of
+   docker's output is capped.
 
 `--unsafe-local` also stays on the machine, but it is not isolated. See below.
 
@@ -219,13 +251,14 @@ timeout or not. `RLIMIT_AS` is not enforced on macOS (recorded in
 
 The security review dated 2026-11-27 is in
 [review-2026-11-27.md](review-2026-11-27.md). That review was done by the
-same agent that built the tool, so it is not an independent review. The open
-items below are not fixed. No later change in this tree closes them.
+same agent that built the tool, so it is not an independent review. The items
+below were open after it. O1 and O2 are reduced since D-098 and D-099, and O3 by
+the checks of `_require_agreement`. None of them is closed.
 
 | Id | Severity in that review | Status | What is true in the code now |
 |---|---|---|---|
-| O1 | high | not fixed | `/work` is a bind mount of a host temporary directory (`DockerRunner.build_argv` `--mount`, `DockerRunner.run`). The read-only root filesystem and the `/tmp` tmpfs size do not apply to it. A task can fill the disk that holds the temporary directory until `timeout_s` stops it. |
-| O2 | medium | not fixed | Cleanup runs in `DockerRunner.run`'s `finally`, which needs the process to still be alive. `SIGKILL` or the OOM killer skips that `finally`. A container left behind keeps running until its command exits. Containers are labelled `aethens.run=1`. `SECURITY.md` gives the removal command. |
+| O1 | high | reduced, not fixed | `/work` is a bind mount of a host temporary directory (`DockerRunner.build_argv` `--mount`, `DockerRunner.run`). The read-only root filesystem and the `/tmp` tmpfs size do not apply to it. `DiskGuard` (`src/aethens/runner/disk.py`) looks at it every 0.5 seconds and stops the run when it holds more than `Limits.work_mb` (8 GiB) or `Limits.work_files` (1,000,000 entries), or when less than 1 GiB is left on the filesystem and the run has used 256 MiB or more. This is a poll, not a quota: a fast writer passes the limit by what it writes in one interval, and a file that was deleted while it is open is only seen by the last rule. A disk with less than 1 GiB free when the run starts can still be filled. With `--profile harbor`, the writable container layer and image volumes are not counted, although the free-space rule sees them when they are on the same filesystem. |
+| O2 | medium | reduced, not fixed | Cleanup runs in `DockerRunner.run`'s `finally`, which needs the process to still be alive. For `SIGKILL` and the OOM killer, a small helper process (`src/aethens/runner/reaper.py`) sees its pipe close and removes the containers and work directories that are left. It cannot help when it is killed too, for example when a CI job kills the whole process tree or the machine stops, and it does not know the `aethens-overlay-*` directories. Containers are labelled `aethens.run=1`. `SECURITY.md` gives the removal command. |
 | O3 | low | partially mitigated; the review says the original case was not reproduced | If the container never started, `DockerRunner._execute` raises `ContainerStartError`. If it did start, the docker CLI's exit code is returned as the verifier result only when the container itself ended with the same code (`_require_agreement`). A daemon error of 125 while the verifier is still running is a tool error. A verifier that itself exits 125 still counts as a verifier failure (OD12). |
 
 Other limits, also current:
@@ -233,6 +266,11 @@ Other limits, also current:
 - Docker is not a perfect boundary against a kernel or daemon bug.
 - The command can use its full CPU, memory, pid, and time budget. That is
   inside the limits, not a bypass of them.
+- The verifier and the solution run in the same container, so a hostile solution
+  can print the marker lines that C004 and C005 read from that container's output.
+  It can change the verdict on its own task that way, and nothing else.
+- An unexpected error in one check ends the whole audit with exit code 2. It is
+  not contained to the task that caused it.
 - An image named in `task.yaml` is not inspected. `--pull never` only refuses
   to download one during the run.
 - Rootless Docker, Docker Desktop, and Podman are not covered by the tests

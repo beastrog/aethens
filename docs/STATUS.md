@@ -1,11 +1,28 @@
 # Status
 
-Last updated: 2026-12-22. Package version in this tree is 0.3.0. README install
+Last updated: 2026-12-23. Package version in this tree is 0.3.0. README install
 text on `main` says `pip install aethens` installs 0.3.0 and pins the Action at
-`v0.3.0`. This docs change does not create a tag, a GitHub Release, or a PyPI
+`v0.3.0`. This change does not create a tag, a GitHub Release, or a PyPI
 upload.
 
 ## This session
+- Second hardening pass before v0.4.0 (owner-requested, 2026-12-23), on branch
+  `fix/hardening-follow-up-v0.4.0`. It started from an adversarial audit of `a578650`.
+  #83 was merged while that audit ran and fixes many of the same problems with its own
+  helpers, so this branch is written on top of it and carries only what #83 left open.
+  Findings and reasons are D-098 to D-106; the list for users is in `CHANGELOG.md`. This
+  review was done by an agent, so it does not replace the independent review that OD10
+  asks for.
+  Local `AETHENS_REQUIRE_DOCKER=1 make check` on 2026-12-23, Python 3.13.18, Docker 29.10.1:
+  ruff, `mypy --strict` (166 files), 1,575 pytest passed and 21 skipped, bench 39 tasks, core
+  precision 1.0, recall 1.0 (21/21), 0 false positives, C007 130/130, no regression in the
+  external sample. That run was root's. The 21 tests need a normal user, and as one the whole
+  suite passes too (1,593 passed, 3 skipped without `uv`). The tests that need no Docker also
+  pass on Python 3.11 and 3.12. Each of 48 fixes was taken out once, and a test failed every
+  time. Docker Hub could not be reached, so `python:3.12-slim` was a local stand-in (CPython
+  3.12.13 on another root filesystem): hosted CI has to confirm the Docker results.
+
+## Previous session
 - Harbor language-agnostic static verifier support on branch
   `cursor/harbor-multilang-static-c638`. `aethens audit` loads a Harbor directory
   (`task.toml` + `tests/test.sh`) and runs C008, a static scan of Go, TypeScript,
@@ -27,6 +44,24 @@ upload.
 
 ## Decisions needed
 
+- Approvals for this pass (owner): D-098 (limits on `/work`), D-100 (C008 findings and
+  severities), D-101 (input limits), D-103 (`/work` is writable for the container's root
+  with `--profile harbor`) and D-105 (C004 reports changes in code that no test runs).
+  They change check semantics, severities, limits or runner behaviour, which AGENTS.md
+  reserves for the owner. Recommendation: approve; each has the reason next to it.
+- Released Actions (owner): v0.1.0 to v0.3.0 install with `python -m pip` in the checked-out
+  pull request, so a `pip.py` in it runs on the runner. #83 fixed that on `main`.
+  Recommendation: tag a fixed version soon and publish a GitHub security advisory that names
+  it. Agents do not create tags or advisories.
+- Changelog of #83 (owner): #83 left `CHANGELOG.md` alone on request and proposed the text in
+  the pull request. It is still missing, so the v0.4.0 notes would not mention those fixes.
+- OD10 (owner): O1 and O2 are reduced (D-098, D-099), not closed.
+- `pages.yml` (owner): look at its first run after the merge. The build job lost its write
+  permissions (D-104), and the workflow cannot be run on a branch. If it said that Pages is not
+  enabled, the site would not be deployed, without a failed job.
+- C008 has no planted-defect tasks in the bench (owner). Its sound and broken verifiers are in
+  `tests/test_harbor_cases.py`, `tests/test_harbor_shell.py` and `tests/test_harbor_static.py`, but
+  AGENTS.md rule 5 asks for a published precision and recall.
 - DeepSWE public promotion (owner): OD14 holds further public promotion of the
   Datacurve DeepSWE findings under the commercial-vendor 7-day heads-up policy,
   pending owner sign-off. The existing write-up and Ledger entry stay so
@@ -286,8 +321,8 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   engineering work is phase H in `ROADMAP.yaml`.
 - D-064 (what timeout_s measures, 60 s grace) and D-065 (C004 equivalent-mutant filter) were
   approved by the owner on 27 Nov 2026; no semantics approvals are pending.
-- Decide the open review items, above all O1 (no size limit on /work writes) and O2 (containers
-  outlive a SIGKILLed Aethens); see docs/review-2026-11-27.md.
+- Decide the open review items (OD10). O1 (/work writes) and O2 (containers that outlive a SIGKILLed
+  Aethens) are reduced since 2026-12-23, not closed; see docs/SECURITY_MODEL.md.
 - Decide whether the CLI default of `--jobs` (min(CPU count, 4), previously 1) should stay.
   Under load, C002's host-wall-time budget can stop sooner. That default was not changed in the
   review follow-up; it is flagged for the owner.
@@ -307,12 +342,15 @@ anyway, so this does not change task isolation). `docker run --rm hello-world` w
   something outside the package tree, would not invalidate. `--no-cache` is the escape hatch.
 - `--jobs` above 4 is unlimited on purpose. It can bring back the load-induced timeout problem
   D-064 fixed the measurement of; the grace and the isolation flags were not retuned.
-- Ctrl-C and SIGTERM cancel tasks that have not started. Tasks already in the pool finish their
-  remaining checks (so containers are still removed) and are not cached. That wait is the rest of
-  the task, not only the verifier run in progress. SIGKILL can still leak a container.
+- Ctrl-C, SIGTERM and SIGHUP stop the runs in progress and remove their containers. After SIGKILL,
+  a helper process does that (D-099). If it is killed too, a container can still leak.
 - Exit code 3 semantics (D-032) were confirmed by the owner on 2026-12-19 (OD12).
 - The external HumanEval bench is local only (not run in CI).
-- /work writes are not size-limited (review O1); a SIGKILLed Aethens leaves running containers (O2).
+- The limit on /work writes is a check twice per second, not a quota (review O1).
+- C008 reads five languages with its own readers, not with their compilers. What it cannot follow it
+  reports as not read. Its error rates on real Harbor tasks are not published.
+- An unexpected exception in one check still ends the whole audit with exit code 2, so that a crash
+  never looks like a clean result. Containing it per task needs a decision on how to report it.
 - C002 is statistical: a clean result means "flake rate below 0.25 at 95% confidence" at the default
   budget (0.05 at deep), assuming independent runs; rarer flakes can be missed.
 
@@ -399,6 +437,9 @@ X3 stays in review until the owner decides the Harbor contact question. The
 proposal and demo can merge without that contact.
 
 ## Not verified
+- This hardening on macOS, rootless Docker, Docker Desktop and Podman. The changed Action and
+  `pages.yml` have not run on GitHub; `tests/test_action.py` runs the Action's own steps in bash with
+  GitHub's flags.
 - Competitive claims in `docs/COMPETITIVE.md` for Manifest, rlgate, and Patronus Envil were read from public pages on 2026-12-22. Those tools were not run on Aethens inputs. rlgate's README states 76 rules, native Harbor support, and optional `--deep-review`; that count was not independently tallied from `docs/rules.md`.
 - Language-agnostic Harbor support, the C007 `sitecustomize.py` Harbor-wrapper fix, and any change to the 5 MiB loader cap are planned, not built, in this change.
 - T2 local SWE-bench Verified runs of the seven issue-733 pytest instances and of `sympy__sympy-14248`. Instance files stay out of git, and this session did not pull the `sweb.eval` images. Fixture and unit tests cover the probe shapes. A later T1/T2 local run should record C007 on each of the seven instances, including whether `sphinx-doc__sphinx-9711` is missed because its eval script invokes `tox`.

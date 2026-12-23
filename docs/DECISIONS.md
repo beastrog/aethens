@@ -525,6 +525,70 @@ branches (D-065 onwards).
   (`live_verified`, commit SHA, upstream harness, and image digests when the write-up
   records them). Check semantics, report schema, severities and isolation are
   unchanged.
+- D-098 (second hardening pass before v0.4.0, on top of #83, owner-requested 2026-12-23; so are
+  D-099 to D-106) A run that fills the disk is stopped (O1). `DiskGuard` looks at `/work` twice per
+  second and ends a run over 8 GiB or 1,000,000 files, or when the filesystem is nearly full (limits
+  agent-chosen). OD10 recommends a size-limited filesystem. That needs root on the host, or a
+  RAM-backed `/work` that a SWE-style repository does not fit in, so this is the part that works
+  everywhere, and O1 is reduced, not closed. C003, C004, C006 and C007 keep one changed copy of a
+  solution at a time instead of all of them. **Adds limits; no Docker flag changed; owner approval
+  requested.**
+- D-099 A helper process removes containers and copies when Aethens is killed (O2). It is started
+  with the first Docker run and does nothing after a normal end. OD10 recommends removing old
+  labelled containers at the next start; the helper acts at once, needs no next start, and never
+  touches a container of another run. Both can be had; OD10 stays open for the owner. After a signal,
+  the runner also waits up to 5 seconds for a container that the daemon is still creating: removing it
+  earlier finds nothing, and it was left behind. #83's own test for this moment failed once in a run
+  as a normal user, which is how it was found.
+- D-100 C008 reads tests, not lines. Test files are cut into tests after comments and strings are
+  removed, and a test is vacuous only when neither it nor a helper it calls can fail. `test.sh` is
+  parsed and followed with abstract values, and a finding means that the reward is a success whatever
+  the tests do. The line patterns flagged 27 of 45 sound verifiers written for this review and missed
+  33 of 42 broken ones (the cases were chosen to be hard, so these are not real-world rates); now 0
+  and 0. On 303 tasks of three public Harbor checkouts, read as data and not committed, the number of
+  findings fell from 129 to 10. The ones that went away and were looked at were wrong, for example
+  test files full of `assert.strictEqual` or `s.NoError` calls reported as having no assertion.
+  Severity: error when a whole file or the script checks nothing, warning when some tests of a file
+  do. What cannot be followed is the info finding `unread-verifier-file`. No new dependency: real
+  parsers for four languages (tree-sitter) would add compiled wheels to a tool whose only dependency
+  is PyYAML. **Changes C008's findings and severities; owner approval requested.**
+- D-101 Limits on what is read and parsed (all agent-chosen): `task.yaml`, `task.toml` and labels
+  256 KiB, 100 directories inside each other, 512 KiB per Python file that is probed, 10 MB of
+  generated source per search for mutants, and 1 GiB of task files for the cache key (a larger task is
+  audited without the cache). Before, a sparse `task.toml` of 1 GB took 2 GB of memory, 1 MB of YAML
+  8 seconds, and a 4 MB Python file in a gold solution 3.8 GB. A Python file that is over the limit
+  or not valid Python gets no mutants, and C004 names it. **Can reject a task that loaded before, and
+  can lower the number of mutants on very large files; owner approval requested.**
+- D-102 Text from a task cannot act on a CI log. The Actions runner obeys `::command::` at the start
+  of a line and `##[command]` anywhere, and a file name may hold a line break, so a task could add
+  annotations, mask words or forge a line that looks like one of ours. `_text.py` takes such commands
+  and `@name` mentions apart with an invisible character and marks every further line of a message.
+  JSON spells `##[` as `#\u0023[`, which is the same value. The Action also turns workflow commands off
+  while `aethens` runs. The report schema is unchanged.
+- D-103 With `--profile harbor`, the copy in `/work` is made writable for every user (its parent
+  directory is private), as the default profile already does when Aethens runs as root. Root in the
+  container has no capabilities, so for a normal host user it could not write to `/work`: a sound
+  verifier that writes a file there failed, and C001 reported a failing gold solution as a confirmed
+  error. The same task was clean for root. Directories that the container's root leaves there are
+  opened up by one more container with the same image and flags, because the host user cannot empty
+  them. A file that its owner may execute, everyone may, so `./run.sh` with mode 0744 starts when
+  Aethens runs as root. **Changes verdicts of such tasks; owner approval requested.**
+- D-104 `pages.yml` gives `pages: write` and `id-token: write` to the deploy job only. The build job
+  runs third-party npm code and keeps `contents: read` and `pages: read`. At the pinned commit,
+  configure-pages only reads the site's settings (`GET /repos/{owner}/{repo}/pages`), and GitHub
+  documents `Pages: read` for that call. Checked with actionlint and zizmor, not yet run on GitHub.
+- D-105 (fix to D-065, check semantics) C004's equivalence probe only counts inputs on which the gold
+  runs the changed code. The probe compares the functions that the tests call. When the change was in
+  a function that no test leads to, every comparison agreed, and the mutant was hidden with the
+  statement that it "behaved exactly like the gold". So the survivors that show untested code best
+  were the ones not reported. Such a survivor is now inconclusive, which D-065 reports. With several
+  tested functions, the inputs go to those that lead to the change. On the 164 HumanEval tasks (seed 0,
+  standard) nothing changes: the same 39 survivors are reported and the same 51 are hidden, because
+  each task has one tested function, so the external bench could not show this. **More C004 info
+  findings on solutions with untested functions; owner approval requested.**
+- D-106 `aethens convert-tb2` scans a task for symlinks out of its directory, special files and deep
+  nesting before it reads anything, caps `task.toml` and `test.sh`, and keeps the last 1 MiB of what a
+  docker command prints. `solve.sh` that prints without end filled the memory of the host.
 
 ## Owner decisions (roadmap v6)
 

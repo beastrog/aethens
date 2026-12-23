@@ -76,13 +76,27 @@ Static coverage is in [tb2-harbor-coverage.md](tb2-harbor-coverage.md).
 
 `aethens audit PATH` also accepts a Harbor task directory (`task.toml` and
 `tests/test.sh`) or a directory of such tasks. The default check is C008: a static
-read of `tests/test.sh`, language test files, and added lines in `tests/test.patch`.
-It reports vacuous tests, skipped or ignored tests, always-true assertions, and
-`test.sh` patterns that swallow a failure (`|| true` on a test command,
-unconditional `exit 0`). C008 does not run task code. Language detection uses
-`[metadata].language` when present, otherwise `test.sh` and file names. Oversized
-or binary files are skipped and named in C008 coverage; they do not fail the load.
-`--max-file-bytes` raises the per-file cap and is honoured by C008.
+read of `tests/test.sh`, language test files, and `tests/test.patch`. It does not
+run task code.
+
+- **Test files** (Python, Go, TypeScript, JavaScript, Rust) are read test by test,
+  with comments and strings taken out first. A test is *vacuous* when nothing in it,
+  and no helper it calls, can fail. C008 also names skipped tests and tests that only
+  make always-true assertions. When a whole file checks nothing, that is an error;
+  when some of its tests do, a warning. In `tests/test.patch` only tests that the patch
+  adds or changes are judged. Files under `testdata/`, `fixtures/` and `__fixtures__/`
+  are input for other tests, so they are not judged.
+- **`tests/test.sh`** is followed statement by statement. It is an error when the
+  reward is a success whatever the tests do: `pytest || true` before
+  `echo 1 > reward.txt`, a pipeline without `pipefail`, a status that is never read.
+  The same `|| true` in a clean-up line, or an `exit 0` after grading, is not a finding.
+- What C008 cannot follow (`eval`, a script it was not given, a file that is not valid
+  source or over the size limit) is an info finding, `unread-verifier-file`. It is never
+  counted as clean.
+
+Language detection uses `[metadata].language` when present, otherwise `test.sh` and
+file names. Oversized or binary files are skipped and named in C008 coverage; they do
+not fail the load. `--max-file-bytes` raises the per-file cap and is honoured by C008.
 
 A directory with `task.yaml` is an aethens-task/v1 task even when Harbor files are
 also present, and gets C001–C007 by default. C001–C007 refuse a Harbor-only

@@ -15,18 +15,25 @@ What Aethens does (src/aethens/runner/docker.py, tested in tests/test_runner_doc
   `--security-opt no-new-privileges`, a non-root user, and `--pull never`.
 - The container sees only a disposable copy of the task (starter, then the solution overlay, then the
   tests), mounted at `/work`. The original task directory is never mounted. Symlinks are copied as
-  plain files.
-- Containers are removed and copies deleted after timeouts, errors, Ctrl-C and SIGTERM (the CLI
-  turns SIGTERM into an exception so the runner's cleanup runs, and its message names any container
-  whose removal it could not confirm). If the Aethens process itself is killed with SIGKILL (or by the OOM killer), cleanup
-  cannot run: a running container then lives on until its verifier exits, which for a hung verifier
-  is never. Every Aethens container carries the label `aethens.run=1`; remove leftovers with
+  plain files, up to a limit.
+- Containers are removed and copies deleted after timeouts, errors, Ctrl-C, SIGTERM and SIGHUP. Runs
+  in progress are stopped at once, also with `--jobs`, and the CLI's message names any container whose
+  removal it could not confirm. If the Aethens process itself is killed with SIGKILL (or by the OOM
+  killer), a small helper process removes what is left. If that helper is killed as well, a container
+  lives on until its verifier exits, which for a hung verifier is never. Every Aethens container
+  carries the label `aethens.run=1`; remove leftovers with
   `docker ps -aq --filter label=aethens.run=1 | xargs -r docker rm -f`.
-- Output is capped (the last 64 KiB per stream are kept in memory).
-- The docker CLI is called with argument lists only; no shell. The task loader rejects symlinks that
+- Output is capped (the last 64 KiB per stream are kept in memory), and `--log-driver none` keeps the
+  daemon from writing it to a log file on the host.
+- A run that fills the disk is stopped: more than 8 GiB or 1,000,000 files in `/work`, or a nearly
+  full filesystem. This is checked twice per second, so it limits the damage; it is not a quota.
+- The docker CLI is called with argument lists only; no shell. The task loaders reject symlinks that
   leave the task directory, `..` and absolute paths, special files, oversized files, and image names
   or ids that could be read as command-line options.
-- The host environment is not passed into containers.
+- The host environment is not passed into containers, and neither are the proxy settings that the
+  docker CLI would copy from its configuration file.
+- Text from a task (file names, test output) is escaped before it reaches a terminal, a CI log or a
+  Markdown report, so it cannot hide findings or issue GitHub Actions workflow commands.
 
 ## Harbor profile
 
@@ -47,14 +54,16 @@ What it does not protect against:
   hostile inputs, run Aethens in a disposable VM.
 - The opt-in harbor profile, which runs as root with a writable container layer.
 - Resource use within the limits (for example a task that burns its full CPU and time budget).
-- Disk use in `/work`. The disposable copy is a bind mount of a host directory, so writes there are
-  not limited by the read-only root filesystem or the `/tmp` size limit: a task can fill the disk
-  that holds your temporary directory for as long as its timeout allows. Point `TMPDIR` at a
-  dedicated, size-limited filesystem when auditing untrusted tasks.
+- Bursts of disk use in `/work`. The disposable copy is a bind mount of a host directory, so writes
+  there are not limited by the read-only root filesystem or the `/tmp` size limit, only by the check
+  described above. For a hard limit, point `TMPDIR` at a dedicated, size-limited filesystem.
 - `--unsafe-local` mode, which runs code directly on your machine with only a scrubbed environment,
   rlimits and timeouts. It offers no isolation and is for trusted code only.
 - Malicious Docker images named in `task.yaml`. Aethens never pulls images during a run, but whatever
   image you pulled is what runs.
+- `python -m aethens` started inside an untrusted checkout. Python then looks for modules in the
+  current directory first, so a file named `yaml.py` there runs on your machine. Use the `aethens`
+  command, which does not do that, or `python -P -m aethens`.
 
 ## Reporting a vulnerability
 
