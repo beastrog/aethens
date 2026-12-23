@@ -6,8 +6,8 @@ finished in under a minute on the machine recorded in [STATUS.md](../STATUS.md).
 A full C001–C007 smoke audit of that same instance finished in about 35 seconds
 there. Image pulls dominate the clock on a slow network.
 
-Needs Python 3.11+, Docker, and a clone of this repository. Until `v0.3.0` is
-published, `pip install aethens` still serves 0.2.0, which does not include
+Needs Python 3.11+, Docker, and a clone of this repository. Until `v0.4.0` is
+published, `pip install aethens` still serves 0.3.0. Releases up to 0.3.0 do not include
 `aethens import`. Install from the clone.
 
 Importers never run task code and never use the network. Downloading an export

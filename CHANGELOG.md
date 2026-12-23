@@ -4,7 +4,25 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
-Second hardening pass before v0.4.0, on top of #83. Everything a task directory, a benchmark checkout or a container can control was treated as hostile. Each fix has a regression test.
+## [0.4.0] - 2026-12-23
+
+Package version 0.4.0. Not tagged and not published in this change. Until the maintainer publishes `v0.4.0`, `pip install aethens` still serves 0.3.0. D-098, D-100, D-101, D-103 and D-105 were approved by Ani Dey on 2026-12-23.
+
+### Added
+- Language-agnostic Harbor static verifier checks (#81). `aethens audit PATH` accepts a Harbor task (`task.toml` + `tests/test.sh`) or a directory of such tasks, in Go, TypeScript, JavaScript, Rust and Python. Harbor tasks default to the new static check C008, which never executes task code; aethens-task/v1 tasks still default to C001-C007. C008 reports vacuous tests, always-true assertions, skipped or disabled tests, swallowed failures in `tests/test.sh`, and added lines in `tests/test.patch`. A clean C008 result is not a proof that a verifier is sound.
+- Harbor loading skips an oversized or binary file, records the skip in C008 coverage, and continues. `--max-file-bytes` raises the 5 MiB cap (ceiling 64 MiB). aethens-task/v1 still rejects a file over the cap.
+- On a Harbor task whose `tests/test.sh` writes `reward.json` or `reward.txt`, C007 treats a run as passed only when that reward is greater than 0, so a `sitecustomize.py` hook that forces exit 0 is no longer a false pass (#81).
+
+### Security: first hardening pass (#83)
+- Action: `python -I -m pip`, so a planted `pip.py` in the audited checkout cannot run during install (C-2). Releases v0.1.0 to v0.3.0 are affected.
+- Sandbox: `--log-driver none`; empty proxy env; stricter image validation; safer workdir copy/cleanup; interrupt cancels in-flight runs; wait loop keeps polling until the container stops.
+- Harbor: refuse wrong check/format pairs; C008 honours `--max-file-bytes`; safer reward parse and static patterns; odd `task.toml` is SchemaError.
+- Action: isolated pip; safe image pulls; capped job summary; audit path after options behind `--`.
+- convert-tb2: no escaping symlinks; capped streamed `/app` copy; exit 2 on per-task errors.
+- CLI/report/importers: destination checks, text escaping, importer validation, large-summary stats.
+
+### Second hardening pass (#85)
+Everything a task directory, a benchmark checkout or a container can control was treated as hostile. Each fix has a regression test.
 
 ### Security
 - Runner: a run that fills the disk through `/work` is stopped (D-098), and a helper process removes containers and work directories when Aethens is killed with SIGKILL or by the OOM killer (D-099).
@@ -18,9 +36,9 @@ Second hardening pass before v0.4.0, on top of #83. Everything a task directory,
 - C004 names the files of a gold solution that it could not search for mutants.
 
 ### Changed
-- C008 judges each test, and follows `tests/test.sh` instead of searching it for patterns: it no longer reports `|| true` in clean-up lines or `exit 0` after grading, and finds results that are lost in a pipeline or never read. Some errors are now warnings (D-100). **Changes C008's findings and severities; owner approval requested.**
-- C004 reports a surviving mutant in code that no test leads to. It used to be hidden as "probably an equivalent mutant" (D-105). **More C004 info findings; owner approval requested.**
-- New limits: 8 GiB and 1,000,000 files in `/work`; 256 KiB for `task.yaml`, `task.toml` and labels; 100 directories inside each other; 512 KiB per Python file that is probed; a task of more than 1 GiB is audited without the cache (D-098, D-101). **Agent-chosen limits; owner approval requested.**
+- C008 judges each test, and follows `tests/test.sh` instead of searching it for patterns: it no longer reports `|| true` in clean-up lines or `exit 0` after grading, and finds results that are lost in a pipeline or never read. Some errors are now warnings (D-100). **Changes C008's findings and severities; approved by Ani Dey on 2026-12-23.**
+- C004 reports a surviving mutant in code that no test leads to. It used to be hidden as "probably an equivalent mutant" (D-105). **More C004 info findings; approved by Ani Dey on 2026-12-23.**
+- New limits: 8 GiB and 1,000,000 files in `/work`; 256 KiB for `task.yaml`, `task.toml` and labels; 100 directories inside each other; 512 KiB per Python file that is probed; a task of more than 1 GiB is audited without the cache (D-098, D-101). **Agent-chosen limits; approved by Ani Dey on 2026-12-23.**
 - Docs: `docs/DISCLOSURE.md` (D-097, OD14, 2026-12-22) keeps open-first publication for confirmed, live-verified findings on public academic and community benchmarks, and adds a private 7-day heads-up for commercial-vendor benchmarks and RL environments before public disclosure or promotion. Further public promotion of the Datacurve DeepSWE findings is held pending owner sign-off. The existing Ledger entry stays public so `ledger.py check` keeps passing.
 - Docs: `ROADMAP.yaml`, `docs/STATUS.md`, and `docs/PRODUCT.md` record language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript) as the #1 engineering priority for v0.3.1 / v0.4.0, including the DeepSWE Harbor fixes for C007 `sitecustomize.py` false positives and the 5 MiB loader cap (OD15). Next commercial and distribution milestones are recorded (OD16): 3 paid pilot audits ($1k–$10k) within 60–90 days, a Manifest / Harbor Hub QA pitch after language-agnostic Harbor checks land, and a paid hosted / batch tier while the core CLI stays Apache-2.0 and free.
 - Docs: `docs/COMPETITIVE.md` records the December 2026 landscape from public sources: Manifest's $60M seed and Harbor Hub launch (15 Dec 2026), rlgate's 76 rules with native Harbor and optional LLM `--deep-review`, and Patronus AI's Envil benchmark (336 tasks, 1,071 weaknesses, published 4 Dec 2026). Aethens' stated moat is verified real-world findings, language-agnostic Harbor QA, and repeat customer trust.
@@ -31,7 +49,7 @@ Second hardening pass before v0.4.0, on top of #83. Everything a task directory,
 - Docs: GitHub README and `docs/README.md` lead with the Split Gate mark, the 22 live-verified Public Findings Ledger findings, a 0.3.0 quickstart, and the `beastrog/aethens@v0.3.0` Action pin. View and visitor badges are removed. Bench and external-bench tables stay generated.
 
 ### Fixed
-- `--profile harbor` for users other than root: the verifier could not write to `/work`, so a sound task got a confirmed C001 error (D-103). **Changes verdicts for those users; owner approval requested.**
+- `--profile harbor` for users other than root: the verifier could not write to `/work`, so a sound task got a confirmed C001 error (D-103). **Changes verdicts for those users; approved by Ani Dey on 2026-12-23.**
 - A verifier script that only its owner may execute (mode 0744 or 0700) did not start when Aethens ran as root.
 - A stop signal that arrived while Docker was still creating a container could leave that container behind. Clean-up now waits for it, up to 5 seconds (D-099).
 - A mutant of a file that Python can parse but not print again ended the whole batch with an internal error in C004.

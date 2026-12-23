@@ -1,6 +1,6 @@
 {
   "schema": "aethens-external-bench/v1",
-  "tool_version": "0.3.0",
+  "tool_version": "0.4.0",
   "subset": "sample",
   "seed": 0,
   "budget": "standard",

@@ -531,8 +531,7 @@ branches (D-065 onwards).
   agent-chosen). OD10 recommends a size-limited filesystem. That needs root on the host, or a
   RAM-backed `/work` that a SWE-style repository does not fit in, so this is the part that works
   everywhere, and O1 is reduced, not closed. C003, C004, C006 and C007 keep one changed copy of a
-  solution at a time instead of all of them. **Adds limits; no Docker flag changed; owner approval
-  requested.**
+  solution at a time instead of all of them. **Adds limits; no Docker flag changed; approved by Ani Dey on 2026-12-23.**
 - D-099 A helper process removes containers and copies when Aethens is killed (O2). It is started
   with the first Docker run and does nothing after a normal end. OD10 recommends removing old
   labelled containers at the next start; the helper acts at once, needs no next start, and never
@@ -551,14 +550,14 @@ branches (D-065 onwards).
   Severity: error when a whole file or the script checks nothing, warning when some tests of a file
   do. What cannot be followed is the info finding `unread-verifier-file`. No new dependency: real
   parsers for four languages (tree-sitter) would add compiled wheels to a tool whose only dependency
-  is PyYAML. **Changes C008's findings and severities; owner approval requested.**
+  is PyYAML. **Changes C008's findings and severities; approved by Ani Dey on 2026-12-23.**
 - D-101 Limits on what is read and parsed (all agent-chosen): `task.yaml`, `task.toml` and labels
   256 KiB, 100 directories inside each other, 512 KiB per Python file that is probed, 10 MB of
   generated source per search for mutants, and 1 GiB of task files for the cache key (a larger task is
   audited without the cache). Before, a sparse `task.toml` of 1 GB took 2 GB of memory, 1 MB of YAML
   8 seconds, and a 4 MB Python file in a gold solution 3.8 GB. A Python file that is over the limit
   or not valid Python gets no mutants, and C004 names it. **Can reject a task that loaded before, and
-  can lower the number of mutants on very large files; owner approval requested.**
+  can lower the number of mutants on very large files; approved by Ani Dey on 2026-12-23.**
 - D-102 Text from a task cannot act on a CI log. The Actions runner obeys `::command::` at the start
   of a line and `##[command]` anywhere, and a file name may hold a line break, so a task could add
   annotations, mask words or forge a line that looks like one of ours. `_text.py` takes such commands
@@ -572,7 +571,7 @@ branches (D-065 onwards).
   error. The same task was clean for root. Directories that the container's root leaves there are
   opened up by one more container with the same image and flags, because the host user cannot empty
   them. A file that its owner may execute, everyone may, so `./run.sh` with mode 0744 starts when
-  Aethens runs as root. **Changes verdicts of such tasks; owner approval requested.**
+  Aethens runs as root. **Changes verdicts of such tasks; approved by Ani Dey on 2026-12-23.**
 - D-104 `pages.yml` gives `pages: write` and `id-token: write` to the deploy job only. The build job
   runs third-party npm code and keeps `contents: read` and `pages: read`. At the pinned commit,
   configure-pages only reads the site's settings (`GET /repos/{owner}/{repo}/pages`), and GitHub
@@ -585,7 +584,7 @@ branches (D-065 onwards).
   tested functions, the inputs go to those that lead to the change. On the 164 HumanEval tasks (seed 0,
   standard) nothing changes: the same 39 survivors are reported and the same 51 are hidden, because
   each task has one tested function, so the external bench could not show this. **More C004 info
-  findings on solutions with untested functions; owner approval requested.**
+  findings on solutions with untested functions; approved by Ani Dey on 2026-12-23.**
 - D-106 `aethens convert-tb2` scans a task for symlinks out of its directory, special files and deep
   nesting before it reads anything, caps `task.toml` and `test.sh`, and keeps the last 1 MiB of what a
   docker command prints. `solve.sh` that prints without end filled the memory of the host.

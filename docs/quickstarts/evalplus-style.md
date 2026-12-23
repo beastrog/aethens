@@ -6,8 +6,8 @@ BigCodeBench import works. The official evaluation image sets an ENTRYPOINT;
 the runner clears it with `--entrypoint ""` so the imported verifier command
 runs (see below).
 
-Needs Python 3.11+, Docker, and a clone of this repository. Until `v0.3.0` is
-published, `pip install aethens` still serves 0.2.0, which does not include
+Needs Python 3.11+, Docker, and a clone of this repository. Until `v0.4.0` is
+published, `pip install aethens` still serves 0.3.0. Releases up to 0.3.0 do not include
 `aethens import`.
 
 Importers never run task code and never use the network. Dataset download and

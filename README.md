@@ -14,7 +14,7 @@ Execution-based QA for AI eval verifiers and RL environments: it runs the tests 
 [![License](https://img.shields.io/badge/license-Apache--2.0-1f6feb.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](pyproject.toml)
 
-[Site](https://beastrog.github.io/aethens/) · [Ledger](https://beastrog.github.io/aethens/ledger/) · [Docs](docs/README.md) · [PyPI 0.3.0](https://pypi.org/project/aethens/0.3.0/)
+[Site](https://beastrog.github.io/aethens/) · [Ledger](https://beastrog.github.io/aethens/ledger/) · [Docs](docs/README.md) · [PyPI 0.4.0](https://pypi.org/project/aethens/0.4.0/)
 
 </div>
 
@@ -41,7 +41,7 @@ Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md). Poli
 
 ## Quickstart
 
-Needs Docker and Python 3.11+. `pip install aethens` installs [0.3.0](https://pypi.org/project/aethens/0.3.0/) from PyPI. The Git tag is [`v0.3.0`](https://github.com/beastrog/aethens/releases/tag/v0.3.0).
+Needs Docker and Python 3.11+. `pip install aethens` installs 0.4.0 from PyPI once the maintainer publishes the [`v0.4.0`](https://github.com/beastrog/aethens/releases/tag/v0.4.0) release. Until then it still serves 0.3.0.
 
 ```sh
 pip install aethens
@@ -51,13 +51,13 @@ cd aethens
 aethens audit bench/tasks/brokengold-offbyone --check C001 --seed 0 --budget smoke --format markdown
 ```
 
-That command exits 1. Captured output from aethens 0.3.0, seed 0, budget smoke:
+That command exits 1. Captured output from aethens 0.4.0, seed 0, budget smoke:
 
 ```text
 aethens: 1 task (0 from cache, 1 ran) jobs=4
 ## Aethens report
 
-Tool `aethens 0.3.0` · Budget: `smoke` · Seed: `0` · Checks run: C001 · Tasks: 1 · Duration: 1.1s
+Tool `aethens 0.4.0` · Budget: `smoke` · Seed: `0` · Checks run: C001 · Tasks: 1 · Duration: 1.1s
 
 **1 error, 0 warning, 0 info**
 
@@ -89,10 +89,10 @@ Importers for MBPP+, HumanEval+, BigCodeBench, SWE-bench, and mapped SWE-style J
 
 ## GitHub Action
 
-[Marketplace](https://github.com/marketplace/actions/aethens-audit), pin [`v0.3.0`](https://github.com/beastrog/aethens/releases/tag/v0.3.0):
+[Marketplace](https://github.com/marketplace/actions/aethens-audit), pin `v0.4.0` (the pin resolves after that tag exists):
 
 ```yaml
-- uses: beastrog/aethens@v0.3.0
+- uses: beastrog/aethens@v0.4.0
   with:
     path: path/to/tasks
     budget: standard
@@ -159,7 +159,7 @@ The bench is **self-authored**: small original tasks written for this project, w
 The tables below are generated from [`bench/results.json`](bench/results.json) in this repository, never typed by hand (aethens 0.3.0, seed 0, budget standard; local bench, 20 Dec 2026: 39 tasks, C007 130/130). They are not the `bench-results` artifact of [GitHub Actions run 45969249199](https://github.com/beastrog/aethens/actions/runs/45969249199) (`4d75c86`, 27 Nov 2026; 34 tasks, C007 116/116, tool 0.1.0.dev0). Core precision and recall were 1.0 on both runs.
 
 <!-- bench:start -->
-Generated from `bench/results.json` (aethens 0.3.0, seed 0, budget standard) by `bench/render_readme.py`.
+Generated from `bench/results.json` (aethens 0.4.0, seed 0, budget standard) by `bench/render_readme.py`.
 
 Bench: 39 self-authored tasks, 19 clean controls and 20 with planted defects.
 

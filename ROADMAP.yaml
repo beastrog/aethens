@@ -6,7 +6,7 @@ supersedes: >
   this file wins. Business, pricing, customers and sales live in the private ops repository
   (OPS_ROADMAP.yaml). This file never names customers, prices, or the owner's employers or clients.
 note: >
-  v0.3.0 is the current package version in this tree. The #1 engineering priority for v0.3.1 /
+  v0.4.0 is the current package version in this tree. The #1 engineering priority for v0.3.1 /
   v0.4.0 is language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript), ahead of adding
   new Python-only checks (OD15, 2026-12-22). That work also includes the two queued Harbor fixes
   from the DeepSWE audit: C007 sitecustomize.py false positives, and the 5 MiB loader cap.

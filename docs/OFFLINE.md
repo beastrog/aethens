@@ -57,8 +57,8 @@ python3 -m venv /tmp/aethens-prep
 /tmp/aethens-prep/bin/python -m pip install 'hatchling>=1.33'
 /tmp/aethens-prep/bin/python -m pip download 'PyYAML>=6.0.3,<7' -d wheelhouse --only-binary=:all:
 /tmp/aethens-prep/bin/python -m pip wheel . -w wheelhouse --no-deps
-# published release instead of a clone, after v0.3.0 is on PyPI:
-# /tmp/aethens-prep/bin/python -m pip download 'aethens==0.3.0' -d wheelhouse --no-deps --only-binary=:all:
+# published release instead of a clone, after v0.4.0 is on PyPI:
+# /tmp/aethens-prep/bin/python -m pip download 'aethens==0.4.0' -d wheelhouse --no-deps --only-binary=:all:
 
 docker pull python:3.12-slim
 mkdir -p images

@@ -1,11 +1,17 @@
 # Status
 
-Last updated: 2026-12-23. Package version in this tree is 0.3.0. README install
-text on `main` says `pip install aethens` installs 0.3.0 and pins the Action at
-`v0.3.0`. This change does not create a tag, a GitHub Release, or a PyPI
-upload.
+Last updated: 2026-12-23. Package version in this tree is 0.4.0. Not tagged and
+not published in this change. The current published release is still 0.3.0, and
+until `v0.4.0` is published, `pip install aethens` installs 0.3.0. This change
+does not create a tag, a GitHub Release, or a PyPI upload.
 
 ## This session
+- Release PR for 0.4.0. Package version is 0.4.0 in `pyproject.toml`,
+  `src/aethens/__init__.py`, and `uv.lock`. CHANGELOG has `[0.4.0] - 2026-12-23`.
+  README and Action examples pin `v0.4.0` and say PyPI still serves 0.3.0 until
+  the owner publishes. D-098, D-100, D-101, D-103 and D-105 are recorded as
+  approved by Ani Dey on 2026-12-23. This change does not create the tag, the
+  GitHub Release, or a PyPI upload.
 - Second hardening pass before v0.4.0 (owner-requested, 2026-12-23), on branch
   `fix/hardening-follow-up-v0.4.0`. It started from an adversarial audit of `a578650`.
   #83 was merged while that audit ran and fixes many of the same problems with its own
