@@ -44,10 +44,9 @@ const rows = [
     title: "Gold patches that omitted their own test hunks scored 0.",
     body: "Two confirmed true positives: onedump-dump-encryption-pipeline and expr-try-catch-errors. The gold patch updated tests that tests/test.patch left out.",
     harness: "DeepSWE Harbor tasks",
-    checks: DOMAIN_LIVE ? ["C001", "C008"] : ["C001"],
-    checkNote: DOMAIN_LIVE
-      ? "Related checks: C001 asks whether the gold solution passes. C008 is the Harbor static scan of verifier files. The published confirmation used the task verifier’s reward.json after the held-out test hunks were removed."
-      : "Related check: C001 asks whether the gold solution passes. The published confirmation used the task verifier’s reward.json after the held-out test hunks were removed.",
+    checks: ["C001", "C008"],
+    checkNote:
+      "Related checks: C001 asks whether the gold solution passes. C008 is the Harbor static scan of verifier files. The published confirmation used the task verifier’s reward.json after the held-out test hunks were removed.",
     repro: deepSwe.reproduce.commands,
     reproDoc: deepSwe.reproduce.doc,
   },

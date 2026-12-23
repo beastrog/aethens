@@ -12,16 +12,21 @@ const base = import.meta.env.BASE_URL;
   <p class="kicker mb-5"><span>Docs</span><span class="num" aria-hidden="true">/</span><span>FAQ</span></p>
   <h1 class="font-serif italic font-semibold text-section leading-[1.1]">FAQ and limits</h1>
   <p class="mt-6 text-paper/90">
-    Status: {packageVersion}, Python tasks only. Licence: Apache-2.0. No
+    Status: {packageVersion}, Python tasks plus static Harbor verifier scans. Licence: Apache-2.0. No
     LLMs, no network access for task code, no telemetry, no hosted service yet.
   </p>
 
   <h2 id="language" class="mt-12 font-serif italic text-2xl">Which languages and tasks does it support?</h2>
   <p class="mt-4 text-paper/90">
-    Python tasks only, in the <code class="text-gold">aethens-task/v1</code>
-    directory format. Verifiers must be runnable as a command inside a Docker
-    image with no network. The only language value is
-    <code class="text-gold">python</code>.
+    Python tasks in the <code class="text-gold">aethens-task/v1</code>
+    directory format, where verifiers must be runnable as a command inside a Docker
+    image with no network and the only language value is
+    <code class="text-gold">python</code>. Since 0.4.0, <code class="text-gold">aethens audit</code>
+    also accepts Harbor task directories (<code class="text-gold">task.toml</code> and
+    <code class="text-gold">tests/test.sh</code>) whose tests are in Python, Go, TypeScript,
+    JavaScript, or Rust. Harbor tasks default to C008, a static scan that reads the verifier
+    files and does not run task code. Runtime checks C001–C007 apply to runnable tasks;
+    a clean C008 result is not a proof that a verifier is sound.
   </p>
 
   <h2 id="docker" class="mt-12 font-serif italic text-2xl">How does isolation work?</h2>

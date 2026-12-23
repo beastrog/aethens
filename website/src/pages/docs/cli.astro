@@ -20,12 +20,12 @@ options:
 const helpAudit = `usage: aethens audit [-h] [--budget {smoke,standard,deep}]
                      [--fail-on {error,warning}] [--format {json,markdown}]
                      [--seed SEED]
-                     [--check {C001,C002,C003,C004,C005,C006,C007}]
+                     [--check {C001,C002,C003,C004,C005,C006,C007,C008}]
                      [--output OUTPUT] [--unsafe-local]
                      path
 
 positional arguments:
-  path                  a task directory (with task.yaml) or a directory of
+  path                  a task directory (contains task.yaml) or a directory of
                         tasks
 
 options:
@@ -36,8 +36,10 @@ options:
   --fail-on {error,warning}
   --format {json,markdown}
   --seed SEED
-  --check {C001,C002,C003,C004,C005,C006,C007}
-                        run only this check (repeatable); default: all
+  --check {C001,C002,C003,C004,C005,C006,C007,C008}
+                        run only this check (repeatable). Default: C001
+                        through C007 for aethens-task/v1; C008 for a Harbor
+                        task directory
   --output OUTPUT       write the report to this file instead of stdout
   --summary-out SUMMARY_OUT
                         directory for summary.json and summary.md
@@ -117,8 +119,8 @@ options:
         </tr>
         <tr>
           <td><code>--check</code></td>
-          <td>all checks</td>
-          <td>Repeatable. Each value is one of C001–C007.</td>
+          <td>depends on the task</td>
+          <td>Repeatable. Each value is one of C001–C008. The default is C001–C007 for an <code>aethens-task/v1</code> task and C008 for a Harbor task directory.</td>
         </tr>
         <tr>
           <td><code>--output</code></td>

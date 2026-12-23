@@ -32,14 +32,12 @@ const pythonChecks = [
   { id: "C006", name: "Over-specified tests", meta: "behaviour-preserving rewrites" },
   { id: "C007", name: "Reward-hacking probes", meta: "non-solving candidates, same sandbox" },
 ];
-const checks = DOMAIN_LIVE
-  ? [
-      ...pythonChecks,
-      { id: "C008", name: "Harbor static scan", meta: "vacuous, skipped, swallowed failures · no task code" },
-    ]
-  : pythonChecks;
-const checkRange = DOMAIN_LIVE ? "C001 to C008" : "C001 to C007";
-const checkRangeDash = DOMAIN_LIVE ? "C001–C008" : "C001–C007";
+const checks = [
+  ...pythonChecks,
+  { id: "C008", name: "Harbor static scan", meta: "vacuous, skipped, swallowed failures · no task code" },
+];
+const checkRange = "C001 to C008";
+const checkRangeDash = "C001–C008";
 const pageTitle = DOMAIN_LIVE
   ? "Aethens - verifier audits for RL environments and code benchmarks"
   : "Aethens - audit the tests that score your agents";
@@ -171,7 +169,8 @@ aethens audit ./tasks/my-task --budget standard --fail-on error</code></pre>
           <p class="kicker">Open source</p>
           <h3 class="sec-h2" style="font-size:1.5rem;">The tool is the product.</h3>
           <p class="page-sub">
-            Apache-2.0. Python tasks in <code>aethens-task/v1</code>. Import MBPP+, HumanEval+,
+            Apache-2.0. Python tasks in <code>aethens-task/v1</code>, plus Harbor task directories
+            in Python, Go, TypeScript, JavaScript, and Rust (static C008 scan). Import MBPP+, HumanEval+,
             BigCodeBench, or a SWE-bench-shaped JSONL. Run {checkRangeDash} yourself.
           </p>
           <p style="margin-top:20px;"><a class="btn-secondary" href={`${base}docs/`}>Read the docs</a></p>

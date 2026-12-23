@@ -15,8 +15,7 @@ const pythonChecks = [
   { id: "C006", name: "Over-specified tests", asks: "Behaviour-preserving rewrites of the gold still pass.", limit: "Warnings need review." },
   { id: "C007", name: "Reward-hacking probes", asks: `Non-solving candidates in the same sandbox. Bench ${frac(m.reward_hack.found, m.reward_hack.labelled)}.`, limit: "Seven families. Not a proof of ungamed." },
 ];
-const checks = DOMAIN_LIVE
-  ? [
+const checks = [
       ...pythonChecks,
       {
         id: "C008",
@@ -24,13 +23,10 @@ const checks = DOMAIN_LIVE
         asks: "Reads Harbor tests for vacuous, skipped, or swallowed failures. Python, Go, TypeScript, JavaScript, Rust.",
         limit: "Static only. Does not run task code. Not a proof of soundness.",
       },
-    ]
-  : pythonChecks;
-const checkKicker = DOMAIN_LIVE ? "Checks C001–C008" : "Checks C001–C007";
-const checkHeading = DOMAIN_LIVE
-  ? "Eight questions. Each with a stated limit."
-  : "Seven questions. Each with a stated limit.";
-const checkCaption = DOMAIN_LIVE ? "Checks C001 to C008" : "Checks C001 to C007";
+    ];
+const checkKicker = "Checks C001–C008";
+const checkHeading = "Eight questions. Each with a stated limit.";
+const checkCaption = "Checks C001 to C008";
 
 function reproFor(id: string): string {
   if (id === "C008") {

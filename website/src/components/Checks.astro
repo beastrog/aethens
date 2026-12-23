@@ -64,6 +64,18 @@ const groups = [
       },
     ],
   },
+  {
+    title: "Harbor tasks (static)",
+    checks: [
+      {
+        id: "C008",
+        name: "Harbor static verifier scan",
+        does: "Reads tests/test.sh, the test files (Python, Go, TypeScript, JavaScript, Rust), and tests/test.patch of a Harbor task without running them. It follows test.sh to see whether a failing test can change the reward. Harbor task directories default to C008.",
+        catch: "Tests with nothing that can fail, skipped or disabled tests, always-true assertions, and test.sh that writes a success whatever the tests did.",
+        miss: "Wrong or weak assertions, and anything that only shows when the tests run. A script it cannot follow is reported as not read, never as clean.",
+      },
+    ],
+  },
 ];
 const base = import.meta.env.BASE_URL;
 ---
@@ -72,7 +84,7 @@ const base = import.meta.env.BASE_URL;
   <div class="rail" style="padding:56px 0 72px;">
     <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>The checks</p>
     <h2 id="checks-heading" class="sec-h2">
-      Seven checks, each with a stated limit.
+      Eight checks, each with a stated limit.
     </h2>
     <p class="page-sub">
       Aethens does not prove a verifier is sound. No findings means only that these checks found

@@ -18,7 +18,7 @@ import {
   securityModelUrl,
 } from "../config/site";
 const base = import.meta.env.BASE_URL;
-const checkRange = DOMAIN_LIVE ? "C001–C008" : "C001–C007";
+const checkRange = "C001–C008";
 const auditsDescription = DOMAIN_LIVE
   ? "Scoped Aethens verifier audits: structure and deliverables, starting at $2,500, retainers from $2,000/mo, custom enterprise, 5-day workflow, 7-day deletion and NDA. Contact adey@aethens.dev."
   : "What an Aethens audit covers, that it can run entirely on your own machines, and how to get in touch. No LLMs, no network for task code, no telemetry.";
@@ -72,19 +72,9 @@ const auditsDescription = DOMAIN_LIVE
       <div class="spec-body">
         <h2 id="covers" class="sec-h2">What an audit covers</h2>
         <ul class="mt-4 list-disc pl-5 space-y-2" style="color:var(--ink-secondary);">
-          {
-            DOMAIN_LIVE ? (
-              <li>Checks C001–C008: gold sanity, flakiness, labelled candidates, mutation probes, test order and isolation, over-specified tests, reward-hacking probes, and the Harbor static verifier scan.</li>
-            ) : (
-              <li>Checks C001–C007: gold sanity, flakiness, labelled candidates, mutation probes, test order and isolation, over-specified tests, and reward-hacking probes.</li>
-            )
-          }
+          <li>Checks C001–C008: gold sanity, flakiness, labelled candidates, mutation probes, test order and isolation, over-specified tests, reward-hacking probes, and the Harbor static verifier scan.</li>
           <li>Python tasks in the <code>aethens-task/v1</code> format, including tasks written by <code>aethens import</code> from <code>mbppplus</code>, <code>humanevalplus</code>, <code>bigcodebench</code>, <code>swebench</code>, or <code>swe-jsonl --map</code>.</li>
-          {
-            DOMAIN_LIVE ? (
-              <li>Harbor task directories in Python, Go, TypeScript, JavaScript, and Rust. C008 reads verifier files and does not run task code.</li>
-            ) : null
-          }
+          <li>Harbor task directories in Python, Go, TypeScript, JavaScript, and Rust. C008 reads verifier files and does not run task code.</li>
           <li>A report with the checks run, the budget, the tool version, and a one-line repro command for each finding.</li>
         </ul>
         <p class="page-sub">

@@ -22,7 +22,8 @@ const base = import.meta.env.BASE_URL;
       </p>
       <h2 class="sec-h2" style="margin-top:36px;">Not in this release</h2>
       <ul class="mt-4 list-disc pl-5 space-y-2" style="color:var(--ink-secondary);max-width:68ch;">
-        <li>Other languages, and adapters for Harbor, SWE-bench, or verifiers environments.</li>
+        <li>Runtime Docker checks C001–C007 for non-Python Harbor suites. In {packageVersion}, Harbor tasks in Go, TypeScript, JavaScript, and Rust get the static C008 scan only.</li>
+        <li>Adapters for SWE-bench or verifiers environments.</li>
         <li>A leak scanner.</li>
         <li>Grading a Terminal-Bench 2 or SWE-bench task from the CLI. <code>aethens probes</code> writes unreviewed partial-gold and mutant overlays, and <code>aethens convert-tb2</code> converts a local checkout. Neither grades those benchmarks. The <a class="prose-link" href={`${base}findings/`}>published findings</a> were confirmed with each benchmark’s own harness.</li>
         <li>Hosted CI. It is planned and not available. There is no signup.</li>
