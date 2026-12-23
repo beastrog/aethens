@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-import json
 from collections import Counter
 
-from aethens._text import html_text, md_block, md_code, md_text
+from aethens._text import html_text, json_text, md_block, md_code, md_text
 from aethens.models import Finding, Report, Severity
 
 _MD_TAIL = 1500
 
 
 def render_json(report: Report) -> str:
-    return json.dumps(report.to_dict(), indent=2, sort_keys=False)
+    return json_text(report.to_dict())
 
 
 def _tail_md(text: str) -> str:

@@ -3,8 +3,9 @@
 Security properties (tested in tests/test_task_loader.py):
 - The whole task directory is scanned before anything is parsed (``aethens._tree``). Symlinks that
   resolve outside the task directory, dangling symlinks, special files (FIFOs, devices, sockets),
-  unreadable directories and files larger than ``MAX_FILE_BYTES`` are rejected, so nothing outside
-  the task directory is ever read, and copying the task later cannot hang on a FIFO.
+  unreadable directories, directories nested deeper than ``MAX_DEPTH`` and files larger than
+  ``MAX_FILE_BYTES`` are rejected, so nothing outside the task directory is ever read, and copying
+  the task later cannot hang on a FIFO. YAML files have a smaller limit, ``MAX_META_BYTES``.
 - The directories a run copies are walked the way the runner will walk them. Symlink cycles, links
   that multiply the content, and layers that disagree about a file or directory are rejected.
 - Every path field must be relative, without '..', and resolve inside the task directory.
@@ -20,7 +21,7 @@ from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from aethens._tree import is_inside, refuse_unreadable, scan_tree
+from aethens._tree import is_inside, refuse_deep, refuse_unreadable, scan_tree
 from aethens._yaml import UnreadableYamlError, read_yaml, show
 from aethens.errors import (
     DuplicateIdError,
@@ -269,6 +270,7 @@ def load_tasks(
     for dirpath, dirnames, filenames in os.walk(base, onerror=refuse_unreadable):
         dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
         here = Path(dirpath)
+        refuse_deep(here, base)
         if "task.yaml" in filenames:
             roots.append((here, "v1"))
             dirnames[:] = []

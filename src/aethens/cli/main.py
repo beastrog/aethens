@@ -21,13 +21,14 @@ import signal
 import sys
 import time
 import traceback
+import warnings
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any, TextIO
 
 from aethens import __version__
 from aethens._signals import HOLD_S, STOP_SIGNALS
-from aethens._text import visible
+from aethens._text import log_text
 from aethens.adapters import load_task, load_tasks
 from aethens.audit import default_jobs, refuse_unsupported, run_audit
 from aethens.cache import DockerImageDigest, ResultCache, default_cache_dir
@@ -403,9 +404,9 @@ def _out(text: str) -> None:
 
 
 def _err(message: str) -> None:
-    """Print on stderr. Paths and text from a task must not reach the terminal as escapes."""
+    """Print on stderr. Every message quotes paths and other text of the task, see log_text."""
     try:
-        print(visible(message, keep="\t\n"), file=sys.stderr, flush=True)
+        print(log_text(message), file=sys.stderr, flush=True)
     except OSError:  # nowhere left to say it; the exit code still does
         _discard(sys.stderr)
 
@@ -480,7 +481,11 @@ def main(argv: list[str] | None = None) -> int:
         if signum == signal.SIGTERM or signal.getsignal(signum) != signal.SIG_IGN
     }
     try:
-        return _main(argv)
+        with warnings.catch_warnings():
+            # Python warns about source it parses, such as "\\d" in a string. Here that is the code
+            # of a task: thousands of lines on stderr that say nothing about the audit.
+            warnings.simplefilter("ignore", SyntaxWarning)
+            return _main(argv)
     except Terminated as exc:
         _err(f"aethens: error: {exc}; {cleanup_summary()}")
         return EXIT_TOOL_ERROR
@@ -491,7 +496,8 @@ def main(argv: list[str] | None = None) -> int:
         _err(f"aethens: error: {exc}")
         return EXIT_TOOL_ERROR
     except Exception as exc:  # a crash must never look like "findings" (exit 1)
-        _err(traceback.format_exc() + f"aethens: internal error: {type(exc).__name__}: {exc}")
+        _err(traceback.format_exc().rstrip())
+        _err(f"aethens: internal error: {type(exc).__name__}: {exc}")
         return EXIT_TOOL_ERROR
     finally:
         _warn_about_leftovers()
@@ -560,7 +566,7 @@ def _convert_tb2(tb2: str, out: str, only: str, docker_prefix: str) -> int:
         return _tool_error(OSError(str(exc)))
     for name, row in log.items():
         outcome = row.get("reason", row.get("oracle_reward", ""))
-        _out(visible(f"{name} {row['status']} {outcome}"))
+        _out(log_text(f"{name} {row['status']} {outcome}"))
     if any(row.get("status") == "error" for row in log.values()):
         return EXIT_TOOL_ERROR
     return EXIT_OK

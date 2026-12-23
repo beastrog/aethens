@@ -17,7 +17,12 @@ from aethens import __version__
 from aethens._signals import STOP_SIGNALS, hold_signals
 from aethens.cache import ResultCache, cache_key, task_environment
 from aethens.checks.base import Check, CheckContext, repro
-from aethens.errors import AethensError, AuditConfigError, RunCancelledError
+from aethens.errors import (
+    AethensError,
+    AuditConfigError,
+    RunCancelledError,
+    UncacheableTaskError,
+)
 from aethens.models import Coverage, Finding, Report, Task
 from aethens.runner import Runner, RunResult, RunSpec
 
@@ -204,7 +209,11 @@ def _audit_one(
     if cache is None:
         return _execute(task, checks, ctx)
     environment = task_environment(task, ctx, image_fingerprint)
-    key = cache_key(task, checks, ctx, environment=environment)
+    try:
+        key = cache_key(task, checks, ctx, environment=environment)
+    except UncacheableTaskError as exc:
+        cache.note_uncacheable(f"{task.id}: {exc}")
+        return _execute(task, checks, ctx)
     hit = cache.get(key, task.id)
     if hit is not None:
         found, covered = hit

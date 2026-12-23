@@ -96,8 +96,13 @@ runs:
           args+=(--cache-dir "$AETHENS_CACHE_DIR")
         fi
         args+=(-- "$AETHENS_PATH")
+        # Aethens takes workflow commands apart in what it prints about a task. This is the second
+        # lock: the runner obeys no ::command:: until it reads a token the task cannot know.
+        token="$(python -I -c 'import uuid; print(uuid.uuid4().hex)')"
+        echo "::stop-commands::$token"
         aethens "${args[@]}"
         code=$?
+        echo "::$token::"
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         if [ -f aethens-report.md ]; then
           # Cap the job summary so a huge report cannot fill the runner disk via the summary file.

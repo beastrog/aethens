@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -13,6 +14,8 @@ import pytest
 from aethens.adapters import load_harbor_task, load_task, load_tasks
 from aethens.errors import FieldMapError, SchemaError, TaskLoadError
 from aethens.importers.swe_jsonl import load_field_map
+from aethens.limits import MAX_DEPTH, MAX_META_BYTES
+from aethens.runner.workdir import remove_tree
 
 FIELDS = {
     "schema": "aethens-task/v1",
@@ -141,7 +144,67 @@ def test_a_broken_field_map_is_a_field_map_error(tmp_path: Path) -> None:
     assert len(str(caught.value)) < 5000
 
 
+@pytest.mark.parametrize("name", ["task.yaml", "task.toml", "a.label.yaml", "map.yaml"])
+def test_metadata_has_a_limit_of_its_own(tmp_path: Path, name: str) -> None:
+    """1 MB of YAML keeps PyYAML busy for 8 seconds; the limit for other files is 5 MB."""
+    root = _harbor_task(tmp_path / "t") if name == "task.toml" else _task(tmp_path / "t")
+    path = root / name
+    if name == "a.label.yaml":
+        (root / "candidates" / "valid" / "a").mkdir(parents=True)
+        path = root / "candidates" / "valid" / name
+        path.write_text("label_source: human\n", encoding="utf-8")
+
+    def read() -> object:
+        return load_field_map(path) if name == "map.yaml" else load_tasks(root)
+
+    if name != "map.yaml":
+        filler = MAX_META_BYTES - path.stat().st_size - 2
+        path.write_bytes(path.read_bytes() + b"#" + b"x" * filler + b"\n")
+        assert read()
+    path.write_bytes(b"#" + b"x" * MAX_META_BYTES)
+    with pytest.raises((TaskLoadError, FieldMapError), match="larger than"):
+        read()
+
+
+def test_a_task_toml_that_only_claims_a_size_is_not_read(tmp_path: Path) -> None:
+    root = _harbor_task(tmp_path / "t")
+    with open(root / "task.toml", "ab") as fh:
+        fh.truncate(8 * 1024**3)  # sparse: reading it whole needs 8 GB of memory
+    with pytest.raises(TaskLoadError, match="larger than"):
+        load_harbor_task(root)
+
+
 # --- directory trees ---------------------------------------------------------------------------
+
+
+def _nest(directory: Path, levels: int) -> None:
+    here = os.open(directory, os.O_RDONLY)
+    for _ in range(levels):
+        os.mkdir("d", dir_fd=here)
+        below = os.open("d", os.O_RDONLY, dir_fd=here)
+        os.close(here)
+        here = below
+    os.close(here)
+
+
+@pytest.mark.parametrize("kind", ["v1", "harbor", "beside a task"])
+def test_deep_directories_are_a_typed_error(tmp_path: Path, kind: str) -> None:
+    """``os.walk`` raises RecursionError for this on Python 3.11, and every lookup gets slower."""
+    root = _harbor_task(tmp_path / "t") if kind == "harbor" else _task(tmp_path / "t")
+    deep = root / "tests"
+    if kind == "beside a task":
+        root, deep = tmp_path, tmp_path / "notes"
+        deep.mkdir()
+    _nest(deep, MAX_DEPTH - 1)
+    assert load_tasks(root)
+    shutil.rmtree(deep / "d")
+    _nest(deep, 1100)
+    try:
+        with pytest.raises(SchemaError, match="nested deeper") as caught:
+            load_tasks(root)
+        assert len(str(caught.value)) < 500
+    finally:
+        assert remove_tree(deep / "d")  # shutil.rmtree cannot do it on Python 3.11 and 3.12
 
 
 @pytest.mark.parametrize("kind", ["v1", "harbor"])

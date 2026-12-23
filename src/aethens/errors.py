@@ -76,6 +76,10 @@ class CacheError(AethensError):
     """The result cache could not be read or written, or an image fingerprint was unusable."""
 
 
+class UncacheableTaskError(CacheError):
+    """The task holds more than the cache hashes. It is audited without the cache."""
+
+
 # --- importers --------------------------------------------------------------------------------
 
 

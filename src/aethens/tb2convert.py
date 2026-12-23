@@ -48,11 +48,14 @@ import subprocess
 import tarfile
 import tempfile
 import time
-import tomllib
 from pathlib import Path
 from typing import Any
 
+from aethens._tree import scan_tree
+from aethens.harbor.loader import load_toml
+from aethens.importers.harbor import read_script
 from aethens.runner import valid_image
+from aethens.runner.base import TailPump
 
 UV_IMAGE = "ghcr.io/astral-sh/uv:0.9.5"
 VENV = "/opt/aethens/venv"
@@ -62,6 +65,8 @@ MAX_FILE_BYTES = 5 * 1024 * 1024  # aethens-task/v1 per-file limit
 MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
 # Cap on the `docker cp` stream itself (before extract). Keeps a huge sparse file from filling RAM.
 MAX_TAR_BYTES = MAX_EXTRACTED_BYTES
+# What is kept of the output of any other docker command. solve.sh can print without limit.
+_OUTPUT_BYTES = 1024 * 1024
 # Leading bytes of the compressed formats tarfile can read (gzip, bzip2, xz/lzma).
 _COMPRESSED_MAGICS = (b"\x1f\x8b", b"BZh", b"\xfd7zXZ\x00", b"\x5d\x00\x00")
 
@@ -169,16 +174,33 @@ class Docker:
         check: bool = True,
         timeout: float | None = None,
     ) -> subprocess.CompletedProcess[bytes]:
+        """Run docker and keep the end of what it prints."""
         # `sg docker -c` takes one command string; quote each argument. The argv is a list.
         cmd = [*self.prefix, shlex.join(["docker", *args])] if self.prefix else ["docker", *args]
-        proc = subprocess.run(  # noqa: S603 - fixed docker argv built by this script
-            cmd, input=input_bytes, capture_output=True, timeout=timeout, check=False
+        proc = subprocess.Popen(  # noqa: S603 - fixed docker argv built by this script
+            cmd,
+            stdin=subprocess.DEVNULL if input_bytes is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
         )
+        assert proc.stdout is not None and proc.stderr is not None
+        out, err = TailPump(proc.stdout, _OUTPUT_BYTES), TailPump(proc.stderr, _OUTPUT_BYTES)
+        try:
+            if proc.stdin is not None:
+                with contextlib.suppress(BrokenPipeError), proc.stdin:
+                    proc.stdin.write(input_bytes or b"")
+            proc.wait(timeout)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+            out.join()
+            err.join()
         if check and proc.returncode != 0:
             raise RuntimeError(
-                f"docker {args[:3]} failed: {proc.stderr.decode(errors='replace')[-800:]}"
+                f"docker {args[:3]} failed: {err.tail().decode(errors='replace')[-800:]}"
             )
-        return proc
+        return subprocess.CompletedProcess(cmd, proc.returncode, out.tail(), err.tail())
 
 
 def _is_within(path: Path, root: Path) -> bool:
@@ -354,9 +376,10 @@ def _files(root: Path) -> dict[str, str]:
 
 def convert(task_dir: Path, out: Path, docker: Docker) -> dict[str, Any]:
     name = task_dir.name
-    meta = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8"))
+    scan_tree(task_dir.resolve())  # no link out of the checkout is followed, or quoted in the log
+    meta: dict[str, Any] = load_toml(task_dir / "task.toml")
     env = meta.get("environment", {})
-    deps, pytest_args = parse_test_sh((task_dir / "tests" / "test.sh").read_text(encoding="utf-8"))
+    deps, pytest_args = parse_test_sh(read_script(task_dir / "tests" / "test.sh"))
     image = str(env["docker_image"])
     if not valid_image(image):
         raise Skip(f"docker_image {image[:300]!r} is not a valid image reference")

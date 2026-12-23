@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import time
 from collections.abc import Callable
 from dataclasses import fields, replace
 from pathlib import Path
@@ -18,9 +19,11 @@ from aethens.checks import C001GoldSanity
 from aethens.checks.base import CheckContext
 from aethens.cli import main
 from aethens.errors import CacheError
+from aethens.limits import MAX_HASH_BYTES
 from aethens.models import Budget, Report, Task
 from aethens.runner import RunResult, RunSpec
 from fakes import FakeRunner, result
+from harbor_fixtures import CLEAN_GO, CLEAN_TEST_SH, write_harbor_task
 
 PLAIN_ADD = Path(__file__).parent / "fixtures" / "plain-add"
 FINGERPRINT = "id=sha256:" + "ab" * 32 + ";repo="
@@ -143,6 +146,37 @@ def test_the_cli_reports_the_audit_and_says_it_was_not_stored(
     out, err = capsys.readouterr()
     assert code == 0 and json.loads(out)["task_ids"] == ["plain-add"]
     assert "warning: 1 result(s) could not be stored for the next run, first: plain-add" in err
+
+
+def test_a_task_too_large_to_hash_is_audited_without_the_cache(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A Harbor task may hold large assets, and a sparse file can claim any size."""
+    root = write_harbor_task(
+        tmp_path / "h",
+        language="go",
+        test_name="calc_test.go",
+        test_body=CLEAN_GO,
+        test_sh=CLEAN_TEST_SH,
+    )
+    args = ["audit", str(root), "--format", "json", "--cache-dir", str(tmp_path / "cache")]
+    with open(root / "weights.bin", "wb") as fh:
+        fh.truncate(MAX_HASH_BYTES - 1024**2)
+    started = time.monotonic()
+    assert main(args) == 0
+    assert "(0 from cache, 1 ran)" in capsys.readouterr().err
+    assert main(args) == 0  # still small enough to have an entry
+    assert "(1 from cache, 0 ran)" in capsys.readouterr().err
+    assert time.monotonic() - started < 60
+
+    with open(root / "weights.bin", "wb") as fh:
+        fh.truncate(2 * 1024**4)
+    for _ in range(2):
+        assert main(args) == 0
+        out, err = capsys.readouterr()
+        assert json.loads(out)["findings"] == []
+        assert "(0 from cache, 1 ran)" in err
+        assert "could not be stored for the next run, first: demo: the task holds more than" in err
 
 
 # --- an entry belongs to exactly the task that was run -----------------------------------------

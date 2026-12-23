@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from aethens.errors import MissingFileError, OversizedFileError, SchemaError, SymlinkEscapeError
+from aethens.limits import MAX_DEPTH
 
 
 def is_inside(path: Path, root: Path) -> bool:
@@ -19,12 +20,18 @@ def refuse_unreadable(exc: OSError) -> NoReturn:
     raise SchemaError(f"cannot read {exc.filename}: {exc.strerror or exc}") from exc
 
 
+def refuse_deep(path: Path, root: Path) -> None:
+    if len(path.parts) - len(root.parts) > MAX_DEPTH:
+        raise SchemaError(f"{root} has directories nested deeper than {MAX_DEPTH} levels")
+
+
 def scan_tree(root: Path, max_file_bytes: int | None = None) -> None:
-    """Reject escaping or dangling symlinks, special files and unreadable paths under ``root``.
+    """Reject escaping or dangling symlinks, special files, unreadable paths and deep nesting.
 
     With ``max_file_bytes`` a larger file is rejected too. ``root`` must be resolved.
     """
     for dirpath, dirnames, filenames in os.walk(root, onerror=refuse_unreadable):
+        refuse_deep(Path(dirpath), root)
         for name in sorted(dirnames + filenames):
             path = Path(dirpath) / name
             rel = path.relative_to(root)

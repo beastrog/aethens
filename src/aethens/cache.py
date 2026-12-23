@@ -36,7 +36,9 @@ from aethens.errors import (
     RunnerError,
     SchemaError,
     SymlinkEscapeError,
+    UncacheableTaskError,
 )
+from aethens.limits import MAX_HASH_BYTES
 from aethens.models import Coverage, Finding, Task
 from aethens.runner.base import run_quiet, validate_image
 
@@ -65,7 +67,8 @@ def hash_task_files(root: Path) -> str:
     Symlinks contribute their link text, not a second copy of the target (the target is hashed
     at its own path when it lives in the tree). mtime is not included. Escaping and dangling
     symlinks raise the same errors as the loader. Directory symlinks are not followed, so a
-    cycle cannot hang the hash.
+    cycle cannot hang the hash. Files are read in blocks, and a tree of more than
+    ``MAX_HASH_BYTES`` raises UncacheableTaskError before it is read to the end.
     """
     root = root.resolve()
     try:
@@ -83,6 +86,7 @@ def hash_task_files(root: Path) -> str:
 
 def _collect(root: Path) -> list[tuple[str, bytes]]:
     found: list[tuple[str, bytes]] = []
+    total = 0
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         current = Path(dirpath)
         rel_dir = current.relative_to(root).as_posix()
@@ -103,6 +107,12 @@ def _collect(root: Path) -> list[tuple[str, bytes]]:
             if path.is_symlink():
                 found.append(_symlink_entry(path, root))
             elif path.is_file():
+                total += path.stat().st_size
+                if total > MAX_HASH_BYTES:
+                    raise UncacheableTaskError(
+                        f"the task holds more than {MAX_HASH_BYTES} bytes, so its result is not "
+                        "cached"
+                    )
                 found.append(_file_entry(path, root))
             else:
                 rel = path.relative_to(root).as_posix()
@@ -128,10 +138,10 @@ def _symlink_entry(path: Path, root: Path) -> tuple[str, bytes]:
 
 def _file_entry(path: Path, root: Path) -> tuple[str, bytes]:
     rel = path.relative_to(root).as_posix()
-    data = path.read_bytes()
+    with open(path, "rb") as fh:
+        content = hashlib.file_digest(fh, "sha256")
     mode = stat.S_IMODE(path.stat().st_mode)
-    payload = b"file\0" + str(mode).encode("ascii") + b"\0" + hashlib.sha256(data).digest()
-    return rel, payload
+    return rel, b"file\0" + str(mode).encode("ascii") + b"\0" + content.digest()
 
 
 @functools.cache
@@ -389,6 +399,11 @@ class ResultCache:
     def note_not_stored(self, reason: str) -> None:
         with self._lock:
             self.not_stored.append(reason)
+
+    def note_uncacheable(self, reason: str) -> None:
+        """A task that is audited without the cache still counts as one that ran."""
+        self._count(hit=False)
+        self.note_not_stored(reason)
 
     def _require_private(self) -> None:
         """Refuse a cache another local user could plant an entry in."""

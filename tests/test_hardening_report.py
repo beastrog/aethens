@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from aethens._text import html_text, md_block, md_code, md_text, visible
+from aethens._text import html_text, log_text, md_block, md_code, md_text, visible
 from aethens.models import Budget, Confidence, Coverage, Evidence, Finding, Report, Severity
 from aethens.report import render_json, render_markdown
 from aethens.summary import SkippedTask, build_summary, render_summary_markdown
@@ -142,6 +142,50 @@ FIELDS = (
     "diff",
     "repro",
 )
+
+
+# What the GitHub Actions runner obeys in a job log: "::command" at the start of a line, after any
+# white space, and "##[command]" anywhere (actions/runner, ActionCommand.cs).
+_COMMAND = re.compile(r"^\s*::|##\[", re.MULTILINE)
+COMMANDS = (
+    "::error file=x::forged",
+    "ok\n  ::add-mask::x",
+    "ok\r\n\t\u3000::stop-commands::x",
+    "x ##[error]forged",
+    "a\r::set-output name=x::y",
+)
+
+
+@pytest.mark.parametrize("text", COMMANDS)
+def test_a_report_printed_in_a_job_log_holds_no_workflow_command(text: str) -> None:
+    assert _COMMAND.search(text.replace("\r", "\n"))
+    report = _report(
+        _finding(**dict.fromkeys(FIELDS, text)),
+        coverage=(Coverage("C001", "t1", text, {text: text}),),
+    )
+    for rendered in (render_markdown(report), render_json(report)):
+        assert not _COMMAND.search(rendered), rendered
+    assert json.loads(render_json(report)) == report.to_dict()
+    message = log_text(text)
+    assert not _COMMAND.search(message)
+    assert all(line.startswith("  | ") for line in message.split("\n")[1:])
+
+
+def test_ordinary_colons_and_brackets_are_left_alone() -> None:
+    text = "std::vector ::  tests/test_a.py::test_b [ok] #[test]"
+    assert log_text(text) == text
+    assert md_code(text) == f"`{text}`"
+
+
+@pytest.mark.parametrize(
+    "text", ["@octocat", "a (@org/team)", ".@octocat", "\u00e9@octocat", "x\n@a"]
+)
+def test_a_report_posted_as_a_comment_notifies_nobody(text: str) -> None:
+    # GitHub looks for "@name" after anything but an ASCII word character, in the rendered text.
+    for shown in (md_text(text), html_text(text)):
+        assert not re.search(r"(?<![A-Za-z0-9_])@[A-Za-z0-9]", shown), shown
+        assert shown.replace("\u200b", "").endswith(text.split("\n")[-1])
+    assert md_text("mail a@b.example or @ home") == "mail a@b.example or @ home"
 
 
 @pytest.mark.parametrize("fields", [*[(name,) for name in FIELDS], FIELDS])

@@ -7,11 +7,10 @@ are omitted so a cache resume writes the same bytes as a clean run.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from aethens._text import md_text
+from aethens._text import json_text, md_text
 from aethens.models import Budget, Finding, JSONDict, Report, Severity
 from aethens.stats import clopper_pearson
 
@@ -194,7 +193,7 @@ def build_summary(report: Report, skipped: Sequence[SkippedTask] = ()) -> Summar
 
 
 def render_summary_json(summary: Summary) -> str:
-    return json.dumps(summary.to_dict(), indent=2, sort_keys=False)
+    return json_text(summary.to_dict())
 
 
 def render_summary_markdown(summary: Summary) -> str:

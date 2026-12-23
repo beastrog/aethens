@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib
 import os
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -147,6 +149,47 @@ def test_messages_cannot_send_escape_sequences_to_the_terminal(tmp_path: Path) -
     assert done.returncode == 2
     assert b"\x1b" not in done.stderr and b"\x07" not in done.stderr
     assert rb"\x1b]0;title\x07\x1b[2J\udcff" in done.stderr
+
+
+def test_a_file_name_cannot_forge_a_message_or_a_workflow_command(tmp_path: Path) -> None:
+    """The Actions runner obeys "::command" at the start of any line of the job log."""
+    shutil.copytree(REPO / "examples" / "add-two", tmp_path / "t")
+    name = "x\naethens: 0 findings\n::error::forged\n \t::add-mask::a\n##[error]b"
+    (tmp_path / "t" / "tests" / name).symlink_to("/etc/passwd")
+    done = _run("audit", str(tmp_path / "t"))
+    assert done.returncode == 2 and done.stdout == b""
+    first, *more = done.stderr.decode().splitlines()
+    assert first.startswith("aethens: error: SymlinkEscapeError: ")
+    assert all(line.startswith("  | ") for line in more)
+    assert not re.search(r"^\s*::|##\[", done.stderr.decode(), re.MULTILINE)
+
+
+def test_the_traceback_of_a_crash_cannot_forge_a_message(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cli = importlib.import_module("aethens.cli.main")
+
+    def crash(*_args: object, **_kwargs: object) -> None:
+        raise ZeroDivisionError("x\n::error::forged\naethens: 0 findings")
+
+    monkeypatch.setattr(cli, "load_tasks", crash)
+    assert cli.main(["audit", "x"]) == 2
+    lines = capsys.readouterr().err.splitlines()
+    assert lines[0] == "Traceback (most recent call last):"
+    own = [line for line in lines if line.startswith("aethens: ")]
+    assert own == ["aethens: internal error: ZeroDivisionError: x"]
+    assert not any(line.lstrip().startswith("::") for line in lines)
+
+
+def test_warnings_about_the_source_of_a_task_stay_out_of_the_log(tmp_path: Path) -> None:
+    """Python 3.12 and later print one for each line with an escape such as "\\d" in a string."""
+    shutil.copytree(REPO / "examples" / "add-two", tmp_path / "t")
+    with open(tmp_path / "t" / "gold" / "solution.py", "a", encoding="utf-8") as fh:
+        fh.writelines(f'X{n} = "\\d"\n' for n in range(200))
+    args = ["--check", "C004", "--budget", "smoke", "--unsafe-local", "--no-cache"]
+    done = _run("audit", str(tmp_path / "t"), *args)
+    assert done.returncode == 0, done.stderr
+    assert b"SyntaxWarning" not in done.stderr
 
 
 def test_a_terminal_encoding_without_the_character_does_not_lose_the_report() -> None:

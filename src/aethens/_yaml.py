@@ -8,6 +8,8 @@ from typing import Any
 
 import yaml
 
+from aethens.limits import MAX_META_BYTES
+
 _REPR = reprlib.Repr()
 _REPR.maxlevel = 2
 _REPR.maxstring = _REPR.maxother = 200
@@ -70,10 +72,14 @@ _StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_SCALAR_TAG, _co
 def read_yaml(path: Path) -> Any:
     """Parse one YAML file. Raises :class:`UnreadableYamlError` and nothing else."""
     try:
-        with open(path, encoding="utf-8") as fh:
-            text = fh.read()
+        with open(path, "rb") as fh:
+            data = fh.read(MAX_META_BYTES + 1)
     except OSError as exc:
         raise UnreadableYamlError(f"cannot read the file: {exc.strerror or exc}") from None
+    if len(data) > MAX_META_BYTES:
+        raise UnreadableYamlError(f"the file is larger than {MAX_META_BYTES} bytes")
+    try:
+        text = data.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise UnreadableYamlError(f"not valid UTF-8: {exc}") from None
     try:
