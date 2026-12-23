@@ -85,6 +85,17 @@ def test_ci_and_selftest_are_read_only() -> None:
     assert set(_yaml(WORKFLOWS / "action-selftest.yml")["on"]) == {"pull_request"}
 
 
+def test_the_job_that_builds_the_site_cannot_deploy_it() -> None:
+    # npm ci and the build run the code of every package the site uses.
+    wf = _yaml(WORKFLOWS / "pages.yml")
+    assert wf["permissions"] == {"contents": "read"}
+    jobs = wf["jobs"]
+    builders = [n for n, j in jobs.items() if any("npm " in s.get("run", "") for s in j["steps"])]
+    assert builders == ["build"]
+    assert jobs["build"]["permissions"] == {"contents": "read", "pages": "read"}
+    assert jobs["deploy"]["permissions"] == {"pages": "write", "id-token": "write"}
+
+
 def test_website_workflow_is_read_only_sha_pinned_and_does_not_deploy() -> None:
     path = WORKFLOWS / "website.yml"
     text = path.read_text()

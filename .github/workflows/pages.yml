@@ -12,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -22,6 +20,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # npm runs third-party code here, so this job cannot deploy or ask for an identity token.
+    permissions:
+      contents: read
+      pages: read # to ask whether Pages is enabled
     outputs:
       pages_enabled: ${{ steps.pages.outputs.enabled }}
     steps:
@@ -69,6 +71,9 @@ jobs:
     needs: build
     if: needs.build.outputs.pages_enabled == 'true'
     runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
