@@ -28,6 +28,10 @@ class Limits:
     pids: int = 256
     max_output_bytes: int = 65536
     tmpfs_mb: int = 256
+    # Host-side limits on the work directory (aethens.runner.disk). SWE-style tasks copy a whole
+    # repository into it, so these are far above normal use.
+    work_mb: int = 8192
+    work_files: int = 1_000_000
 
 
 @dataclass(frozen=True)
@@ -60,6 +64,7 @@ class RunResult:
     truncated: bool
     mode: str
     argv: tuple[str, ...]
+    disk_exceeded: bool = False  # stopped because it wrote too much (see runner.disk)
 
     @property
     def passed(self) -> bool:
@@ -131,8 +136,11 @@ class TailPump:
     def join(self, timeout: float = 10.0) -> None:
         self._thread.join(timeout)
 
+    def tail(self) -> bytes:
+        return bytes(self._buf[-self._limit :])
+
     def result(self) -> tuple[str, bool]:
-        data = bytes(self._buf[-self._limit :])
+        data = self.tail()
         text = data.decode("utf-8", errors="replace")
         if self.total > len(data):
             return f"[... {self.total - len(data)} bytes truncated ...]\n" + text, True

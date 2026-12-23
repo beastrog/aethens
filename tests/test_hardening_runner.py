@@ -192,7 +192,11 @@ def test_a_docker_cli_that_disappears_is_a_typed_error_and_the_copy_is_deleted(
 
 
 def test_opening_the_copy_to_nobody_keeps_execute_bits(tmp_path: Path) -> None:
-    """As root every file became 0666, so a ``./run.sh`` verifier failed with exit 126."""
+    """As root every file became 0666, so a ``./run.sh`` verifier failed with exit 126.
+
+    The container's user does not own the files, so a bit that only the owner has is not enough:
+    with mode 0744 the container did not start.
+    """
     (tmp_path / "bin").mkdir(mode=0o700)
     for name, mode in (("bin/run.sh", 0o755), ("data.txt", 0o600), ("bin/tool", 0o500)):
         (tmp_path / name).write_text("")
@@ -205,7 +209,7 @@ def test_opening_the_copy_to_nobody_keeps_execute_bits(tmp_path: Path) -> None:
     assert modes == {
         "bin": "0o777",
         "bin/run.sh": "0o777",
-        "bin/tool": "0o766",
+        "bin/tool": "0o777",
         "data.txt": "0o666",
     }
 

@@ -1,9 +1,18 @@
-"""Per-file size cap shared by the aethens-task/v1 and Harbor loaders."""
+"""Limits on what is read from a task, shared by the loaders and the checks."""
 
 from __future__ import annotations
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_FILE_BYTES_CEILING = 64 * 1024 * 1024
+# task.yaml, task.toml and label files. 1 MB of YAML takes PyYAML 8 s and 330 MB of memory.
+MAX_META_BYTES = 256 * 1024
+# A syntax tree takes far more memory than its source: 4 MB of Python took 3.7 GB.
+MAX_PARSE_CHARS = 512 * 1024
+# Directories inside each other. Every lookup walks the whole chain (1,900 levels took 13 s to
+# load), and ``os.walk`` recurses on Python 3.11.
+MAX_DEPTH = 100
+# A task tree above this is audited without the cache. A sparse file can claim any size.
+MAX_HASH_BYTES = 1024 * 1024 * 1024
 
 
 def resolve_max_file_bytes(value: int | None) -> int:

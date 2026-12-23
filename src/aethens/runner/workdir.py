@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from aethens.errors import RunnerError
+from aethens.limits import MAX_DEPTH
 
 MAX_LINKED_ENTRIES = 10_000
 MAX_LINKED_BYTES = 256 * 1024 * 1024
@@ -42,7 +43,8 @@ def iter_tree(root: Path) -> Iterator[TreeEntry]:
     """Everything under ``root``, symlinks followed, each directory before its content.
 
     Raises :class:`RunnerError` for a symlink cycle, for links that add more than the limits, for
-    anything that is neither a file nor a directory, and for a path that cannot be read.
+    more than ``MAX_DEPTH`` nested directories, for anything that is neither a file nor a
+    directory, and for a path that cannot be read.
     """
     linked_entries = linked_bytes = 0
     # (relative path, path, identities of the directories above it, reached through a symlink).
@@ -58,6 +60,8 @@ def iter_tree(root: Path) -> Iterator[TreeEntry]:
         here = (info.st_dev, info.st_ino)
         if here in above:
             raise RunnerError(f"{rel!r} is part of a symlink cycle, so it cannot be copied")
+        if len(above) > MAX_DEPTH:
+            raise RunnerError(f"{rel[:80]!r}... is nested deeper than {MAX_DEPTH} directories")
         yield TreeEntry(rel, path, True)
         below = (*above, here)
         subdirs: list[tuple[str, Path, tuple[tuple[int, int], ...], bool]] = []

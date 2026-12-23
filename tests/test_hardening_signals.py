@@ -333,6 +333,37 @@ def test_an_ignored_sighup_stays_ignored() -> None:
     assert ran.returncode == 0, ran.stderr
 
 
+# A daemon that takes a second to create the container, whatever happens to its client.
+SLOW_DOCKER = """\
+#!/bin/bash
+container="$(dirname "$0")/container"
+case $1 in
+  version) echo 29; exit ;;
+  run) (sleep 1; touch "$container") >/dev/null 2>&1 & kill -TERM $PPID; exec sleep 60 ;;
+  inspect) [ -e "$container" ] && echo '{"Status": "running"}' && exit ;;
+  rm) rm "$container" 2>/dev/null && exit ;;
+esac
+echo "No such container" >&2
+exit 1
+"""
+
+
+def test_a_container_that_is_still_being_created_is_removed(
+    tmp_path: Path, stop_on_term: list[int]
+) -> None:
+    """The signal was raised where nothing ended the docker CLI, and there was no container yet."""
+    docker = tmp_path / "docker"
+    docker.write_text(SLOW_DOCKER)
+    docker.chmod(0o755)
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    with pytest.raises(Stop):
+        DockerRunner(str(docker), tmp_root=runs).run(_spec(tmp_path, ""))
+    time.sleep(1.5)
+    assert not (tmp_path / "container").exists()
+    assert list(runs.iterdir()) == []
+
+
 # --- with Docker -------------------------------------------------------------------------------
 
 

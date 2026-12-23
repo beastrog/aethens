@@ -102,6 +102,18 @@ def test_a_cycle_through_a_directory_outside_the_layer_is_found(tmp_path: Path) 
         build_workdir(((src, HERE),), _dest(tmp_path))
 
 
+def test_links_cannot_add_up_to_a_deep_copy(tmp_path: Path) -> None:
+    """Every tree on its own is within the limit, and the kernel follows 40 links in one path."""
+    chain = "/".join("d" * 60)
+    _tree(tmp_path / "a", {f"{chain}/x": "x"})
+    _tree(tmp_path / "b", {f"{chain}/x": "x"})
+    build_workdir(((tmp_path / "a", HERE),), _dest(tmp_path))
+    (tmp_path / "a" / chain / "next").symlink_to(tmp_path / "b")
+    with pytest.raises(RunnerError, match="nested deeper") as caught:
+        build_workdir(((tmp_path / "a", HERE),), tmp_path / "work2")
+    assert len(str(caught.value)) < 300
+
+
 def test_doubling_symlinks_are_refused_quickly(tmp_path: Path) -> None:
     """16 levels with two links each turn 2 files into 131072 without a limit."""
     root = tmp_path / "bomb"

@@ -8,8 +8,11 @@ copy of the task as /work. The opt-in ``harbor`` profile (CLI ``--profile harbor
 --network none, the resource limits, --cap-drop ALL, no-new-privileges and --pull never, and
 instead runs as root with a writable container layer. Dependencies must already be in the image.
 The container is always removed and the copy always deleted, including
-on timeouts, exceptions and SIGINT, SIGTERM or SIGHUP (not SIGKILL). The docker CLI is called with
-argument lists only.
+on timeouts, exceptions and SIGINT, SIGTERM or SIGHUP. After SIGKILL, a helper process does it
+(``runner.reaper``). The docker CLI is called with argument lists only.
+
+``/work`` is a host directory, so no Docker flag limits what is written there. ``runner.disk`` looks
+at it while the verifier runs, and a run that fills the disk is stopped.
 
 Timeout accounting (D-064): ``timeout_s`` limits the verifier's run time inside the container, not
 the time ``docker run`` spends creating, starting and tearing the container down. Under heavy host
@@ -35,6 +38,7 @@ import threading
 import time
 import uuid
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
@@ -51,6 +55,8 @@ from aethens.runner.base import (
     validate_env,
     validate_image,
 )
+from aethens.runner.disk import DiskGuard
+from aethens.runner.reaper import reaper_for
 from aethens.runner.workdir import build_workdir, remove_tree
 
 NOBODY = "65534:65534"
@@ -60,8 +66,11 @@ STARTUP_GRACE_S = 60.0
 # of every container, unless the variable is set explicitly. There is no network to use them on.
 _PROXY_NAMES = ("HTTP_PROXY", "HTTPS_PROXY", "FTP_PROXY", "NO_PROXY", "ALL_PROXY")
 _NO_PROXIES = {spelled: "" for name in _PROXY_NAMES for spelled in (name, name.lower())}
-# How often to re-ask the daemon while the container has not started yet or is tearing down.
+# How often to re-ask the daemon while the container has not started yet or is tearing down, and
+# how often to look at the disk.
 POLL_S = 0.5
+# How long an interrupted run waits for a container that the daemon is still creating.
+CREATE_GRACE_S = 5.0
 _TS = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$")
 
 
@@ -202,6 +211,7 @@ class _Waited(NamedTuple):
     running_upper_s: float  # see observed_run_upper_s
     ran: bool  # the container was observed running or stopped
     stopped: bool  # it was observed stopped
+    disk_exceeded: bool = False  # it wrote too much, so it has to be killed
 
 
 class DockerRunner:
@@ -372,24 +382,57 @@ class DockerRunner:
         if not self._checked:
             self.ensure_available()
         name = f"aethens-{uuid.uuid4().hex[:16]}"
+        reaper = reaper_for(self.docker_bin)
+        other_user = self._user() != f"{os.getuid()}:{os.getgid()}"
         tmp = Path(tempfile.mkdtemp(prefix="aethens-run-", dir=self.tmp_root))
+        work = tmp / "work"
         try:
-            work = tmp / "work"
+            reaper.watch(name, tmp)
             work.mkdir()
             build_workdir(spec.layers, work)
-            if self.profile != "harbor" and self._user() == NOBODY:
+            if other_user:
+                # The container's user has no capabilities, root included, so it needs the
+                # permission bits to write to files that belong to us.
                 _open_up(work)
             argv = self.build_argv(spec, work, name)
-            return self._execute(spec, argv, name)
+            return self._execute(spec, argv, name, DiskGuard(work, spec.limits))
         finally:
             with hold_signals():
                 removed = self._remove(name)
                 if removed:
                     LEDGER.confirm_absent(name)
+                    if other_user and _has_directories_of_others(work):
+                        self._give_back(spec, tmp)
                 if not remove_tree(tmp, repair=removed):
                     LEDGER.left_behind(tmp)
+                if removed:
+                    reaper.release(name)
 
-    def _execute(self, spec: RunSpec, argv: list[str], name: str) -> RunResult:
+    def _give_back(self, spec: RunSpec, tmp: Path) -> None:
+        """Have the container's user open up the directories that it left in the work directory.
+
+        A verifier that runs as root (harbor profile) leaves directories, such as pytest's cache,
+        that a normal user cannot empty. One more container, with the same image and the same
+        limits, changes their mode. If the image has no chmod, the ledger reports the rest.
+        """
+        name = f"aethens-{uuid.uuid4().hex[:16]}"
+        chmod = replace(
+            spec, command=("chmod", "-R", "a+rwX", "/work"), env={}, timeout_s=60.0, cancel=None
+        )
+        work = tmp / "work"
+        reaper = reaper_for(self.docker_bin)
+        reaper.watch(name, tmp)
+        try:
+            argv = self.build_argv(chmod, work, name)
+            self._execute(chmod, argv, name, DiskGuard(work, spec.limits))
+        except (RunnerError, OSError):
+            return
+        finally:
+            if self._remove(name):
+                LEDGER.confirm_absent(name)
+                reaper.release(name)
+
+    def _execute(self, spec: RunSpec, argv: list[str], name: str, disk: DiskGuard) -> RunResult:
         limit = spec.limits.max_output_bytes
         start = time.monotonic()
         # Pending before Popen, so a signal that lands once the docker CLI runs can never
@@ -397,21 +440,26 @@ class DockerRunner:
         # docker CLI that never ran created nothing, and _remove treats "No such container"
         # as success, so counting it would report "removal of all N container(s) confirmed".
         LEDGER.pending(name)  # until run()'s finally confirms the removal
-        # Held: a signal between the fork and the assignment would lose the docker CLI, which
-        # then creates its container after _remove found nothing to remove.
-        with hold_signals():
-            try:
-                proc = subprocess.Popen(  # noqa: S603 - argument list, never a shell
-                    argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-                )
-            except OSError:
-                LEDGER.confirm_absent(name)  # the docker CLI never ran, so no container exists
-                raise
-            LEDGER.mark_started()
-        assert proc.stdout is not None and proc.stderr is not None
-        out, err = TailPump(proc.stdout, limit), TailPump(proc.stderr, limit)
+        proc: subprocess.Popen[bytes] | None = None
         try:
-            waited = self._wait(proc, name, spec, start)
+            # Held: a signal between the fork and the assignment would lose the docker CLI, which
+            # then creates its container after _remove found nothing to remove. The signal is
+            # raised at the end of the block, so the block has to be inside the try.
+            with hold_signals():
+                try:
+                    proc = subprocess.Popen(  # noqa: S603 - argument list, never a shell
+                        argv,
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                    )
+                except OSError:
+                    LEDGER.confirm_absent(name)  # the docker CLI never ran, so nothing exists
+                    raise
+                LEDGER.mark_started()
+            assert proc.stdout is not None and proc.stderr is not None
+            out, err = TailPump(proc.stdout, limit), TailPump(proc.stderr, limit)
+            waited = self._wait(proc, name, spec, start, disk)
             if not waited.exited:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
                     run_quiet([self.docker_bin, "kill", name], 60)
@@ -422,9 +470,8 @@ class DockerRunner:
                 proc.wait()
         finally:
             with hold_signals():
-                if proc.poll() is None:
-                    proc.kill()
-                    proc.wait()
+                if proc is not None and proc.poll() is None:
+                    self._end_cli(proc, name)
         # Ctrl-C reaches the docker CLI too, which passes it on to the verifier: not a verdict.
         raise_if_cancelled(spec)
         duration = time.monotonic() - start
@@ -457,7 +504,7 @@ class DockerRunner:
             raise RunnerError(
                 f"container {name} stopped, but docker run did not return within {duration:.0f} s"
             )
-        timed_out = not waited.exited
+        timed_out = not waited.exited and not waited.disk_exceeded
         ran = capped_in_container_seconds(state, waited.running_upper_s)
         if not timed_out and ran is not None and ran > spec.timeout_s:
             # It exited by itself, but only after running longer than its timeout (D-064).
@@ -474,7 +521,25 @@ class DockerRunner:
             truncated=t1 or t2,
             mode=self.mode,
             argv=tuple(argv),
+            disk_exceeded=waited.disk_exceeded,
         )
+
+    def _end_cli(self, proc: subprocess.Popen[bytes], name: str) -> None:
+        """Kill the docker CLI of an interrupted run, once its container exists.
+
+        While the daemon is still creating the container, ``_remove`` would find nothing, and the
+        container would be left behind.
+        """
+        deadline = time.monotonic() + CREATE_GRACE_S
+        try:
+            with contextlib.suppress(RunnerError):  # the daemon does not answer
+                while proc.poll() is None and time.monotonic() < deadline:
+                    if self._inspect(name) is not None:
+                        break
+                    time.sleep(0.05)
+        finally:
+            proc.kill()
+            proc.wait()
 
     def _require_agreement(
         self, name: str, state: Mapping[str, object] | None, code: int, stderr: str
@@ -496,8 +561,15 @@ class DockerRunner:
                 f"{stderr.strip()[-300:]}"
             )
 
-    def _wait(self, proc: subprocess.Popen[bytes], name: str, spec: RunSpec, t0: float) -> _Waited:
-        """Wait for ``docker run`` to exit, up to the timeout or the hard cap.
+    def _wait(
+        self,
+        proc: subprocess.Popen[bytes],
+        name: str,
+        spec: RunSpec,
+        t0: float,
+        disk: DiskGuard,
+    ) -> _Waited:
+        """Wait for ``docker run`` to exit, up to the timeout, the hard cap or a filled disk.
 
         ``running_upper_s`` is a host-monotonic upper bound on verifier run time: time before the
         container was observed running and time after it was observed stopped do not count (D-064).
@@ -516,9 +588,10 @@ class DockerRunner:
         running_mark: float | None = None
         stopped_at: float | None = None
 
-        def waited(now: float, *, exited: bool) -> _Waited:
+        def waited(now: float, *, exited: bool, disk_exceeded: bool = False) -> _Waited:
             return _Waited(
                 exited=exited,
+                disk_exceeded=disk_exceeded,
                 running_upper_s=observed_run_upper_s(last_absent, stopped_at, now),
                 ran=running_mark is not None or stopped_at is not None,
                 stopped=stopped_at is not None,
@@ -550,6 +623,8 @@ class DockerRunner:
                 return waited(time.monotonic(), exited=True)
             if stopped_at is not None:
                 continue
+            if disk.exceeded():
+                return waited(now, exited=False, disk_exceeded=True)
             if now >= hard or (running_mark is not None and now - running_mark >= timeout):
                 return waited(now, exited=False)
             try:
@@ -577,13 +652,28 @@ def _disagreement(state: Mapping[str, object] | None, code: int) -> str | None:
     return None
 
 
-def _open_up(path: Path) -> None:
-    """Make the disposable copy writable for the 'nobody' user (only when the host user is root).
+def _has_directories_of_others(top: Path) -> bool:
+    """Whether another user may own a directory below ``top``. Root can delete those anyway."""
+    if os.getuid() == 0:
+        return False
+    try:
+        for parent, names, _files in os.walk(top):
+            for name in names:
+                if os.lstat(os.path.join(parent, name)).st_uid != os.getuid():
+                    return True
+    except (OSError, RecursionError):  # too deep to look at, so the verifier made it
+        return True
+    return False
 
-    Execute bits stay: a verifier such as ``./run.sh`` needs its own.
+
+def _open_up(path: Path) -> None:
+    """Make the disposable copy writable for every user. Its parent directory stays private.
+
+    What the owner may execute, everyone may: a verifier such as ``./run.sh`` needs that.
     """
     for dirpath, _dirnames, filenames in os.walk(path):
         os.chmod(dirpath, 0o777)  # noqa: S103 - private disposable copy
         for f in filenames:
             file = Path(dirpath) / f
-            os.chmod(file, stat.S_IMODE(file.stat().st_mode) | 0o666)  # noqa: S103
+            mode = stat.S_IMODE(file.stat().st_mode)
+            os.chmod(file, mode | (0o777 if mode & stat.S_IXUSR else 0o666))

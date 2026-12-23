@@ -2,17 +2,24 @@
 
 from __future__ import annotations
 
+import contextlib
+import difflib
 import hashlib
 import json
 import os
+import re
 import shlex
+import tempfile
 from abc import ABC, abstractmethod
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from aethens._signals import hold_signals
 from aethens.harbor.loader import is_harbor_only
 from aethens.models import Budget, Confidence, Coverage, Evidence, Finding, Severity, Task
 from aethens.runner import Runner, RunResult, RunSpec
+from aethens.runner.workdir import copy_tree, remove_tree, replace_text
 
 FLAKY_RUNS = {Budget.SMOKE: 3, Budget.STANDARD: 5, Budget.DEEP: 10}
 
@@ -62,6 +69,65 @@ class Check(ABC):
         return self.run(task, ctx), []
 
 
+@contextlib.contextmanager
+def overlay_dir(name: str, base: Path | None, files: Mapping[str, str]) -> Iterator[Path]:
+    """A copy of ``base`` (or an empty directory) with ``files`` written over it, for one candidate.
+
+    It is deleted as soon as the runs that use it are over, so a check never holds more than one
+    copy of a solution on disk.
+    """
+    top = Path(tempfile.mkdtemp(prefix="aethens-overlay-"))
+    try:
+        overlay = top / name
+        if base is None:
+            overlay.mkdir()
+        else:
+            copy_tree(base, overlay)
+        for rel, content in files.items():
+            target = overlay / rel
+            if target.is_file():
+                replace_text(target, content)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+        yield overlay
+    finally:
+        with hold_signals():
+            remove_tree(top)
+
+
+_DIFF_LINES = 2000
+
+
+def short_diff(before: str, after: str, old: str, new: str) -> str:
+    """A unified diff with one line of context, for a report.
+
+    difflib is quadratic or worse on long repetitive files. In a long file, the lines that are equal
+    at both ends are cut first, and what remains is cut to ``_DIFF_LINES``.
+    """
+    a, b, start = before.splitlines(), after.splitlines(), 0
+    if max(len(a), len(b)) > _DIFF_LINES:
+        shorter = min(len(a), len(b))
+        while start < shorter and a[start] == b[start]:
+            start += 1
+        end = 0
+        while end < shorter - start and a[-1 - end] == b[-1 - end]:
+            end += 1
+        start, end = max(0, start - 1), max(0, end - 1)
+        a = a[start : len(a) - end][:_DIFF_LINES]
+        b = b[start : len(b) - end][:_DIFF_LINES]
+    lines = difflib.unified_diff(a, b, fromfile=old, tofile=new, lineterm="", n=1)
+    return "\n".join(_shift(line, start) if start else line for line in lines)
+
+
+def _shift(line: str, by: int) -> str:
+    header = re.match(r"@@ -(\d+)(\S*) \+(\d+)(\S*) @@", line)
+    if header is None:
+        return line
+    a, a_size, b, b_size = header.groups()
+    return f"@@ -{int(a) + by}{a_size} +{int(b) + by}{b_size} @@"
+
+
 def hash_seed(seed: int, task_id: str, check_id: str, salt: int | str) -> int:
     """Deterministic PYTHONHASHSEED value (0..2**32-1) for one run."""
     return int(_sha256(f"{seed}|{task_id}|{check_id}|{salt}")[:8], 16)
@@ -108,6 +174,8 @@ def describe(result: RunResult) -> str:
     text = f"exit code {result.exit_code}"
     if result.oom_killed:
         text += " (killed: out of memory)"
+    if result.disk_exceeded:
+        text += " (killed: wrote too much to the work directory)"
     return text
 
 
