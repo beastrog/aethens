@@ -156,9 +156,12 @@ def test_domain_live_inspect_refs_include_c008() -> None:
     assert "C008" in checks
     assert "C008" in findings
     assert "C008" in audits
-    # OSS copy stays C001-C007 unless DOMAIN_LIVE is true.
-    assert "C001\u2013C007" in home
-    assert "C001\u2013C007" in checks
+    # v0.4.0 ships C008 in the open-source CLI, so both the OSS (GitHub Pages)
+    # and commercial (aethens.dev) copy cover C001-C008.
+    assert "C001\u2013C008" in home
+    assert "C001\u2013C008" in checks
+    assert "C001\u2013C007" not in home
+    assert "C001\u2013C007" not in checks
 
 
 def test_monolith_slots_and_theme_are_gated() -> None:
