@@ -15,7 +15,7 @@ from pathlib import Path
 
 from aethens._tree import is_inside
 from aethens.checks.mutation import select_mutants
-from aethens.checks.sources import UNPARSABLE, decode_python, python_lines
+from aethens.checks.sources import UNPARSABLE, decode_python, parse_python, python_lines
 from aethens.errors import AethensError
 from aethens.runner.workdir import iter_tree
 
@@ -72,7 +72,7 @@ def _python(files: dict[str, bytes]) -> dict[str, str]:
 def _blank_last_function(source: str) -> tuple[str, str] | None:
     """Replace the last module-level function body. None when there is no such function."""
     try:
-        tree = ast.parse(source)
+        tree = parse_python(source)
     except UNPARSABLE:
         return None
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)]

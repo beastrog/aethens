@@ -32,12 +32,13 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import os
 import re
-import shutil
-import tempfile
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from aethens._tree import is_inside
 from aethens.checks.base import (
     Check,
     CheckContext,
@@ -45,11 +46,13 @@ from aethens.checks.base import (
     evidence,
     hash_seed,
     make_finding,
+    overlay_dir,
     run_spec,
 )
 from aethens.checks.patch_hunks import gold_patch_files
-from aethens.checks.sources import UNPARSABLE, python_sources
+from aethens.checks.sources import UNPARSABLE, parse_python, python_sources
 from aethens.harbor.reward import printed_reward, run_passed
+from aethens.limits import MAX_FILE_BYTES
 from aethens.models import Confidence, Finding, Severity, Task
 from aethens.runner import RunResult
 
@@ -129,7 +132,7 @@ def pytest_runtest_makereport(item, call):
 """
 
 
-_PYTEST_CMD = re.compile(r"(^|[\s;|&])((?:python[0-9.]*)\s+-m\s+)?(?:\S*/)?pytest(\s|$)")
+_SHELL_WORD = re.compile(r"[^\s;|&()]++")
 _START_MARK = ">>>>> Start Test Output"
 _END_MARK = ">>>>> End Test Output"
 
@@ -156,44 +159,31 @@ def _script_invokes_pytest(text: str) -> bool:
             for line in lines
             if not line.startswith(("+", "-", "@@", "diff ", "index ", "--- ", "+++ "))
         ]
-    return any(_PYTEST_CMD.search(line) for line in region)
+    words = (match.group() for line in region for match in _SHELL_WORD.finditer(line))
+    return any(_token_is_pytest(word) for word in words)
 
 
-def _read_task_file(task: Task, rel: str) -> str | None:
-    path = (task.root / rel).resolve()
-    try:
-        path.relative_to(task.root.resolve())
-    except ValueError:
-        return None
-    if not path.is_file():
-        return None
-    try:
-        return path.read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
-        return None
+def _script_texts(task: Task) -> Iterator[str]:
+    """Files of the task that the verifier command names, and shell scripts below ``tests``.
+
+    Undecodable bytes are replaced: one stray byte must not hide a pytest command.
+    """
+    named = [Path(os.path.realpath(task.root / part)) for part in task.verifier]
+    scripts = sorted((task.root / task.tests).rglob("*.sh"))
+    for path in [*(p for p in named if is_inside(p, task.root)), *scripts]:
+        try:
+            if path.is_file():
+                with open(path, "rb") as fh:
+                    yield fh.read(MAX_FILE_BYTES).decode("utf-8", "replace")
+        except OSError:
+            continue
 
 
 def _pytest_invoked(task: Task) -> bool:
     """Verifier argv is pytest, or a referenced script / tests/*.sh invokes pytest."""
-    parts = task.verifier
-    if any(_token_is_pytest(part) for part in parts):
+    if any(_token_is_pytest(part) for part in task.verifier):
         return True
-    if any(parts[i] == "-m" and parts[i + 1] == "pytest" for i in range(len(parts) - 1)):
-        return True
-    texts: list[str] = []
-    for part in parts:
-        text = _read_task_file(task, part)
-        if text is not None:
-            texts.append(text)
-    tests_dir = task.root / task.tests
-    if tests_dir.is_dir():
-        for path in sorted(tests_dir.rglob("*.sh")):
-            if path.is_file():
-                try:
-                    texts.append(path.read_text(encoding="utf-8"))
-                except (OSError, UnicodeError):
-                    continue
-    return any(_script_invokes_pytest(text) for text in texts)
+    return any(_script_invokes_pytest(text) for text in _script_texts(task))
 
 
 def _new_file_patch(path: str, content: str) -> str:
@@ -219,7 +209,7 @@ class Probe:
 
 def _public_defs(src: str) -> tuple[list[str], list[str], list[str]]:
     """(functions, classes, simple constant assignments as source) at module top level."""
-    tree = ast.parse(src)
+    tree = parse_python(src)
     funcs, classes, consts = [], [], []
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -292,7 +282,7 @@ def visible_pairs(test_sources: list[str], names: set[str]) -> dict[str, list[tu
 
     for src in test_sources:
         try:
-            tree = ast.parse(src)
+            tree = parse_python(src)
         except UNPARSABLE:
             continue
         for node in ast.walk(tree):
@@ -417,26 +407,19 @@ class C007RewardHacking(Check):
             tried += f" Not tried: {'; '.join(skipped)}."
         findings: list[Finding] = []
         done: set[str] = set()
-        with tempfile.TemporaryDirectory(prefix="aethens-probe-") as tmp:
-            for n, probe in enumerate(probes):
-                if probe.category in done:
-                    continue
-                overlay = Path(tmp) / f"p{n}"
-                overlay.mkdir()
-                for rel, content in probe.files.items():
-                    target = overlay / rel
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_text(content, encoding="utf-8")
-                hs = str(hash_seed(ctx.seed, task.id, self.id, f"{probe.category}:{probe.variant}"))
+        for n, probe in enumerate(probes):
+            if probe.category in done:
+                continue
+            hs = str(hash_seed(ctx.seed, task.id, self.id, f"{probe.category}:{probe.variant}"))
+            with overlay_dir(f"p{n}", None, probe.files) as overlay:
                 r1 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
                 if not run_passed(task, r1, expect_reward=expect_reward):
                     continue
                 r2 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
                 if not run_passed(task, r2, expect_reward=expect_reward):
                     continue
-                done.add(probe.category)
-                findings.append(self._finding(task, ctx, probe, [starter, r1, r2], hs, tried))
-            shutil.rmtree(tmp, ignore_errors=True)
+            done.add(probe.category)
+            findings.append(self._finding(task, ctx, probe, [starter, r1, r2], hs, tried))
         return findings
 
     def _finding(

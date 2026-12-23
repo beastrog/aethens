@@ -11,10 +11,6 @@ that behave identically.
 
 from __future__ import annotations
 
-import difflib
-import tempfile
-from pathlib import Path
-
 from aethens.checks import rewrites
 from aethens.checks.base import (
     Check,
@@ -23,12 +19,13 @@ from aethens.checks.base import (
     evidence,
     hash_seed,
     make_finding,
+    overlay_dir,
     run_spec,
+    short_diff,
 )
 from aethens.checks.sources import UNPARSABLE, python_sources
 from aethens.models import Budget, Confidence, Evidence, Finding, Severity, Task
 from aethens.runner import RunResult
-from aethens.runner.workdir import copy_tree, replace_text
 
 FAMILIES = {
     Budget.SMOKE: ("reformat", "rename-locals"),
@@ -67,23 +64,19 @@ class C006OverSpecified(Check):
         if not gold.passed:
             return []  # C001 reports a failing gold; nothing to compare against
         findings: list[Finding] = []
-        with tempfile.TemporaryDirectory(prefix="aethens-rewrite-") as tmp:
-            for n, (family, changed, sites) in enumerate(variants):
-                overlay = Path(tmp) / f"r{n}"
-                copy_tree(gold_dir, overlay)
-                for rel, src in changed.items():
-                    replace_text(overlay / rel, src)
-                hs = str(hash_seed(ctx.seed, task.id, self.id, family))
+        for n, (family, changed, sites) in enumerate(variants):
+            hs = str(hash_seed(ctx.seed, task.id, self.id, family))
+            with overlay_dir(f"r{n}", gold_dir, changed) as overlay:
                 r1 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
                 if r1.passed:
                     continue
                 r2 = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
                 g2 = ctx.runner.run(run_spec(task, task.gold, {"PYTHONHASHSEED": hs}))
-                if r2.passed or not g2.passed:
-                    continue  # not reproducible: flakiness, not over-specification (see C002)
-                findings.append(
-                    self._finding(task, ctx, family, changed, files, sites, [gold, r1, r2], hs)
-                )
+            if r2.passed or not g2.passed:
+                continue  # not reproducible: flakiness, not over-specification (see C002)
+            findings.append(
+                self._finding(task, ctx, family, changed, files, sites, [gold, r1, r2], hs)
+            )
         return findings
 
     def _finding(
@@ -98,19 +91,10 @@ class C006OverSpecified(Check):
         hs: str,
     ) -> Finding:
         _, desc = rewrites.REWRITES[family]
-        diff_parts: list[str] = []
-        for rel, new in changed.items():
-            diff_parts.extend(
-                difflib.unified_diff(
-                    files[rel].splitlines(),
-                    new.splitlines(),
-                    fromfile=f"gold/{rel}",
-                    tofile=f"rewritten/{rel}",
-                    lineterm="",
-                    n=1,
-                )
-            )
-        diff = "\n".join(diff_parts)
+        diff = "\n".join(
+            short_diff(files[rel], new, f"gold/{rel}", f"rewritten/{rel}")
+            for rel, new in changed.items()
+        )
         if len(diff) > 6000:
             diff = diff[:6000] + "\n[... diff truncated ...]"
         gold, r1, _ = results

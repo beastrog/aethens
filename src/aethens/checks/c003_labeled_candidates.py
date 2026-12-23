@@ -8,9 +8,6 @@ marked needs-review, never a confirmed finding. Drop-hunk candidates are capped 
 
 from __future__ import annotations
 
-import tempfile
-from pathlib import Path
-
 from aethens.checks.base import (
     Check,
     CheckContext,
@@ -18,6 +15,7 @@ from aethens.checks.base import (
     evidence,
     hash_seed,
     make_finding,
+    overlay_dir,
     run_spec,
 )
 from aethens.checks.patch_hunks import (
@@ -38,7 +36,6 @@ from aethens.models import (
     confidence_for,
 )
 from aethens.runner import RunResult
-from aethens.runner.workdir import copy_tree, replace_text
 
 RELIES = (
     "Aethens cannot decide whether a solution is correct; this finding relies on the candidate's "
@@ -148,11 +145,9 @@ class C003LabeledCandidates(Check):
             return [], coverage
         findings: list[Finding] = []
         verdicts: list[str] = []
-        with tempfile.TemporaryDirectory(prefix="aethens-hunk-") as tmp:
-            for n, probe in enumerate(generated):
-                overlay = Path(tmp) / f"h{n}"
-                copy_tree(gold_dir, overlay)
-                replace_text(overlay / patch_path.relative_to(gold_dir), probe.patch)
+        for n, probe in enumerate(generated):
+            changed = {patch_path.relative_to(gold_dir).as_posix(): probe.patch}
+            with overlay_dir(f"h{n}", gold_dir, changed) as overlay:
                 cand = Candidate(
                     name=probe.name,
                     path=overlay,
@@ -161,14 +156,12 @@ class C003LabeledCandidates(Check):
                 )
                 hs = str(hash_seed(ctx.seed, task.id, self.id, cand.name))
                 result = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
-                verdicts.append(f"{probe.name}={describe(result)}")
-                if result.passed:
-                    # The overlay lives in a TemporaryDirectory that is deleted after the
-                    # run. Record a stable logical path so two identical audits match.
-                    logical = f"{patch_path.relative_to(task.root).as_posix()}#{probe.name}"
-                    findings.append(
-                        self._patch_finding(task, ctx, cand, probe, result, hs, logical)
-                    )
+            verdicts.append(f"{probe.name}={describe(result)}")
+            if result.passed:
+                # The overlay is deleted after the run. Record a stable logical path so two
+                # identical audits match.
+                logical = f"{patch_path.relative_to(task.root).as_posix()}#{probe.name}"
+                findings.append(self._patch_finding(task, ctx, cand, probe, result, hs, logical))
         coverage = [
             Coverage(
                 check_id=self.id,

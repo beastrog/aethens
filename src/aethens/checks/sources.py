@@ -7,11 +7,14 @@ the audit.
 
 from __future__ import annotations
 
+import ast
 import codecs
 import io
 import re
 import tokenize
 from pathlib import Path
+
+from aethens.limits import MAX_PARSE_CHARS
 
 # What ast and compile raise for source they cannot handle. A NUL byte is a ValueError before
 # Python 3.12, an integer with more than 4300 digits is one when it is printed, and nesting that is
@@ -29,6 +32,13 @@ _ENCODINGS = frozenset(
     )
 )
 _COOKIE = re.compile(r"[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)")
+
+
+def parse_python(source: str) -> ast.Module:
+    """``ast.parse`` for a file of a task. Raises one of ``UNPARSABLE``, also for a large file."""
+    if len(source) > MAX_PARSE_CHARS:
+        raise ValueError(f"more than {MAX_PARSE_CHARS} characters of Python")
+    return ast.parse(source)
 
 
 def python_lines(source: str) -> list[str]:

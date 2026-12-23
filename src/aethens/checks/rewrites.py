@@ -22,10 +22,11 @@ from __future__ import annotations
 
 import ast
 import builtins
-import copy
 from collections import Counter
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+
+from aethens.checks.sources import parse_python
 
 # Names whose presence in a function means it may inspect its own frame or locals: any rewrite
 # that touches that function's locals is skipped.
@@ -90,28 +91,54 @@ def _own_nodes(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[ast.AST]:
         stack.extend(ast.iter_child_nodes(node))
 
 
-def _all_identifiers(node: ast.AST) -> set[str]:
-    out: set[str] = set()
-    for n in ast.walk(node):
-        if isinstance(n, ast.Name):
-            out.add(n.id)
-        elif isinstance(n, ast.Attribute):
-            out.add(n.attr)
-        elif isinstance(n, ast.arg):
-            out.add(n.arg)
-        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            out.add(n.name)
-        elif isinstance(n, ast.alias):
-            out.add(n.asname or n.name.split(".")[0])
-    return out
+def _identifier(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    if isinstance(node, ast.arg):
+        return node.arg
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return node.name
+    if isinstance(node, ast.alias):
+        return node.asname or node.name.split(".")[0]
+    return None
 
 
-def _introspective(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
-    if _all_identifiers(fn) & _INTROSPECTIVE:
-        return True
-    if getattr(fn, "type_params", None):
-        return True
-    return any(isinstance(n, (ast.Match, ast.Global, ast.Nonlocal)) for n in ast.walk(fn))
+class _Scopes:
+    """What each function and nested scope contains, at any depth, from one walk of the tree.
+
+    Asking per function instead would walk the innermost code once per level of nesting.
+    """
+
+    def __init__(self, tree: ast.Module) -> None:
+        self._names: dict[ast.AST, set[str]] = {tree: set()}
+        self._introspective: set[ast.AST] = set()
+        order: list[tuple[ast.AST, ast.AST]] = []  # (scope, the scope around it), outside in
+        pending: list[tuple[ast.AST, ast.AST]] = [(tree, tree)]
+        while pending:
+            node, scope = pending.pop()
+            if isinstance(node, _NESTED):
+                order.append((node, scope))
+                scope = node
+                self._names[scope] = set()
+            name = _identifier(node)
+            if name is not None:
+                self._names[scope].add(name)
+            if name in _INTROSPECTIVE or isinstance(node, (ast.Match, ast.Global, ast.Nonlocal)):
+                self._introspective.add(scope)
+            pending.extend((child, scope) for child in ast.iter_child_nodes(node))
+        for scope, around in reversed(order):
+            self._names[around] |= self._names[scope]
+            if scope in self._introspective:
+                self._introspective.add(around)
+
+    def names(self, scope: ast.AST) -> set[str]:
+        """Every identifier inside a module, function, lambda, class or comprehension."""
+        return self._names[scope]
+
+    def introspective(self, fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+        return fn in self._introspective or bool(getattr(fn, "type_params", None))
 
 
 # --- reformat --------------------------------------------------------------------------------
@@ -149,17 +176,18 @@ def rename_locals(tree: ast.Module) -> int:
     The only observable differences are ``co_varnames`` and the variable name in an
     UnboundLocalError message.
     """
-    taken = _all_identifiers(tree) | set(dir(builtins))
+    scopes = _Scopes(tree)
+    taken = scopes.names(tree) | set(dir(builtins))
     counter = 0
     sites = 0
     for fn in list(_functions(tree)):
-        if _introspective(fn):
+        if scopes.introspective(fn):
             continue
         own = list(_own_nodes(fn))
         nested_names: set[str] = set()
         for n in own:
             if isinstance(n, _NESTED):
-                nested_names |= _all_identifiers(n)
+                nested_names |= scopes.names(n)
         bound: set[str] = set()
         for n in own:
             if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
@@ -241,8 +269,9 @@ def swap_constant_assignments(tree: ast.Module) -> int:
     never touched.
     """
     sites = 0
+    scopes = _Scopes(tree)
     for fn in list(_functions(tree)):
-        if _introspective(fn):
+        if scopes.introspective(fn):
             continue
         for block in list(_blocks(fn)):
             i = 0
@@ -317,14 +346,16 @@ def loop_to_comprehension(tree: ast.Module) -> int:
     in the same order; ``list.append`` and the comprehension's append cannot be overridden.
     """
     sites = 0
+    scopes = _Scopes(tree)
     for fn in list(_functions(tree)):
-        if _introspective(fn):
+        if scopes.introspective(fn):
+            continue
+        # Nested scopes first: every walk below then stays inside an innermost function.
+        if any(isinstance(n, _NESTED) for n in _own_nodes(fn)):
             continue
         if any(isinstance(n, (ast.Try, ast.With, ast.AsyncWith, ast.Match)) for n in ast.walk(fn)):
             continue
-        if any(isinstance(n, _NESTED) for n in _own_nodes(fn)):
-            continue
-        # Once per function, not once per loop: a rewrite never changes the uses of a loop variable.
+        # A rewritten loop keeps every use of its loop variables, so these counts stay right.
         uses = Counter(n.id for n in ast.walk(fn) if isinstance(n, ast.Name))
         for block in list(_blocks(fn)):
             i = 0
@@ -340,7 +371,7 @@ def loop_to_comprehension(tree: ast.Module) -> int:
     return sites
 
 
-def _comprehension_for(uses: Mapping[str, int], init: ast.stmt, loop: ast.stmt) -> ast.stmt | None:
+def _comprehension_for(uses: Counter[str], init: ast.stmt, loop: ast.stmt) -> ast.stmt | None:
     if not (
         isinstance(init, ast.Assign)
         and len(init.targets) == 1
@@ -422,16 +453,19 @@ REWRITES: dict[str, tuple[Callable[[ast.Module], int], str]] = {
 
 
 def apply(name: str, source: str) -> Rewrite | None:
-    """Apply one rewrite to a whole file. None when it has no site in this file."""
+    """Apply one rewrite to a whole file. None when it has no site in this file.
+
+    Raises one of ``UNPARSABLE`` when the file cannot be parsed, printed or compiled again.
+    """
     fn, desc = REWRITES[name]
-    tree = ast.parse(source)
-    work = copy.deepcopy(tree)
-    sites = fn(work)
+    tree = parse_python(source)
+    before = None if name == "reformat" else ast.unparse(tree)
+    sites = fn(tree)
     if sites == 0:
         return None
-    ast.fix_missing_locations(work)
-    new = ast.unparse(work)
-    if new + "\n" == source or (name != "reformat" and new == ast.unparse(tree)):
+    ast.fix_missing_locations(tree)
+    new = ast.unparse(tree)
+    if new + "\n" == source or new == before:
         return None  # nothing observable changed
     compile(new, "<rewrite>", "exec")  # must still be valid Python
     return Rewrite(name=name, description=desc, source=new + "\n", sites=sites)

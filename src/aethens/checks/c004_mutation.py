@@ -13,17 +13,23 @@ statement for the task instead; an inconclusive probe leaves the survivor report
 from __future__ import annotations
 
 import ast
-import difflib
-import tempfile
 from dataclasses import replace
-from pathlib import Path
 
 from aethens.checks import equivalence
-from aethens.checks.base import Check, CheckContext, evidence, hash_seed, make_finding, run_spec
-from aethens.checks.mutation import Mutant, select_mutants
-from aethens.checks.sources import python_lines, python_sources
+from aethens.checks.base import (
+    Check,
+    CheckContext,
+    evidence,
+    hash_seed,
+    make_finding,
+    overlay_dir,
+    run_spec,
+    short_diff,
+)
+from aethens.checks.mutation import Mutant, Selection, search_mutants
+from aethens.checks.sources import UNPARSABLE, parse_python, python_lines, python_sources
+from aethens.limits import MAX_PARSE_CHARS
 from aethens.models import Budget, Confidence, Coverage, Evidence, Finding, Severity, Task
-from aethens.runner.workdir import copy_tree, replace_text
 
 MUTANT_CAP = {Budget.SMOKE: 5, Budget.STANDARD: 10, Budget.DEEP: 30}
 
@@ -49,82 +55,72 @@ class C004MutationProbes(Check):
         gold_dir = task.root / task.gold
         files, unreadable = python_sources(gold_dir)
         cap = MUTANT_CAP[ctx.budget]
-        mutants = select_mutants(files, seed=ctx.seed, salt=task.id, cap=cap)
+        selection = search_mutants(files, seed=ctx.seed, salt=task.id, cap=cap)
+        mutants = selection.mutants
         if not mutants:
-            return [self._no_mutants(task, ctx, sorted(files), unreadable)], []
+            return [self._no_mutants(task, ctx, sorted(files), unreadable, selection)], []
         findings: list[Finding] = []
         filtered: list[tuple[Mutant, equivalence.Equivalence]] = []
         killed = 0
-        with tempfile.TemporaryDirectory(prefix="aethens-mutant-") as tmp:
-            for n, m in enumerate(mutants):
-                overlay = Path(tmp) / f"m{n}"
-                copy_tree(gold_dir, overlay)
-                replace_text(overlay / m.file, m.source)
-                hs = str(hash_seed(ctx.seed, task.id, self.id, m.key))
+        for n, m in enumerate(mutants):
+            hs = str(hash_seed(ctx.seed, task.id, self.id, m.key))
+            with overlay_dir(f"m{n}", gold_dir, {m.file: m.source}) as overlay:
                 r = ctx.runner.run(run_spec(task, overlay, {"PYTHONHASHSEED": hs}))
-                if not r.passed:
-                    killed += 1
-                    continue
-                eq = equivalence.probe(task, m, ctx, hs) if self.filter_equivalent else None
-                if eq is not None and eq.status == "equivalent":
-                    filtered.append((m, eq))
-                    continue
-                original = ast.unparse(ast.parse(files[m.file])).splitlines()
-                diff = "\n".join(
-                    difflib.unified_diff(
-                        original,
-                        m.source.splitlines(),
-                        fromfile=f"gold/{m.file}",
-                        tofile=f"mutant/{m.file}",
-                        lineterm="",
-                        n=1,
-                    )
+            if not r.passed:
+                killed += 1
+                continue
+            eq = equivalence.probe(task, m, ctx, hs) if self.filter_equivalent else None
+            if eq is not None and eq.status == "equivalent":
+                filtered.append((m, eq))
+                continue
+            diff = short_diff(
+                _printed(files[m.file]), m.source, f"gold/{m.file}", f"mutant/{m.file}"
+            )
+            src_lines = python_lines(files[m.file])
+            orig_line = src_lines[m.site.line - 1].strip() if m.site.line else ""
+            extra = {
+                "file": m.file,
+                "line": str(m.site.line),
+                "operator": m.site.operator,
+                "original_line": orig_line,
+                "diff": diff,
+                "PYTHONHASHSEED": hs,
+            }
+            detail = (
+                f"A deliberately changed copy of the gold solution "
+                f"({m.site.operator}: {m.site.description}) still passes the "
+                "verifier, so the tests may not check this behaviour. The mutant "
+                "may be semantically equivalent; review."
+            )
+            if eq is not None:
+                extra.update(_probe_extra(eq))
+                if eq.status == "distinguished":
+                    detail += " " + _counterexample_sentence(eq)
+            findings.append(
+                make_finding(
+                    check_id=self.id,
+                    severity=Severity.INFO,
+                    task=task,
+                    title=f"Mutant survived: {m.site.description} at {m.file}:{m.site.line}",
+                    detail=detail,
+                    ev=evidence(
+                        f"mutant:{m.key}",
+                        task,
+                        [r],
+                        "exit code 0: the mutant was accepted",
+                        extra,
+                    ),
+                    ctx=ctx,
+                    confidence=Confidence.NEEDS_REVIEW,
+                    limits=(
+                        f"{len(mutants)} mutants run (budget {ctx.budget.value}, cap {cap}). "
+                        "Surviving mutants can be equivalent to the gold; killed mutants "
+                        "do not prove the tests are strong. Survivors that behaved like the "
+                        "gold on every generated input are not reported (see coverage); a "
+                        "counterexample input may lie outside the task's intended inputs."
+                    ),
                 )
-                src_lines = python_lines(files[m.file])
-                orig_line = src_lines[m.site.line - 1].strip() if m.site.line else ""
-                extra = {
-                    "file": m.file,
-                    "line": str(m.site.line),
-                    "operator": m.site.operator,
-                    "original_line": orig_line,
-                    "diff": diff,
-                    "PYTHONHASHSEED": hs,
-                }
-                detail = (
-                    f"A deliberately changed copy of the gold solution "
-                    f"({m.site.operator}: {m.site.description}) still passes the "
-                    "verifier, so the tests may not check this behaviour. The mutant "
-                    "may be semantically equivalent; review."
-                )
-                if eq is not None:
-                    extra.update(_probe_extra(eq))
-                    if eq.status == "distinguished":
-                        detail += " " + _counterexample_sentence(eq)
-                findings.append(
-                    make_finding(
-                        check_id=self.id,
-                        severity=Severity.INFO,
-                        task=task,
-                        title=f"Mutant survived: {m.site.description} at {m.file}:{m.site.line}",
-                        detail=detail,
-                        ev=evidence(
-                            f"mutant:{m.key}",
-                            task,
-                            [r],
-                            "exit code 0: the mutant was accepted",
-                            extra,
-                        ),
-                        ctx=ctx,
-                        confidence=Confidence.NEEDS_REVIEW,
-                        limits=(
-                            f"{len(mutants)} mutants run (budget {ctx.budget.value}, cap {cap}). "
-                            "Surviving mutants can be equivalent to the gold; killed mutants "
-                            "do not prove the tests are strong. Survivors that behaved like the "
-                            "gold on every generated input are not reported (see coverage); a "
-                            "counterexample input may lie outside the task's intended inputs."
-                        ),
-                    )
-                )
+            )
         counts = {
             "mutants_run": str(len(mutants)),
             "mutants_killed": str(killed),
@@ -135,6 +131,10 @@ class C004MutationProbes(Check):
             for f in findings
         ]
         coverage = [self._coverage(task, filtered, counts)] if filtered else []
+        missed = _not_tried(selection, unreadable)
+        if missed:
+            statement = f"C004 did not try every change: {'; '.join(missed)}."
+            coverage.append(Coverage(check_id=self.id, task_id=task.id, statement=statement))
         return out, coverage
 
     def _coverage(
@@ -150,9 +150,10 @@ class C004MutationProbes(Check):
             task_id=task.id,
             statement=(
                 f"{n} surviving mutant{'s' if n != 1 else ''} not reported: each behaved exactly "
-                f"like the gold on at least {lowest} valid inputs (the tests' own calls plus "
-                "derived inputs), so it is probably an equivalent mutant. This is not a proof: "
-                "a mutant that differs only on inputs that were not tried is hidden."
+                f"like the gold on at least {lowest} valid inputs that run the changed code (the "
+                "tests' own calls plus derived inputs), so it is probably an equivalent mutant. "
+                "This is not a proof: a mutant that differs only on inputs that were not tried is "
+                "hidden."
             ),
             stats={
                 **counts,
@@ -165,13 +166,17 @@ class C004MutationProbes(Check):
         )
 
     def _no_mutants(
-        self, task: Task, ctx: CheckContext, files: list[str], unreadable: list[str]
+        self,
+        task: Task,
+        ctx: CheckContext,
+        files: list[str],
+        unreadable: list[str],
+        selection: Selection,
     ) -> Finding:
-        reasons = []
-        if files:
-            reasons.append(f"no mutation sites in {', '.join(files)}")
-        if unreadable:
-            reasons.append(f"not readable as Python source: {', '.join(unreadable)}")
+        reasons = _not_tried(selection, unreadable)
+        searched = [name for name in files if name not in selection.unusable]
+        if searched:
+            reasons.insert(0, f"no mutation sites in {', '.join(searched)}")
         observed = "; ".join(reasons) or "no Python files in the gold overlay"
         return make_finding(
             check_id=self.id,
@@ -193,6 +198,29 @@ class C004MutationProbes(Check):
             confidence=Confidence.CONFIRMED,
             limits="Nothing was run for C004 on this task.",
         )
+
+
+def _printed(source: str) -> str:
+    """The gold as ``ast`` prints it, so that a diff to a mutant shows the change alone."""
+    try:
+        return ast.unparse(parse_python(source))
+    except UNPARSABLE:  # too deep to print; the mutant dropped that part
+        return source
+
+
+def _not_tried(selection: Selection, unreadable: list[str]) -> list[str]:
+    """Why some changes were not tried."""
+    reasons = []
+    if unreadable:
+        reasons.append(f"not readable as Python source: {', '.join(unreadable)}")
+    if selection.unusable:
+        reasons.append(
+            "too large, or not possible to parse, print and compile again "
+            f"(limit {MAX_PARSE_CHARS} characters): {', '.join(selection.unusable)}"
+        )
+    if selection.exhausted:
+        reasons.append("the search stopped at its limit")
+    return reasons
 
 
 def _probe_extra(eq: equivalence.Equivalence) -> dict[str, str]:

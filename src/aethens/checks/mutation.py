@@ -16,7 +16,7 @@ import random
 import types
 from dataclasses import dataclass
 
-from aethens.checks.sources import UNPARSABLE
+from aethens.checks.sources import UNPARSABLE, parse_python
 
 _BOUNDARY: dict[type[ast.cmpop], type[ast.cmpop]] = {
     ast.Lt: ast.LtE,
@@ -71,6 +71,10 @@ _SYMBOL: dict[type[ast.AST], str] = {
 # A mutant that compiles to the bytecode of the gold is thrown away, but costs as much as any other.
 # Real golds almost never have one; a large file of dead code kept select_mutants busy for a day.
 TRIES_PER_MUTANT = 10
+# Every try parses, prints and compiles a whole file, so the tries for a large one are limited by
+# its size too. A count and not a time, so that every machine selects the same mutants.
+MAX_WORK_CHARS = 10_000_000
+_MAX_INT_BITS = 4096  # str() refuses integers of more than 4300 digits
 
 
 @dataclass(frozen=True)
@@ -109,7 +113,8 @@ def _is_main_guard(node: ast.AST) -> bool:
 def _skipped(tree: ast.AST) -> set[int]:
     skip: set[int] = set()
     for node in ast.walk(tree):
-        if _is_main_guard(node):
+        # ast.walk is breadth-first, so an outer guard has already covered the ones inside it.
+        if id(node) not in skip and _is_main_guard(node):
             skip.update(id(n) for n in ast.walk(node))
     return skip
 
@@ -136,6 +141,7 @@ def _sites_for(index: int, node: ast.AST) -> list[Site]:
         isinstance(node, ast.Constant)
         and isinstance(node.value, int)
         and not isinstance(node.value, bool)
+        and node.value.bit_length() <= _MAX_INT_BITS
     ):
         v = node.value
         out.append(Site(index, "constant-plus-one", 0, line, f"constant {v} -> {v + 1}"))
@@ -152,8 +158,8 @@ def _sites_for(index: int, node: ast.AST) -> list[Site]:
 
 
 def enumerate_sites(source: str) -> list[Site]:
-    """All mutation sites in ``source``. Raises SyntaxError for unparsable code."""
-    tree = ast.parse(source)
+    """All mutation sites in ``source``. Raises one of ``UNPARSABLE`` for unparsable code."""
+    tree = parse_python(source)
     skip = _skipped(tree)
     sites: list[Site] = []
     for i, node in enumerate(ast.walk(tree)):
@@ -163,7 +169,7 @@ def enumerate_sites(source: str) -> list[Site]:
 
 
 def make_mutant(source: str, site: Site, file: str = "") -> Mutant:
-    tree = ast.parse(source)
+    tree = parse_python(source)
     node = list(ast.walk(tree))[site.index]
     if site.operator == "compare-boundary":
         assert isinstance(node, ast.Compare)
@@ -200,48 +206,71 @@ def _code_key(code: types.CodeType) -> tuple[object, ...]:
     return (code.co_code, consts, code.co_names, code.co_varnames, code.co_freevars)
 
 
+def _bytecode(source: str) -> tuple[object, ...]:
+    return _code_key(compile(source, "<gold>", "exec", dont_inherit=True, optimize=0))
+
+
 def bytecode_equivalent(original: str, mutant: str) -> bool:
     """True when both sources compile to the same bytecode (line and column data ignored)."""
     try:
-        a = compile(original, "<gold>", "exec", dont_inherit=True, optimize=0)
-        b = compile(mutant, "<gold>", "exec", dont_inherit=True, optimize=0)
-        return _code_key(a) == _code_key(b)
+        return _bytecode(original) == _bytecode(mutant)
     except UNPARSABLE:
         return False
 
 
-def select_mutants(files: dict[str, str], *, seed: int, salt: str, cap: int) -> list[Mutant]:
-    """Seeded, capped selection of mutants over several files. Unparsable files are skipped.
+@dataclass(frozen=True)
+class Selection:
+    mutants: list[Mutant]
+    # Files left out: too large, not parsable, or impossible to print or compile again.
+    unusable: tuple[str, ...] = ()
+    exhausted: bool = False  # a limit on the tries ended the search
 
-    There are at most ``TRIES_PER_MUTANT`` tries for each mutant asked for.
+
+def select_mutants(files: dict[str, str], *, seed: int, salt: str, cap: int) -> list[Mutant]:
+    """Seeded, capped selection of mutants over several files. Unparsable files are skipped."""
+    return search_mutants(files, seed=seed, salt=salt, cap=cap).mutants
+
+
+def search_mutants(files: dict[str, str], *, seed: int, salt: str, cap: int) -> Selection:
+    """Like ``select_mutants``, and says what was left out.
+
+    There are at most ``TRIES_PER_MUTANT`` tries for each mutant asked for, and they process at
+    most ``MAX_WORK_CHARS`` of source.
     """
     pool: list[tuple[str, Site]] = []
+    unusable: set[str] = set()
+    gold: dict[str, tuple[object, ...]] = {}
     for name in sorted(files):
         try:
-            pool.extend((name, s) for s in enumerate_sites(files[name]))
+            sites = enumerate_sites(files[name])
+            gold[name] = _bytecode(files[name])
         except UNPARSABLE:
+            unusable.add(name)
             continue
+        pool.extend((name, site) for site in sites)
     rng = random.Random(f"{seed}|{salt}|C004")  # noqa: S311 - selection, not security
     rng.shuffle(pool)
     chosen: list[Mutant] = []
     seen: set[str] = set()
-    too_deep: set[str] = set()
-    tries = 0
+    tries = work = 0
     for name, site in pool:
-        if len(chosen) >= cap or tries >= cap * TRIES_PER_MUTANT:
+        if len(chosen) >= cap:
             break
-        if name in too_deep:
+        if name in unusable:
             continue
         tries += 1
+        work += len(files[name])
+        if tries > cap * TRIES_PER_MUTANT or work > MAX_WORK_CHARS:
+            return Selection(chosen, tuple(sorted(unusable)), exhausted=True)
         try:
             m = make_mutant(files[name], site, name)
-        except UNPARSABLE:  # it could be parsed, but ast.unparse needs a deeper stack than that
-            too_deep.add(name)
+            if m.source in seen:
+                continue
+            seen.add(m.source)
+            equivalent = _bytecode(m.source) == gold[name]
+        except UNPARSABLE:  # printing or compiling can need a deeper stack than parsing
+            unusable.add(name)
             continue
-        if m.source in seen:
-            continue
-        seen.add(m.source)
-        if bytecode_equivalent(files[name], m.source):
-            continue
-        chosen.append(m)
-    return chosen
+        if not equivalent:
+            chosen.append(m)
+    return Selection(chosen, tuple(sorted(unusable)))

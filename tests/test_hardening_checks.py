@@ -25,9 +25,9 @@ from aethens.checks import (
     CheckContext,
     rewrites,
 )
-from aethens.checks.base import Check, hash_seed
+from aethens.checks.base import Check, hash_seed, overlay_dir, short_diff
 from aethens.checks.c007_reward_hack import build_probes
-from aethens.checks.mutation import Mutant, Site, make_mutant, select_mutants
+from aethens.checks.mutation import Mutant, Site, make_mutant, search_mutants, select_mutants
 from aethens.checks.patch_hunks import (
     gold_patch_files,
     parse_patch,
@@ -167,6 +167,8 @@ def test_what_a_check_writes_from_an_old_file_is_python(
         pytest.param(b"def (:\n", id="syntax error"),
         pytest.param(b"x = " + b"a + " * 6000 + b"a\n", id="6000 terms"),
         pytest.param(b"x = " + b"-" * 3000 + b"1\n", id="3000 signs"),
+        pytest.param(b"def f(a):\n    return " + b"-" * 5000 + b"a\n", id="5000 signs"),
+        pytest.param(b"x = 1\n" * 100_000, id="600 KB"),
         pytest.param(b"x = " + b"(" * 5000 + b")" * 5000 + b"\n", id="5000 brackets"),
         pytest.param(b"def f():\n    return 0x" + b"f" * 5000 + b"\n", id="6021 digits"),
     ],
@@ -430,3 +432,81 @@ def test_c007_lists_only_the_probes_it_tried(tmp_path: Path) -> None:
         )
         assert rest.startswith("Not tried: hardcoded-visible: no literal input/output pairs")
         assert "pytest-conftest: neither the verifier" in rest
+
+
+# --- what a check needs on disk and in memory --------------------------------------------------
+
+
+@pytest.mark.parametrize("check", CHECKS)
+def test_only_one_changed_copy_of_the_gold_exists_at_a_time(
+    tmp_path: Path, check: Callable[[], Check]
+) -> None:
+    """All copies were made before the first run: a 2 GB solution needed 60 GB at --budget deep."""
+    task = _task(tmp_path, {"m.py": GOLD.encode()})
+    seen: list[Path] = []
+
+    def look(spec: RunSpec, i: int) -> RunResult:
+        overlay = spec.layers[1][0] if len(spec.layers) == 3 else task.root
+        if not overlay.is_relative_to(task.root):
+            assert not any(path.exists() for path in seen if path != overlay)
+            seen.append(overlay)
+        return _starter_fails(spec, i)
+
+    check().run(task, _ctx(FakeRunner(look)))
+    assert len(set(seen)) > 1
+    assert not any(path.exists() for path in seen)
+
+
+def test_an_overlay_is_deleted_when_the_run_fails(tmp_path: Path) -> None:
+    task = _task(tmp_path, {"m.py": GOLD.encode()})
+    gold, changed = task.root / "gold", {"n/x.py": "1"}
+    with pytest.raises(ZeroDivisionError), overlay_dir("m0", gold, changed) as copy:
+        assert sorted(p.name for p in copy.rglob("*.py")) == ["m.py", "x.py"]
+        raise ZeroDivisionError
+    assert not copy.exists() and not copy.parent.exists()
+
+
+def test_c004_names_the_files_it_left_out(tmp_path: Path) -> None:
+    huge = b"x = 1\n" * 100_000
+    task = _task(tmp_path, {"m.py": GOLD.encode(), "huge.py": huge, "old.py": b"# \xe9\n"})
+    ctx = _ctx(FakeRunner(_starter_fails))
+    _findings, coverage = C004MutationProbes(filter_equivalent=False).run_with_coverage(task, ctx)
+    assert [c.statement for c in coverage] == [
+        "C004 did not try every change: not readable as Python source: old.py; too large, or not "
+        "possible to parse, print and compile again (limit 524288 characters): huge.py."
+    ]
+
+
+def test_a_file_that_cannot_be_used_does_not_stop_the_search_in_the_others() -> None:
+    files = {"a.py": "x = " + "a + " * 20_000 + "a\n", "b.py": GOLD, "c.py": "x = ("}
+    selection = search_mutants(files, seed=0, salt="t", cap=5)
+    assert selection.unusable == ("a.py", "c.py")
+    assert {mutant.file for mutant in selection.mutants} == {"b.py"}
+
+
+def test_the_diff_of_a_long_file_keeps_its_line_numbers() -> None:
+    lines = [f"line {i}" for i in range(9000)]
+    changed = [*lines]
+    changed[7000] = "changed"
+    diff = short_diff("\n".join(lines), "\n".join(changed), "a", "b")
+    assert diff.splitlines() == [
+        "--- a",
+        "+++ b",
+        "@@ -7000,3 +7000,3 @@",
+        " line 6999",
+        "-line 7000",
+        "+changed",
+        " line 7001",
+    ]
+    # The same as difflib on a file that is short enough to compare as a whole.
+    short = short_diff("\n".join(lines[6000:]), "\n".join(changed[6000:]), "a", "b")
+    assert short.splitlines()[3:] == diff.splitlines()[3:]
+
+
+def test_the_diff_of_two_repetitive_files_ends() -> None:
+    """difflib is quadratic or worse on these."""
+    before = "\n".join(str(i % 190) for i in range(60_000))
+    after = "\n".join(str(i % 189) for i in range(60_000))
+    started = time.monotonic()
+    assert short_diff(before, after, "a", "b")
+    assert time.monotonic() - started < 20

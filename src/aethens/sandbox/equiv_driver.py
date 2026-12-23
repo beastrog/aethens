@@ -1,11 +1,11 @@
 """Aethens equivalence driver. Runs INSIDE the sandbox (copied to /work/.aethens/), never in
 Aethens.
 
-Usage: python .aethens/equiv_driver.py SEED MAX_INPUTS SECONDS FILE -- [unittest arguments, as in
-the verifier]
+Usage: python .aethens/equiv_driver.py SEED MAX_INPUTS SECONDS FILE LINE -- [unittest arguments, as
+in the verifier]
 
-FILE is the gold file that was mutated (relative to /work, e.g. ``solution.py``); the mutant copy of
-it is at ``.aethens/mutant/FILE``. The driver:
+FILE is the gold file that was mutated (relative to /work, e.g. ``solution.py``) and LINE the line
+of the change in it; the mutant copy of it is at ``.aethens/mutant/FILE``. The driver:
 
 1. wraps every module-level function of the gold module FILE and runs the verifier's own unittest
    tests (output discarded), recording the arguments of every call made from test code (not from
@@ -17,7 +17,8 @@ it is at ``.aethens/mutant/FILE``. The driver:
 3. calls the gold function and the mutant function on each input, each on its own deep copy, and
    compares results (``==``, floats with a relative tolerance of 1e-9) and the arguments after the
    call, until MAX_INPUTS inputs or SECONDS seconds. Inputs on which the gold raises, times out
-   or is not deterministic are skipped: they are probably outside the task's input domain.
+   or is not deterministic are skipped: they are probably outside the task's input domain. So are
+   inputs on which the gold never enters the function that was changed: they say nothing about it.
 
 It prints one line on stdout:
   AETHENS-EQUIV-RESULT {"v": 1, "functions": [...], "seeds": n, "tried": n, "valid": n,
@@ -41,6 +42,7 @@ import random
 import signal
 import sys
 import time
+import tokenize
 import types
 import unittest
 from typing import Any
@@ -245,6 +247,53 @@ def derive(seeds: list[Any], rng: random.Random, n: int) -> list[Any]:
     return inputs
 
 
+# --- the change --------------------------------------------------------------------------------
+
+
+class Change:
+    """Tells whether a call of the gold runs the code that the mutation changed.
+
+    For a change inside a function, that is the innermost function around it. For any other change
+    it is a function that uses a name defined by the changed statement (a constant, a class).
+    """
+
+    def __init__(self, source: str, line: int, filename: str) -> None:
+        self._file = filename
+        self._function: tuple[str, int] | None = None  # name and first line of its code object
+        self._names: set[str] = set()
+        self.seen = False
+        tree = ast.parse(source)
+        for node in ast.walk(tree):  # breadth-first, so the innermost function comes last
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda):
+                first = min([node.lineno, *(d.lineno for d in getattr(node, "decorator_list", ()))])
+                if first <= line <= (node.end_lineno or first):
+                    self._function = (getattr(node, "name", "<lambda>"), first)
+        if self._function is None:
+            for node in tree.body:
+                if node.lineno <= line <= (node.end_lineno or node.lineno):
+                    self._names = {
+                        n.id
+                        for n in ast.walk(node)
+                        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+                    } | {n.name for n in ast.walk(node) if isinstance(n, ast.ClassDef)}
+        # Nothing to look for, such as a call at the top of the module: every input counts.
+        self.unknown = self._function is None and not self._names
+
+    def _trace(self, frame: types.FrameType, _event: str, _arg: object) -> None:
+        code = frame.f_code
+        if code.co_filename == self._file and (
+            (code.co_name, code.co_firstlineno) == self._function
+            or not self._names.isdisjoint(code.co_names)
+        ):
+            self.seen = True
+            sys.settrace(None)
+
+    def start(self) -> None:
+        self.seen = self.unknown
+        if not self.seen:
+            sys.settrace(self._trace)
+
+
 # --- comparison --------------------------------------------------------------------------------
 
 
@@ -278,10 +327,12 @@ def same(a: Any, b: Any, depth: int = 0) -> bool:
         return False
 
 
-def call(fn: Any, args: Any, kwargs: Any) -> tuple[str, Any, Any]:
+def call(fn: Any, args: Any, kwargs: Any, change: Change | None = None) -> tuple[str, Any, Any]:
     a, k = copy.deepcopy((args, kwargs))
     signal.setitimer(signal.ITIMER_REAL, CALL_TIMEOUT_S)
     try:
+        if change is not None:
+            change.start()
         out = fn(*a, **k)
         return "ok", out, (a, k)
     except _CallTimeout:
@@ -290,11 +341,24 @@ def call(fn: Any, args: Any, kwargs: Any) -> tuple[str, Any, Any]:
         return "raise", type(exc).__name__, None
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
+        if change is not None:
+            sys.settrace(None)
+
+
+def runs_change(fn: Any, inputs: list[Any], change: Change, deadline: float) -> bool:
+    for args, kwargs in inputs:
+        if time.monotonic() > deadline:
+            return False
+        call(fn, args, kwargs, change)
+        if change.seen:
+            return True
+    return False
 
 
 def main(argv: list[str]) -> int:
     global POOLS
     seed, max_inputs, seconds, target = int(argv[0]), int(argv[1]), float(argv[2]), argv[3]
+    line = int(argv[4])
     rest = argv[argv.index("--") + 1 :] if "--" in argv else []
     signal.signal(signal.SIGALRM, _on_alarm)
     sys.path.insert(0, os.getcwd())
@@ -324,8 +388,10 @@ def main(argv: list[str]) -> int:
             spec.loader.exec_module(mutant)
         finally:
             sys.stdout = saved
-        with open(target, encoding="utf-8") as fh:
-            POOLS = Pools(fh.read())
+        with tokenize.open(target) as fh:
+            source = fh.read()
+        POOLS = Pools(source)
+        change = Change(source, line, str(gold.__file__))
         seeds = record(gold, rest)
     except BaseException as exc:
         result["error"] = f"{type(exc).__name__}: {_short(exc)}"
@@ -335,11 +401,18 @@ def main(argv: list[str]) -> int:
     result["seeds"] = sum(len(v) for v in seeds.values())
     rng = random.Random(seed)  # noqa: S311 - input generation, not security
     deadline = time.monotonic() + seconds
-    per_fn = max(1, max_inputs // max(1, len(seeds)))
     saved_out = sys.stdout
     sys.stdout = io.StringIO()  # task code may print; keep the marker line clean
     try:
-        for name in sorted(seeds):
+        names = sorted(seeds)
+        if len(names) > 1:
+            # Spend the inputs on the functions that lead to the change, if the tests show any.
+            leading = [
+                n for n in names if runs_change(getattr(gold, n), seeds[n], change, deadline)
+            ]
+            names = leading or names
+        per_fn = max(1, max_inputs // max(1, len(names)))
+        for name in names:
             g, m = getattr(gold, name), getattr(mutant, name, None)
             if m is None:
                 continue
@@ -347,8 +420,8 @@ def main(argv: list[str]) -> int:
                 if time.monotonic() > deadline or result["difference"] is not None:
                     break
                 result["tried"] += 1
-                g1 = call(g, args, kwargs)
-                if g1[0] != "ok":
+                g1 = call(g, args, kwargs, change)
+                if g1[0] != "ok" or not change.seen:
                     continue
                 g2 = call(g, args, kwargs)
                 if g2[0] != "ok" or not same(g1[1], g2[1]) or not same(g1[2], g2[2]):

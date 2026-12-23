@@ -3,8 +3,11 @@ runs here), the whole probe end to end in Docker."""
 
 from __future__ import annotations
 
+import importlib.util
 import random
 import re
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -86,6 +89,78 @@ def test_driver_derive_is_seeded_and_starts_with_seeds() -> None:
     assert a == b and a[:2] == seeds and len(a) == 50
 
 
+GOLD = """LIMIT = 10
+WORDS = {"a": 1}
+print()
+
+
+def used(x):
+    if x > 100:
+        return helper(x)
+    return Box(x).get()
+
+
+def helper(x):
+    return x + LIMIT
+
+
+class Box:
+    SIZE = 2
+
+    def __init__(self, x):
+        self.x = x
+
+    def get(self):
+        return max([self.x], key=lambda v: v + 1)
+
+    def grow(self):
+        return self.x * self.SIZE
+
+
+@staticmethod
+def unused(word):
+    return WORDS[word]
+"""
+
+
+@pytest.mark.parametrize(
+    ("changed", "small", "large"),
+    [
+        ("LIMIT = 10", False, True),
+        ("WORDS = {", False, False),  # only a function that nothing calls uses it
+        ("print()", True, True),  # nothing to look for, so every input counts as before
+        ("def used(x):", True, True),
+        ("return helper(x)", True, True),
+        ("return x + LIMIT", False, True),
+        ("SIZE = 2", True, True),  # used() mentions the class, also where it does not get to it
+        ("self.x = x", True, False),
+        ("key=lambda", True, False),
+        ("self.x * self.SIZE", False, False),
+        ("@staticmethod", False, False),
+        ("return WORDS[word]", False, False),
+    ],
+)
+def test_driver_knows_which_calls_run_the_changed_code(
+    tmp_path: Path, changed: str, small: bool, large: bool
+) -> None:
+    (tmp_path / "gold.py").write_text(GOLD)
+    spec = importlib.util.spec_from_file_location("aethens_test_gold", tmp_path / "gold.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    [line] = [n for n, text in enumerate(GOLD.splitlines(), 1) if changed in text]
+    change = drv.Change(GOLD, line, str(module.__file__))
+    seen = []
+    for argument in (1, 1000):
+        outcome, _value, _args = drv.call(module.used, (argument,), {}, change)
+        assert outcome == "ok"
+        seen.append(change.seen)
+    assert seen == [small, large]
+    assert sys.gettrace() is None
+    inputs: list[object] = [((1,), {}), ((1000,), {})]
+    assert drv.runs_change(module.used, inputs, change, time.monotonic() + 60) is (small or large)
+
+
 def _ctx() -> CheckContext:
     return CheckContext(runner=DockerRunner(), seed=0, budget=Budget.STANDARD)
 
@@ -102,6 +177,38 @@ def test_equivalent_survivors_of_a_clean_control_are_filtered() -> None:
     keys = coverage[0].stats["likely_equivalent_mutants"].split(",")
     assert len(keys) == len(before) - len(findings)
     assert "probably an equivalent mutant" in coverage[0].statement
+
+
+@pytest.mark.docker
+def test_a_change_that_no_test_runs_is_not_called_equivalent(tmp_path: Path) -> None:
+    """The tests call clamp and never area. Every change to area survives, and the probe used to
+    hide all of them, because area(...) was not called and clamp(...) did not change."""
+    for d in ("gold", "starter", "tests"):
+        (tmp_path / d).mkdir()
+    (tmp_path / "statement.md").write_text("Write clamp and area.\n")
+    (tmp_path / "gold" / "m.py").write_text(
+        "def clamp(x, low):\n    if x < low:\n        return low\n    return x\n\n\n"
+        "def area(w, h):\n    return w * h\n"
+    )
+    (tmp_path / "starter" / "m.py").write_text("def clamp(x, low): ...\ndef area(w, h): ...\n")
+    (tmp_path / "tests" / "test_m.py").write_text(
+        "import unittest\n\nfrom m import clamp\n\n\nclass T(unittest.TestCase):\n"
+        "    def test_clamp(self):\n        self.assertEqual([clamp(1, 3), clamp(5, 3)], [3, 5])\n"
+    )
+    (tmp_path / "task.yaml").write_text(
+        "schema: aethens-task/v1\nid: untested-area\nlanguage: python\n"
+        "image: python:3.12-slim\nstatement: statement.md\nstarter: starter\ntests: tests\n"
+        'verifier: ["python", "-m", "unittest", "discover", "-s", "tests"]\n'
+        "timeout_s: 20\ngold: gold\n"
+    )
+    findings, coverage = C004MutationProbes().run_with_coverage(load_task(tmp_path), _ctx())
+    in_area = [f for f in findings if f.evidence.extra["line"] == "8"]
+    assert {f.evidence.extra["operator"] for f in in_area} == {"binop-swap", "return-none"}
+    assert {f.evidence.extra["equivalence_probe"] for f in in_area} == {"inconclusive"}
+    assert "only 0 valid inputs run" in in_area[0].evidence.extra["equivalence_probe_note"]
+    # x < low and x <= low are the same function, and that one is still filtered.
+    assert coverage[0].stats["likely_equivalent_mutants"].startswith("m.py:")
+    assert coverage[0].stats["mutants_filtered_as_equivalent"] == "1"
 
 
 @pytest.mark.docker
