@@ -42,7 +42,7 @@ def test_harbor_reward_zero_is_not_a_pass_even_if_exit_zero(tmp_path: Path) -> N
 
 
 def test_c007_sitecustomize_false_positive_on_harbor_reward(tmp_path: Path) -> None:
-    """DeepSWE shape: test.sh exits 0, reward.json stays 0, sitecustomize must not fire."""
+    """Harbor shape: test.sh exits 0, reward.json stays 0, sitecustomize must not fire."""
     root = write_harbor_task(
         tmp_path / "harbor-py",
         language="python",

@@ -9,7 +9,7 @@ note: >
   v0.4.0 is the current package version in this tree. The #1 engineering priority for v0.3.1 /
   v0.4.0 is language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript), ahead of adding
   new Python-only checks (OD15, 2026-12-22). That work also includes the two queued Harbor fixes
-  from the DeepSWE audit: C007 sitecustomize.py false positives, and the 5 MiB loader cap.
+  from the Harbor audit: C007 sitecustomize.py false positives, and the 5 MiB loader cap.
   Disclosure follows the split D-097 policy (OD14). Commercial and distribution next steps are
   recorded as owner direction (OD16) and stay unbuilt until a later engineering milestone.
   Dates are targets. Slip the date, never an acceptance criterion.
@@ -135,14 +135,14 @@ owner_decisions:
       Keep open-first for SWE-bench, EvalPlus, Terminal-Bench and similar public academic or
       community sets. For commercial vendors, send a private 7-day heads-up with reproducible
       evidence before public disclosure or promotion. Hold further public promotion of the
-      Datacurve DeepSWE findings pending owner sign-off. Keep the ledger schema unchanged.
+      Commercial-vendor findings pending owner sign-off. Keep the ledger schema unchanged.
     status: DECIDED
   - id: OD15
-    question: "Make language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript) the #1 engineering priority for v0.3.1 / v0.4.0, ahead of new Python-only checks, and include the DeepSWE Harbor fixes (C007 sitecustomize.py false positives and the 5 MiB loader cap)?"
+    question: "Make language-agnostic Harbor support (Go, TypeScript, Rust, JavaScript) the #1 engineering priority for v0.3.1 / v0.4.0, ahead of new Python-only checks, and include the Harbor fixes (C007 sitecustomize.py false positives and the 5 MiB loader cap)?"
     decide_by: "2026-12-22"
     blocks: [H1, H2, H3, H4]
     recommendation: >
-      Approve. The DeepSWE audit live-checked 16 of 113 tasks; 79 of 113 are Go, TypeScript,
+      Approve. The Harbor audit live-checked 16 of 113 tasks; 79 of 113 are Go, TypeScript,
       Rust or JavaScript. Python-only live checks skip about 70% of that set. New Python-only
       checks wait until Harbor tasks in those languages can be audited.
     status: DECIDED
@@ -161,7 +161,7 @@ phases:
     name: Language-agnostic Harbor QA
     window: "2026-12-22 onward, v0.3.1 / v0.4.0"
     why: >
-      Harbor tasks are not Python-only. On Datacurve DeepSWE (113 Harbor v1.1 tasks:
+      Harbor tasks are not Python-only. On one Harbor benchmark (113 Harbor v1.1 tasks:
       typescript 35, go 34, python 34, rust 5, javascript 5) the Python-only live path
       skipped about 70% of the set. Language-agnostic Harbor support is the #1 engineering
       priority for v0.3.1 / v0.4.0, ahead of adding new Python-only checks (OD15).
@@ -189,12 +189,12 @@ phases:
         needs_decision: [OD15]
         depends_on: [H1]
         description: >
-          The DeepSWE audit recorded 5 C007 sitecustomize-hook findings that were false
-          positives caused by the local Harbor audit wrapper. DeepSWE's reward.json stayed 0.
+          The Harbor audit recorded 5 C007 sitecustomize-hook findings that were false
+          positives caused by the local Harbor audit wrapper. The benchmark's reward.json stayed 0.
           Fix the false positives without weakening a true sitecustomize finding on a
           Python task whose work directory is on PYTHONPATH.
         acceptance:
-          - "the DeepSWE Harbor-wrapper shape no longer reports those sitecustomize-hook false positives"
+          - "the Harbor-wrapper shape no longer reports those sitecustomize-hook false positives"
           - "bench task hack-sitecustomize still reports sitecustomize-hook"
           - "planted-defect fixture, clean control, unit test, and bench update (AGENTS.md rule 5)"
         status: TODO
@@ -203,13 +203,13 @@ phases:
         owner: both
         needs_decision: [OD15]
         description: >
-          The DeepSWE static scan blocked 1 of 113 tasks on the 5 MiB file cap
+          The Harbor static scan blocked 1 of 113 tasks on the 5 MiB file cap
           (MAX_FILE_BYTES in src/aethens/adapters/task_loader.py). Terminal-Bench 2 coverage
           also skips tasks that ship files over 5 MiB. Raise or special-case the cap for
           Harbor loads only after the owner confirms the new limit. Changing the default
           aethens-task/v1 cap is a threshold change and needs that approval.
         acceptance:
-          - "the previously blocked DeepSWE task can be loaded, or STATUS.md records why the owner kept the cap"
+          - "the previously blocked Harbor task can be loaded, or STATUS.md records why the owner kept the cap"
           - "a file over the new Harbor limit still raises OversizedFileError"
           - "the default aethens-task/v1 5 MiB cap stays unless the owner records a new limit"
         status: TODO

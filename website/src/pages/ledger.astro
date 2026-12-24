@@ -1,4 +1,5 @@
 ---
+import { DOMAIN_LIVE } from "../config/site";
 import Page from "../layouts/Page.astro";
 
 type Finding = {
@@ -171,4 +172,13 @@ const base = import.meta.env.BASE_URL;
       </section>
     ))
   }
+  {DOMAIN_LIVE && (
+    <section class="band">
+      <div class="rail">
+        <p class="page-sub">
+          Additional verified findings across commercial RL benchmarks are under private disclosure with maintainers.
+        </p>
+      </div>
+    </section>
+  )}
 </Page>

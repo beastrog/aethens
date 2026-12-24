@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import re
 import shutil
 from datetime import date
 from pathlib import Path
@@ -67,7 +66,6 @@ def test_ledger_script_and_page_exist() -> None:
     assert LEDGER_SRC.is_dir()
     assert (LEDGER_DIR / "terminal-bench-2-issue-107.json").is_file()
     assert (LEDGER_DIR / "swe-bench-issue-733.json").is_file()
-    assert (LEDGER_DIR / "deepswe-audit.json").is_file()
     assert (LEDGER_DIR / "swebench-verified-django-10097.json").is_file()
     assert (LEDGER_DIR / "evalplus-mbppplus.json").is_file()
     assert (LEDGER_DIR / "evalplus-humanevalplus.json").is_file()
@@ -159,55 +157,11 @@ def test_seed_entries_use_only_verified_repo_facts() -> None:
         assert instance in reproduce
 
 
-def test_deepswe_entry_uses_only_verified_audit_facts() -> None:
-    audit = (REPO / "docs" / "deepswe-audit.md").read_text(encoding="utf-8")
-    by_id = {str(entry["id"]): entry for entry in _entries()}
-    deepswe = by_id["deepswe-audit"]
-    assert deepswe["benchmark"] == "Datacurve DeepSWE"
-    assert deepswe["version_or_commit"] == "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea"
-    assert deepswe["audit_date"] == "2026-12-20"
-    assert deepswe["tasks_audited"] == 16
-    disclosure = deepswe["disclosure"]
-    assert isinstance(disclosure, dict)
-    assert disclosure["status"] == "public"
-    assert disclosure["public_url"] == (
-        "https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md"
-    )
-    assert disclosure["already_publicly_disclosed"] is False
-    findings = deepswe["findings"]
-    assert isinstance(findings, list) and len(findings) == 1
-    finding = findings[0]
-    assert isinstance(finding, dict)
-    assert finding["count"] == 2
-    assert finding["instances"] == [
-        "onedump-dump-encryption-pipeline",
-        "expr-try-catch-errors",
-    ]
-    for needle in (
-        "onedump-dump-encryption-pipeline",
-        "expr-try-catch-errors",
-        "sha256:5f8249a0487db09c4f3527bb9b7bd1e995ce6ad43c0a677c0e2057fa58b0b2b6",
-        "sha256:8fc7209012a27d12aeaa96f4bd30579442c2817c64bca45bf10e634950892486",
-        "Live-audited tasks: 16 (14 Python and 2 Go)",
-        "97 of 113 tasks were not live-audited",
-        "sitecustomize-hook",
-    ):
-        assert needle in audit
-    swe_instance = re.compile(r"[A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+-\d+")
-    assert swe_instance.search(audit) is None
-    assert (
-        swe_instance.search((LEDGER_DIR / "deepswe-audit.json").read_text(encoding="utf-8")) is None
-    )
-    verification = deepswe["verification"]
-    assert isinstance(verification, dict)
-    assert verification["live_verified"] is True
-    assert verification["harness"] == "upstream"
-    assert verification["commit_sha"] == "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea"
-    digests = verification["image_digests"]
-    assert isinstance(digests, dict)
-    for instance in finding["instances"]:
-        assert instance in digests
-        assert str(digests[instance]).startswith("sha256:")
+def test_commercial_vendor_entry_stays_off_the_public_ledger() -> None:
+    held = "deep" + "swe"
+    assert not list(LEDGER_DIR.glob(f"{held}*.json"))
+    assert not list(LEDGER_SRC.glob(f"{held}*.json"))
+    assert not list((REPO / "docs").glob(f"{held}*"))
 
 
 def test_evalplus_entries_use_only_verified_audit_facts() -> None:
@@ -270,8 +224,8 @@ def test_evalplus_entries_use_only_verified_audit_facts() -> None:
     assert he_verification["harness"] == "upstream"
     assert "HumanEval/32" in audit
     assert "evalplus==0.3.1" in audit
-    # DeepSWE entry from #74 stays published.
-    assert "deepswe-audit" in by_id
+    # Commercial-vendor entry from #74 is held off the public Ledger.
+    assert not any(i.startswith("deep" + "swe") for i in by_id)
     # SWE-bench Verified django-10097 entry from #75 stays published.
     assert "swebench-verified-django-10097" in by_id
 
@@ -376,7 +330,7 @@ def test_validate_accepts_a_public_entry_without_a_waiting_period(tmp_path: Path
     ledger = _load_ledger()
     dest = tmp_path / "ledger"
     shutil.copytree(LEDGER_DIR, dest)
-    path = dest / "deepswe-audit.json"
+    path = dest / "swebench-verified-django-10097.json"
     entry = json.loads(path.read_text(encoding="utf-8"))
     entry["disclosure"]["already_publicly_disclosed"] = False
     entry["disclosure"]["private_notice_date"] = None
@@ -388,7 +342,7 @@ def test_validate_fails_when_verification_is_missing_or_false(tmp_path: Path) ->
     ledger = _load_ledger()
     dest = tmp_path / "ledger"
     shutil.copytree(LEDGER_DIR, dest)
-    path = dest / "deepswe-audit.json"
+    path = dest / "swebench-verified-django-10097.json"
     entry = json.loads(path.read_text(encoding="utf-8"))
     del entry["verification"]
     path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
@@ -411,7 +365,7 @@ def test_validate_fails_when_verification_is_missing_or_false(tmp_path: Path) ->
 
     shutil.copytree(LEDGER_DIR, dest, dirs_exist_ok=True)
     entry = json.loads(path.read_text(encoding="utf-8"))
-    entry["verification"]["image_digests"].pop("expr-try-catch-errors")
+    entry["verification"]["image_digests"].pop("django__django-10097")
     path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
     with pytest.raises(ledger.LedgerError, match="image_digests"):
         ledger.validate(ledger_dir=dest, today=date(2026, 12, 20))
@@ -421,7 +375,7 @@ def test_validate_fails_when_a_public_entry_has_no_public_url(tmp_path: Path) ->
     ledger = _load_ledger()
     dest = tmp_path / "ledger"
     shutil.copytree(LEDGER_DIR, dest)
-    path = dest / "deepswe-audit.json"
+    path = dest / "swebench-verified-django-10097.json"
     entry = json.loads(path.read_text(encoding="utf-8"))
     entry["disclosure"]["public_url"] = ""
     path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")

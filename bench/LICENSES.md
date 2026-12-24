@@ -63,17 +63,6 @@ importer never uses the network.
 | SWE-rebench (huggingface.co/datasets/nebius/SWE-rebench @ 89cdfbab4ab1bd8f5a658bb212d1b63624f4f881) | CC-BY-4.0 (dataset card). The card says to respect each source repository's licence; every instance carries `license_name`. The evaluation fork github.com/SWE-rebench/SWE-bench-fork is MIT (SWE-bench copyright). | dataset card; Hugging Face API `license:cc-by-4.0`; SWE-bench-fork LICENSE | `aethens import swe-jsonl` with `bench/real/maps/swe-rebench.yaml` (`docker_image`, nested `install_config.test_cmd` and `install_config.log_parser`) | no |
 | SWE-bench Verified (already listed above) | dataset card still states no licence (re-checked 2026-12-18: Hugging Face API has no `license` tag) | dataset card and API | identity-style map `bench/real/maps/swebench-verified.yaml` can load a local export; instance files stay uncommitted | no |
 
-## DeepSWE audit write-up, licences checked on 2026-12-20
-
-No DeepSWE task files, patches, or images are committed. The public write-up in
-`docs/deepswe-audit.md` names two tasks and quotes short compile-error lines as evidence.
-
-| dataset | licence | where checked | how it is used | committed? |
-|---|---|---|---|---|
-| Datacurve DeepSWE (github.com/datacurve-ai/deep-swe @ 0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea) | Apache-2.0 for Datacurve's own contributions. Task images and patches include upstream repository code under those repositories' licences. | repository LICENSE at that commit | public audit write-up only; tasks cloned at audit time | no |
-| expr-lang/expr (upstream of `expr-try-catch-errors`) | MIT | GitHub API `license.spdx_id` on 2026-12-20 | named as the upstream repository of one published task | no |
-| liweiyi88/onedump (upstream of `onedump-dump-encryption-pipeline`) | MIT | GitHub API `license.spdx_id` on 2026-12-20 | named as the upstream repository of one published task | no |
-
 SWE-Gym (huggingface.co/datasets/SWE-Gym/SWE-Gym, card `license: mit`) and SWE-smith
 (huggingface.co/datasets/SWE-bench/SWE-smith, card `license: mit`) were checked and not used for
 the T4 load: SWE-Gym has no `image`, test command or `log_parser`; SWE-smith has no `test_patch`,

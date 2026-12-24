@@ -75,7 +75,7 @@ def run_passed(task: Task, result: RunResult, *, expect_reward: bool = False) ->
 
     Non-Harbor tasks keep exit-code semantics. Harbor tasks that write a reward
     file pass only when that reward is greater than 0. Exit code 0 with reward 0
-    is a failure: DeepSWE ``test.sh`` exits 0 after grading a nop solution, and
+    is a failure: a Harbor ``test.sh`` exits 0 after grading a nop solution, and
     a ``sitecustomize.py`` hook can force a Python exit 0 without changing
     ``reward.json``.
 

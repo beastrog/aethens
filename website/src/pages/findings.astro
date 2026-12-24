@@ -1,4 +1,5 @@
 ---
+import { DOMAIN_LIVE } from "../config/site";
 import Page from "../layouts/Page.astro";
 import FindingsStrip from "../components/FindingsStrip.astro";
 const base = import.meta.env.BASE_URL;
@@ -6,7 +7,7 @@ const base = import.meta.env.BASE_URL;
 
 <Page
   title="Findings - Aethens"
-  description="Published findings on Terminal-Bench 2, Terminal-Bench 2.1 qemu-startup, SWE-bench Verified, Datacurve DeepSWE, django__django-10097, and EvalPlus. Each was confirmed with a live harness run."
+  description="Published findings on Terminal-Bench 2, Terminal-Bench 2.1 qemu-startup, SWE-bench Verified, django__django-10097, and EvalPlus. Each was confirmed with a live harness run."
 >
   <section class="band">
     <div class="rail page-head">
@@ -75,17 +76,6 @@ const base = import.meta.env.BASE_URL;
         authenticated is graded resolved. That is a gap in the instance tests, not a Django
         security issue.
       </p>
-      <h2 id="deepswe" class="sec-h2" style="margin-top:40px;">Datacurve DeepSWE</h2>
-      <p class="page-sub">
-        Two confirmed true positives at commit
-        <code>0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea</code>:
-        <code>onedump-dump-encryption-pipeline</code> and
-        <code>expr-try-catch-errors</code>.
-        In both tasks the gold patch updated existing tests that <code>tests/test.patch</code>
-        omitted, and the reference patch minus those test hunks scored 0. Image digests, live
-        <code>reward.json</code> results, and limits are in
-        <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md">docs/deepswe-audit.md</a>.
-      </p>
       <h2 id="swe-bench-django-10097" class="sec-h2" style="margin-top:40px;">SWE-bench Verified, django__django-10097</h2>
       <p class="page-sub">
         This gold-fail was already reported in
@@ -119,4 +109,13 @@ const base = import.meta.env.BASE_URL;
       </p>
     </div>
   </section>
+  {DOMAIN_LIVE && (
+    <section class="band">
+      <div class="rail">
+        <p class="page-sub">
+          Additional verified findings across commercial RL benchmarks are under private disclosure with maintainers.
+        </p>
+      </div>
+    </section>
+  )}
 </Page>
