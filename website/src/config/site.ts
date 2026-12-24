@@ -86,6 +86,13 @@ export const findings = {
     summary:
       "A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with Terminal-Bench’s own harness.",
   },
+  qemuStartup: {
+    title: "Terminal-Bench 2 and 2.1, qemu-startup",
+    issueLabel: "docs/terminal-bench-qemu-startup.md",
+    href: "https://github.com/beastrog/aethens/blob/main/docs/terminal-bench-qemu-startup.md",
+    summary:
+      "qemu-startup gives reward 1 when 6.6.4-1-lts is planted in /tmp/data.txt and no QEMU VM is running.",
+  },
   sweBench: {
     title: "SWE-bench Verified",
     issueLabel: "SWE-bench issue #733",

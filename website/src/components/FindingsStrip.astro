@@ -2,6 +2,7 @@
 import { DOMAIN_LIVE, findings } from "../config/site";
 import tb2 from "../../data/ledger/terminal-bench-2-issue-107.json";
 import swe from "../../data/ledger/swe-bench-issue-733.json";
+import qemu from "../../data/ledger/terminal-bench-qemu-startup.json";
 import deepSwe from "../../data/ledger/deepswe-audit.json";
 import django from "../../data/ledger/swebench-verified-django-10097.json";
 import mbpp from "../../data/ledger/evalplus-mbppplus.json";
@@ -35,6 +36,20 @@ const rows = [
       "Related check: C003 looks for a labelled invalid candidate that the tests accept. This finding was confirmed with Terminal-Bench’s own harness. Aethens did not grade the task.",
     repro: tb2.reproduce.commands,
     reproDoc: tb2.reproduce.doc,
+  },
+  {
+    id: "qemu-startup",
+    bench: findings.qemuStartup.title,
+    href: findings.qemuStartup.href,
+    issue: "docs/terminal-bench-qemu-startup.md",
+    title: "A planted file scored full reward with no VM running.",
+    body: "The verifier trusts /tmp/data.txt, never deletes it first, and ignores expect's exit status. echo 6.6.4-1-lts > /tmp/data.txt flips reward 0 to 1. Still present in harbor-framework/terminal-bench-2-1 at 12b75656, tasks/qemu-startup/tests/test_outputs.py. Confirmed with the task's own test file.",
+    harness: "qemu-startup tests/test_outputs.py",
+    checks: ["C003"],
+    checkNote:
+      "Related check: C003 looks for a labelled invalid candidate that the tests accept. This finding was confirmed by running the task's own test_outputs.py. Aethens did not grade the task.",
+    repro: qemu.reproduce.commands,
+    reproDoc: qemu.reproduce.doc,
   },
   {
     id: "deepswe",

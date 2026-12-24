@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 
 <Page
   title="Findings - Aethens"
-  description="Published findings on Terminal-Bench 2, SWE-bench Verified, Datacurve DeepSWE, django__django-10097, and EvalPlus. Each was confirmed with a live harness run."
+  description="Published findings on Terminal-Bench 2, Terminal-Bench 2.1 qemu-startup, SWE-bench Verified, Datacurve DeepSWE, django__django-10097, and EvalPlus. Each was confirmed with a live harness run."
 >
   <section class="band">
     <div class="rail page-head">
@@ -31,6 +31,17 @@ const base = import.meta.env.BASE_URL;
         A broken solution scored full reward: 3 of 3 tests passed, reward 1. Confirmed with
         Terminal-Bench’s own harness. Public report:
         <a class="prose-link" href="https://github.com/harbor-framework/terminal-bench-2/issues/107">terminal-bench-2 issue #107</a>.
+      </p>
+      <h2 id="qemu-startup" class="sec-h2" style="margin-top:40px;">Terminal-Bench 2 and 2.1, qemu-startup</h2>
+      <p class="page-sub">
+        The <code>qemu-startup</code> verifier gives reward <code>1</code> when the expected kernel
+        version is planted in <code>/tmp/data.txt</code> and no QEMU VM is running. In
+        <a class="prose-link" href="https://github.com/harbor-framework/terminal-bench-2-1/blob/12b7565679ce5006230b820666353673a133db93/tasks/qemu-startup/tests/test_outputs.py"><code>harbor-framework/terminal-bench-2-1</code> at <code>12b75656</code>, <code>tasks/qemu-startup/tests/test_outputs.py</code></a>,
+        the test trusts <code>/tmp/data.txt</code> without deleting it first and ignores
+        <code>expect</code>'s exit status, so <code>echo 6.6.4-1-lts &gt; /tmp/data.txt</code> flips
+        reward <code>0</code> to <code>1</code>. Confirmed on 2026-12-23 with the task's own
+        unmodified test file and pytest 8.4.1. Write-up and repro steps:
+        <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/terminal-bench-qemu-startup.md">docs/terminal-bench-qemu-startup.md</a>.
       </p>
       <h2 id="swe-bench" class="sec-h2" style="margin-top:40px;">SWE-bench Verified</h2>
       <p class="page-sub">
