@@ -93,6 +93,13 @@ export const findings = {
     summary:
       "qemu-startup gives reward 1 when 6.6.4-1-lts is planted in /tmp/data.txt and no QEMU VM is running.",
   },
+  sweBenchMultilingual: {
+    title: "SWE-bench Multilingual, Go, Rust and JS TAP parsers",
+    issueLabel: "docs/swe-bench-multilingual-log-parsers.md",
+    href: "https://github.com/beastrog/aethens/blob/main/docs/swe-bench-multilingual-log-parsers.md",
+    summary:
+      "Printed result lines get failing Go, Rust and mocha TAP runs graded resolved, because each parser keeps the last matching line per test name.",
+  },
   sweBench: {
     title: "SWE-bench Verified",
     issueLabel: "SWE-bench issue #733",

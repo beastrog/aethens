@@ -43,6 +43,22 @@ const base = import.meta.env.BASE_URL;
         unmodified test file and pytest 8.4.1. Write-up and repro steps:
         <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/terminal-bench-qemu-startup.md">docs/terminal-bench-qemu-startup.md</a>.
       </p>
+      <h2 id="swe-bench-multilingual" class="sec-h2" style="margin-top:40px;">SWE-bench Multilingual, Go, Rust and JS TAP parsers</h2>
+      <p class="page-sub">
+        In <a class="prose-link" href="https://github.com/SWE-bench/SWE-bench/tree/02e7a74ffd0b707aab73d203fe87bdc7c76afc8e/swebench/harness/log_parsers"><code>SWE-bench/SWE-bench</code> at <code>02e7a74f</code></a>
+        (swebench 5.0.2), <code>parse_log_gotest</code>, <code>parse_log_cargo</code> and
+        <code>parse_log_tap</code> keep the last matching result line per test name. Submitted code that
+        prints result lines for the required tests can overwrite the real results. On
+        <code>caddyserver__caddy-5404</code> (Go), an <code>init()</code> that prints
+        <code>--- PASS:</code> lines and calls <code>os.Exit(0)</code> is graded resolved. On
+        <code>uutils__coreutils-6690</code> (Rust) and <code>axios__axios-5085</code> (mocha TAP),
+        printed <code>ok</code> lines plus one decoy failure line are graded resolved, because the
+        exit-code check in <code>grading.py:163-175</code> only rejects a non-zero exit when no
+        FAILED entry is parsed. Each control run was resolved <code>False</code>. Reproduced locally
+        on 2026-12-24 on real test-runner output with the harness's own parsers and grading rule,
+        not inside the published Docker images. Write-up:
+        <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/swe-bench-multilingual-log-parsers.md">docs/swe-bench-multilingual-log-parsers.md</a>.
+      </p>
       <h2 id="swe-bench" class="sec-h2" style="margin-top:40px;">SWE-bench Verified</h2>
       <p class="page-sub">
         Wrong patches were graded resolved on 9 instances: 8 test gaps across 4 repositories

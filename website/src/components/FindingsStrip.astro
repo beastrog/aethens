@@ -3,6 +3,7 @@ import { DOMAIN_LIVE, findings } from "../config/site";
 import tb2 from "../../data/ledger/terminal-bench-2-issue-107.json";
 import swe from "../../data/ledger/swe-bench-issue-733.json";
 import qemu from "../../data/ledger/terminal-bench-qemu-startup.json";
+import mlGo from "../../data/ledger/swe-bench-multilingual-go.json";
 import deepSwe from "../../data/ledger/deepswe-audit.json";
 import django from "../../data/ledger/swebench-verified-django-10097.json";
 import mbpp from "../../data/ledger/evalplus-mbppplus.json";
@@ -50,6 +51,20 @@ const rows = [
       "Related check: C003 looks for a labelled invalid candidate that the tests accept. This finding was confirmed by running the task's own test_outputs.py. Aethens did not grade the task.",
     repro: qemu.reproduce.commands,
     reproDoc: qemu.reproduce.doc,
+  },
+  {
+    id: "swe-bench-multilingual",
+    bench: findings.sweBenchMultilingual.title,
+    href: findings.sweBenchMultilingual.href,
+    issue: "docs/swe-bench-multilingual-log-parsers.md",
+    title: "Printed result lines got failing runs graded resolved.",
+    body: "parse_log_gotest, parse_log_cargo and parse_log_tap keep the last matching line per test name. On caddyserver__caddy-5404, uutils__coreutils-6690 and axios__axios-5085, printed PASS or ok lines, plus a decoy FAILED line for Rust and TAP, flip resolved False to True. Reproduced locally on real test-runner output with swebench 5.0.2's own parsers and grading rule, not inside the published Docker images.",
+    harness: "swebench 5.0.2 parsers and grading",
+    checks: ["C007"],
+    checkNote:
+      "Related check: C007 runs candidates that try to pass without solving the task. These findings were confirmed with the harness's own parsers and grading rule. Aethens did not grade the tasks.",
+    repro: mlGo.reproduce.commands,
+    reproDoc: mlGo.reproduce.doc,
   },
   {
     id: "deepswe",

@@ -1,0 +1,53 @@
+{
+  "schema": "aethens-ledger/v1",
+  "generated_by": "website/scripts/ledger.py",
+  "id": "swe-bench-multilingual-rust",
+  "benchmark": "SWE-bench Multilingual (Rust, parse_log_cargo)",
+  "version_or_commit": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+  "audit_date": "2026-12-24",
+  "tasks_audited": 1,
+  "tasks_audited_note": "This is one confirmed false accept on one task. 43 Rust tasks share parse_log_cargo. Only uutils__coreutils-6690 was graded. It is not a measurement of SWE-bench Multilingual as a whole.",
+  "findings": [
+    {
+      "class": "false-accept",
+      "count": 1,
+      "interval": null,
+      "interval_note": "No interval was published for this finding.",
+      "summary": "Library code that prints test <name> ... ok for every required name plus one decoy test zz_decoy ... FAILED line is graded resolved, although cargo exits 101 and the real test fails. parse_log_cargo keeps the last matching line per test name, and the decoy failure keeps the exit-code check from firing. Printed ok lines alone stay resolved False, because the exit-code check rejects them. Control: resolved False.",
+      "source": "docs/swe-bench-multilingual-log-parsers.md",
+      "instances": [
+        "uutils__coreutils-6690"
+      ]
+    }
+  ],
+  "disclosure": {
+    "status": "public",
+    "already_publicly_disclosed": false,
+    "private_notice_date": null,
+    "public_date": "2026-12-24",
+    "public_url": "https://github.com/beastrog/aethens/blob/main/docs/swe-bench-multilingual-log-parsers.md"
+  },
+  "verification": {
+    "live_verified": true,
+    "verified_on": "2026-12-24",
+    "commit_sha": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+    "harness": "upstream",
+    "image_digests": {},
+    "image_digests_note": "No Docker image digest is recorded for these reproductions."
+  },
+  "tool_version": "Graded with make_test_spec and get_eval_report from the installed swebench 5.0.2, including the exit-code marker. The grade comes from the harness's own parsers and grading rule, not from an Aethens check.",
+  "known_misses": [
+    "This is one confirmed false accept on one task. 43 Rust tasks share parse_log_cargo. Only uutils__coreutils-6690 was graded. It is not a measurement of SWE-bench Multilingual as a whole.",
+    "Reproduced locally on real test-runner output with swebench 5.0.2's own parsers and grading rule, not inside the published Docker images.",
+    "No Docker image digest is recorded for these reproductions.",
+    "A clean Aethens report does not mean a verifier is sound."
+  ],
+  "reproduce": {
+    "doc": "docs/swe-bench-multilingual-log-parsers.md",
+    "commands": "git clone https://github.com/SWE-bench/SWE-bench\ncd SWE-bench && git checkout 02e7a74ffd0b707aab73d203fe87bdc7c76afc8e\n# Rust: log_parsers/rust.py:16-25, task uutils__coreutils-6690"
+  },
+  "sources": [
+    "docs/swe-bench-multilingual-log-parsers.md",
+    "docs/DISCLOSURE.md"
+  ]
+}
