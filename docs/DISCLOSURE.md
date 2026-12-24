@@ -32,10 +32,9 @@ maintainers fastest.
 6. **Public write-up.** The write-up describes method, numbers, misses, and disclosure status. It
    credits maintainers who responded and does not shame those who did not.
 
-Public promotion of the Datacurve DeepSWE findings is held under the commercial-vendor policy
-in item 2, pending owner sign-off. The existing write-up and Ledger entry stay in place so the
-ledger schema and `python3 website/scripts/ledger.py check` keep passing. Further public
-promotion waits for that sign-off.
+Findings on commercial-vendor benchmarks follow the commercial-vendor policy in item 2.
+Until the owner signs off, their write-ups and Ledger entries stay out of this public
+repository.
 
 Security reports about Aethens itself follow [SECURITY.md](../SECURITY.md). A benchmark QA defect
 is not handled as a security vulnerability.
@@ -48,8 +47,7 @@ unverified claims. Unverified findings stay in the gitignored `audits/private/` 
 The write-up for the notices the maintainer has already sent is the Findings section of the README
 and <https://beastrog.github.io/aethens/findings/>. The generated public record is
 <https://beastrog.github.io/aethens/ledger/>. It covers a Terminal-Bench 2 full-reward result,
-[SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733), the
-confirmed DeepSWE findings in [deepswe-audit.md](deepswe-audit.md), the confirmed
+[SWE-bench Verified issue #733](https://github.com/SWE-bench/SWE-bench/issues/733), the confirmed
 SWE-bench Verified gold-fail on `django__django-10097` in
 [swebench-verified-django-10097.md](swebench-verified-django-10097.md), and the confirmed
 EvalPlus findings in [REAL_WORLD_RESULTS.md](REAL_WORLD_RESULTS.md). That instance was already

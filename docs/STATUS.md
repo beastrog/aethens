@@ -42,7 +42,7 @@ does not create a tag, a GitHub Release, or a PyPI upload.
   raises the cap (ceiling 64 MiB). aethens-task/v1 still rejects a file over the cap
   by default. Package version was not bumped. `CHANGELOG.md`, `docs/DECISIONS.md`,
   `docs/DISCLOSURE.md`, `docs/COMPETITIVE.md` and `website/` were not edited.
-  DeepSWE task files were not committed. Live DeepSWE Docker re-audit was not run.
+  Harbor benchmark task files were not committed. Live Harbor Docker re-audit was not run.
   Local `make check` on 2026-12-22, Python 3.13.18, Docker 29.1.3: ruff, `mypy --strict`,
   588 pytest passed, bench 39 tasks, core precision 1.0, recall 1.0 (21/21), 0 false
   positives, C007 130/130. External sample: no regression. C008 is excluded from the
@@ -68,14 +68,14 @@ does not create a tag, a GitHub Release, or a PyPI upload.
 - C008 has no planted-defect tasks in the bench (owner). Its sound and broken verifiers are in
   `tests/test_harbor_cases.py`, `tests/test_harbor_shell.py` and `tests/test_harbor_static.py`, but
   AGENTS.md rule 5 asks for a published precision and recall.
-- DeepSWE public promotion (owner): OD14 holds further public promotion of the
-  Datacurve DeepSWE findings under the commercial-vendor 7-day heads-up policy,
-  pending owner sign-off. The existing write-up and Ledger entry stay so
-  `ledger.py check` keeps passing. Agents do not send the heads-up (AGENTS.md
+- Commercial-vendor public promotion (owner): OD14 holds further public promotion of the
+  commercial-vendor findings under the commercial-vendor 7-day heads-up policy,
+  pending owner sign-off. Until then those write-ups and Ledger entries
+  stay out of this public repository. Agents do not send the heads-up (AGENTS.md
   rule 12).
 - H3 loader cap (owner): raising or special-casing the 5 MiB Harbor load cap is
   a threshold change. Recommendation: keep the default `aethens-task/v1` 5 MiB
-  cap, and add a Harbor-only path for the oversized files the DeepSWE scan
+  cap, and add a Harbor-only path for the oversized files the Harbor scan
   already named, after the owner records the new Harbor limit.
 - H4 version (owner): ship language-agnostic Harbor QA as v0.3.1 or v0.4.0.
   Recommendation: v0.4.0, because Harbor support for Go, TypeScript, Rust, and
@@ -93,12 +93,12 @@ does not create a tag, a GitHub Release, or a PyPI upload.
 #1 priority for v0.3.1 / v0.4.0, ahead of new Python-only checks:
 
 1. Language-agnostic Harbor support for Go, TypeScript, Rust, and JavaScript
-   (H1). DeepSWE is 113 Harbor v1.1 tasks (`typescript: 35, go: 34, python: 34,
+   (H1). The audited Harbor benchmark is 113 Harbor v1.1 tasks (`typescript: 35, go: 34, python: 34,
    rust: 5, javascript: 5`). 79 of 113 are not Python, about 70%. The published
    audit live-checked 16 tasks (14 Python and 2 Go).
 2. C007 `sitecustomize.py` false positives from the Harbor audit wrapper (H2).
-   The DeepSWE write-up recorded 5 such false positives; `reward.json` stayed 0.
-3. The 5 MiB loader cap that blocked 1 of 113 DeepSWE tasks (H3).
+   The Harbor audit write-up recorded 5 such false positives; `reward.json` stayed 0.
+3. The 5 MiB loader cap that blocked 1 of 113 Harbor benchmark tasks (H3).
 
 ## Next commercial and distribution (OD16, 2026-12-22)
 
@@ -138,8 +138,8 @@ maintainers. Customer names stay out of this file.
   --strict` passed; a fresh venv installed the wheel and `aethens --version`
   printed `aethens 0.3.0`.
 - SWE-bench Verified `django__django-10097` publication. Confirmed, live-verified official-harness gold-fail published under D-097. Write-up: `docs/swebench-verified-django-10097.md`. The instance was already publicly reported in SWE-bench #267 (opened 2024-11-30; 2025-05-18 `TemplateDoesNotExist` comment), #487 (2025-10-19, `--predictions_path gold` resolved 0), and #496 (2025-11-07, `no such table: main.django_site__old`). #267 and #487 were closed on 2026-08-14 with comments that Verified gold now passes 500 of 500. Official `swebench==5.0.2` `--predictions_path gold` on the current `:latest` image created 2026-08-13, digest `sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a`: `resolved: false`, FAIL_TO_PASS 431 success and 7 failure (`AuthTemplateTests`), PASS_TO_PASS 1427 success and 0 failure. Root cause recorded from that check: current official image SQLite 3.45.3 versus Django 2.2-dev with no `legacy_alter_table` workaround. Ledger entry: `website/data/ledger/swebench-verified-django-10097.json` with `already_publicly_disclosed: true`. This publication session did not re-run the official harness; the numbers are the 2026-12-20 official check. The other T1 sampled gold-fail remains withheld. `AGENTS.md` was not edited.
-- Disclosure and DeepSWE publication (branch `cursor/deepswe-disclosure-ledger-8da2`). `docs/DISCLOSURE.md` now publishes confirmed, manually and live-verified benchmark QA true positives first, then notifies maintainers. Unverified findings stay private. `docs/deepswe-audit.md` records two confirmed DeepSWE true positives at commit `0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea`. The Ledger entry is `website/data/ledger/deepswe-audit.json`. The ledger gate now requires a verification block. Impact wording now states the measured result: the reference patch minus its test hunks scored 0. Live-audited count is 16 (14 Python and 2 Go); 97 of 113 tasks were not live-audited. This session did not re-run the live DeepSWE Docker confirmations; the reward.json numbers are the maintainer-supplied verified facts. `https://github.com/datacurve/deep-swe` returned HTTP 404 on 2026-12-20; the same commit is on `https://github.com/datacurve-ai/deep-swe`. Merged `main` after P2 (`0860f47`), T3 (`a60d4ed`), T2 (`d2ad591`), the Docker/SWE harness fixes (`c10e61e`), and T1 (`3c25729`) to clear the PR conflicts. `AGENTS.md` still tells agents to keep third-party findings in `audits/private/`; that file is the owner's and was not edited here. The disclosure decision is D-097 so it does not reuse T2's D-095.
-- Q5 / PR #23: merged `origin/main` into `docs/real-world-results`. Re-ran MBPP+ (378) and HumanEval+ (164) at seed 0, standard, C001 C002 C004 C006. `tally_results.py` regenerated finding counts: MBPP+ C001 1, C004 17 reported / 57 filtered / 74 unfiltered; HumanEval+ C001 1, C004 5 reported / 54 filtered / 59 unfiltered; C002 0 findings, 542 golds at 11/11; C006 0; tool errors 0. MBPP+ C001 gold passed at 4 GiB; HumanEval+ C001 gold still failed at 4 GiB. Per-finding verdicts remain in gitignored `audits/private/` and were not in this checkout, so the 27 Nov TP/FP tallies were not re-summed from `verdicts.json`. Benchmark names stay on `docs/REAL_WORLD_RESULTS.md` (owner-approved). On 2026-12-20 this branch published 19 confirmed, live-verified EvalPlus true positives under D-097: 16 MBPP+ and 3 HumanEval+. 14 of those surviving mutants also passed official `evalplus==0.3.1` base and plus. 4 MBPP+ defects are Hugging Face export-only. HumanEval/32 failed on the export and, on this run, on official `evalplus==0.3.1`; it was already public upstream. Ledger entries: `website/data/ledger/evalplus-mbppplus.json` and `evalplus-humanevalplus.json`. DeepSWE publication from #74 is unchanged. `AGENTS.md` was not edited. Notices to EvalPlus maintainers have not been sent. Review follow-up: `docs/REAL_WORLD_RESULTS.md` now notes that Mbpp/760, like Mbpp/787, overlaps evalplus/evalplus#336 for a different plus-suite defect, and that `reproduce_verdicts.py` reruns only findings still present in post-filter reports. The 19 named findings were live-verified separately on 2026-12-20. Ledger `already_publicly_disclosed` stays false because each entry covers a whole audit. Review follow-up: `docs/STATUS.md` no longer names untriaged official-harness gold-fails; those stay private under D-097. Merged `origin/main` after #75 (`5a80a1d`) so the confirmed `django__django-10097` publication stays intact beside the EvalPlus write-up.
+- Disclosure and commercial-vendor publication (disclosure ledger branch). `docs/DISCLOSURE.md` now publishes confirmed, manually and live-verified benchmark QA true positives first, then notifies maintainers. Unverified findings stay private. Commercial-vendor findings follow the 7-day heads-up policy. The ledger gate now requires a verification block. Merged `main` after P2 (`0860f47`), T3 (`a60d4ed`), T2 (`d2ad591`), the Docker/SWE harness fixes (`c10e61e`), and T1 (`3c25729`) to clear the PR conflicts. `AGENTS.md` still tells agents to keep third-party findings in `audits/private/`; that file is the owner's and was not edited here. The disclosure decision is D-097 so it does not reuse T2's D-095.
+- Q5 / PR #23: merged `origin/main` into `docs/real-world-results`. Re-ran MBPP+ (378) and HumanEval+ (164) at seed 0, standard, C001 C002 C004 C006. `tally_results.py` regenerated finding counts: MBPP+ C001 1, C004 17 reported / 57 filtered / 74 unfiltered; HumanEval+ C001 1, C004 5 reported / 54 filtered / 59 unfiltered; C002 0 findings, 542 golds at 11/11; C006 0; tool errors 0. MBPP+ C001 gold passed at 4 GiB; HumanEval+ C001 gold still failed at 4 GiB. Per-finding verdicts remain in gitignored `audits/private/` and were not in this checkout, so the 27 Nov TP/FP tallies were not re-summed from `verdicts.json`. Benchmark names stay on `docs/REAL_WORLD_RESULTS.md` (owner-approved). On 2026-12-20 this branch published 19 confirmed, live-verified EvalPlus true positives under D-097: 16 MBPP+ and 3 HumanEval+. 14 of those surviving mutants also passed official `evalplus==0.3.1` base and plus. 4 MBPP+ defects are Hugging Face export-only. HumanEval/32 failed on the export and, on this run, on official `evalplus==0.3.1`; it was already public upstream. Ledger entries: `website/data/ledger/evalplus-mbppplus.json` and `evalplus-humanevalplus.json`. Earlier Ledger publications are unchanged. `AGENTS.md` was not edited. Notices to EvalPlus maintainers have not been sent. Review follow-up: `docs/REAL_WORLD_RESULTS.md` now notes that Mbpp/760, like Mbpp/787, overlaps evalplus/evalplus#336 for a different plus-suite defect, and that `reproduce_verdicts.py` reruns only findings still present in post-filter reports. The 19 named findings were live-verified separately on 2026-12-20. Ledger `already_publicly_disclosed` stays false because each entry covers a whole audit. Review follow-up: `docs/STATUS.md` no longer names untriaged official-harness gold-fails; those stay private under D-097. Merged `origin/main` after #75 (`5a80a1d`) so the confirmed `django__django-10097` publication stays intact beside the EvalPlus write-up.
 - T1 local run (2026-12-19): 25-instance SWE-bench Verified sample imported and audited
   with C001, C002 and C007 (seed 0, standard, `--jobs 1`, `--no-cache`). Commands and
   aggregate counts: [t1-swebench.md](t1-swebench.md). Instance files and per-instance reports
@@ -203,11 +203,9 @@ maintainers. Customer names stay out of this file.
   PAT for beastrog/aethens with Administration Read-only is stored as the Actions secret
   TRAFFIC_TOKEN and the Traffic workflow has run once.
 
-Public findings are in the README, on the site Findings page, in `docs/deepswe-audit.md`,
+Public findings are in the README, on the site Findings page,
 in `docs/swebench-verified-django-10097.md`, in `docs/REAL_WORLD_RESULTS.md`, and on the Ledger.
-SWE-bench issue 733 and Terminal-Bench 2 issue 107 remain the earlier public notices. The DeepSWE
-write-up names two confirmed true positives and states that 16 of 113 tasks were live-audited and
-97 of 113 were not. The `django__django-10097` write-up records one official gold-fail that was already
+SWE-bench issue 733 and Terminal-Bench 2 issue 107 remain the earlier public notices. The `django__django-10097` write-up records one official gold-fail that was already
 publicly reported in SWE-bench #267, #487, and #496, and confirms it still fails on the
 current `:latest` image with `swebench==5.0.2`. The EvalPlus write-up names 19 confirmed true
 positives and distinguishes the 14 that also pass official `evalplus==0.3.1` from the 4 Hugging
@@ -477,5 +475,5 @@ proposal and demo can merge without that contact.
 - Live Docker coverage of the 89 Terminal-Bench 2 tasks under `--profile harbor`. The committed
   report is a static/dry-run classification. The task images were not pulled in this session.
 - L1: GitHub Pages has not deployed `/ledger/` from this branch. The original Terminal-Bench 2 and SWE-bench harness commands were not re-run here; the ledger copies the commands already recorded in `docs/reproduce-findings.md`. Private notice dates for those two issues are not in the public docs, so the seed entries rely on `already_publicly_disclosed`.
-- DeepSWE live Docker confirmations were not re-run in this session. The published reward.json values, image digests, and compile errors are the verified facts supplied for this write-up.
+- Harbor benchmark live Docker confirmations were not re-run in this session. The published reward.json values, image digests, and compile errors are the verified facts supplied for this write-up.
 - EvalPlus maintainer notices have not been sent. Official `evalplus==0.3.1` gold runs on 2026-12-20 showed additional gold-fails that were not triaged and are not published. HumanEval/32 is the confirmed C001 true positive named on the results page. A rebuild of `aethens-evalplus:py3.12` on another machine can produce a different local image digest; the Dockerfile pins the base image digest.

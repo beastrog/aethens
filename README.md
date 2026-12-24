@@ -26,7 +26,6 @@ The [Public Findings Ledger](https://beastrog.github.io/aethens/ledger/) lists *
 |---|---|---|---|
 | [EvalPlus MBPP+](docs/REAL_WORLD_RESULTS.md) | 16 | 12 surviving mutants also pass official `evalplus==0.3.1`; 4 more fail only on the Hugging Face export | [REAL_WORLD_RESULTS.md](docs/REAL_WORLD_RESULTS.md) |
 | [EvalPlus HumanEval+](docs/REAL_WORLD_RESULTS.md) | 3 | `HumanEval/90`, `HumanEval/129` surviving mutants; `HumanEval/32` gold-fail | [REAL_WORLD_RESULTS.md](docs/REAL_WORLD_RESULTS.md) |
-| [Datacurve DeepSWE](docs/deepswe-audit.md) | 2 | Go tasks `onedump-dump-encryption-pipeline` and `expr-try-catch-errors`: gold minus omitted test hunks scored `0` | [deepswe-audit.md](docs/deepswe-audit.md) |
 | [SWE-bench Verified](docs/swebench-verified-django-10097.md) | 1 | `django__django-10097` gold still unresolved on official `swebench==5.0.2` | [swebench-verified-django-10097.md](docs/swebench-verified-django-10097.md) |
 
 Two earlier public reports are also on the Ledger:

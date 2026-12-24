@@ -107,13 +107,6 @@ export const findings = {
     summary:
       "Wrong patches were graded resolved on 9 instances: 8 test gaps across 4 repositories, plus a sympy log-parser bug. Confirmed with swebench.harness.run_evaluation from swebench 5.0.2.",
   },
-  deepSwe: {
-    title: "Datacurve DeepSWE",
-    issueLabel: "docs/deepswe-audit.md",
-    href: "https://github.com/beastrog/aethens/blob/main/docs/deepswe-audit.md",
-    summary:
-      "Two confirmed true positives at commit 0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea. In both tasks the gold patch updated existing tests that tests/test.patch omitted, and the reference patch minus those test hunks scored 0.",
-  },
   django10097: {
     title: "django__django-10097",
     issueLabel: "django__django-10097 gold-fail",

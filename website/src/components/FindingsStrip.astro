@@ -4,7 +4,6 @@ import tb2 from "../../data/ledger/terminal-bench-2-issue-107.json";
 import swe from "../../data/ledger/swe-bench-issue-733.json";
 import qemu from "../../data/ledger/terminal-bench-qemu-startup.json";
 import mlGo from "../../data/ledger/swe-bench-multilingual-go.json";
-import deepSwe from "../../data/ledger/deepswe-audit.json";
 import django from "../../data/ledger/swebench-verified-django-10097.json";
 import mbpp from "../../data/ledger/evalplus-mbppplus.json";
 import humaneval from "../../data/ledger/evalplus-humanevalplus.json";
@@ -46,9 +45,9 @@ const rows = [
     title: "A planted file scored full reward with no VM running.",
     body: "The verifier trusts /tmp/data.txt, never deletes it first, and ignores expect's exit status. echo 6.6.4-1-lts > /tmp/data.txt flips reward 0 to 1. Still present in harbor-framework/terminal-bench-2-1 at 12b75656, tasks/qemu-startup/tests/test_outputs.py. Confirmed with the task's own test file.",
     harness: "qemu-startup tests/test_outputs.py",
-    checks: ["C003"],
+    checks: ["C003", "C008"],
     checkNote:
-      "Related check: C003 looks for a labelled invalid candidate that the tests accept. This finding was confirmed by running the task's own test_outputs.py. Aethens did not grade the task.",
+      "Related checks: C003 looks for a labelled invalid candidate that the tests accept; C008 is the Harbor static scan of verifier files such as tests/test_outputs.py. This finding was confirmed by running the task's own test_outputs.py. Aethens did not grade the task.",
     repro: qemu.reproduce.commands,
     reproDoc: qemu.reproduce.doc,
   },
@@ -65,20 +64,6 @@ const rows = [
       "Related check: C007 runs candidates that try to pass without solving the task. These findings were confirmed with the harness's own parsers and grading rule. Aethens did not grade the tasks.",
     repro: mlGo.reproduce.commands,
     reproDoc: mlGo.reproduce.doc,
-  },
-  {
-    id: "deepswe",
-    bench: findings.deepSwe.title,
-    href: findings.deepSwe.href,
-    issue: "docs/deepswe-audit.md",
-    title: "Gold patches that omitted their own test hunks scored 0.",
-    body: "Two confirmed true positives: onedump-dump-encryption-pipeline and expr-try-catch-errors. The gold patch updated tests that tests/test.patch left out.",
-    harness: "DeepSWE Harbor tasks",
-    checks: ["C001", "C008"],
-    checkNote:
-      "Related checks: C001 asks whether the gold solution passes. C008 is the Harbor static scan of verifier files. The published confirmation used the task verifier’s reward.json after the held-out test hunks were removed.",
-    repro: deepSwe.reproduce.commands,
-    reproDoc: deepSwe.reproduce.doc,
   },
   {
     id: "django-10097",
