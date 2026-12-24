@@ -40,7 +40,7 @@ Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md). Poli
 
 ## Quickstart
 
-Needs Docker and Python 3.11+. `pip install aethens` installs 0.4.0 from PyPI once the maintainer publishes the [`v0.4.0`](https://github.com/beastrog/aethens/releases/tag/v0.4.0) release. Until then it still serves 0.3.0.
+Needs Docker and Python 3.11+. `pip install aethens` installs `0.4.0` from PyPI ([`v0.4.0`](https://github.com/beastrog/aethens/releases/tag/v0.4.0) release).
 
 ```sh
 pip install aethens
@@ -88,7 +88,7 @@ Importers for MBPP+, HumanEval+, BigCodeBench, SWE-bench, and mapped SWE-style J
 
 ## GitHub Action
 
-[Marketplace](https://github.com/marketplace/actions/aethens-audit), pin `v0.4.0` (the pin resolves after that tag exists):
+[Marketplace](https://github.com/marketplace/actions/aethens-audit), pin `v0.4.0`:
 
 ```yaml
 - uses: beastrog/aethens@v0.4.0

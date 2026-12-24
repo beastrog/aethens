@@ -1,9 +1,8 @@
 # Status
 
-Last updated: 2026-12-23. Package version in this tree is 0.4.0. Not tagged and
-not published in this change. The current published release is still 0.3.0, and
-until `v0.4.0` is published, `pip install aethens` installs 0.3.0. This change
-does not create a tag, a GitHub Release, or a PyPI upload.
+Last updated: 2026-12-24. Package version in this tree is 0.4.0. The current
+published release is 0.4.0, on PyPI and GitHub Releases (`v0.4.0`, published
+2026-12-23), and `pip install aethens` installs 0.4.0.
 
 ## This session
 - Release PR for 0.4.0. Package version is 0.4.0 in `pyproject.toml`,
