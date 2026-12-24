@@ -5,51 +5,80 @@ import { bookingHref } from "../config/site";
 <section id="offers" class="band" aria-labelledby="offers-heading">
   <div class="rail" style="padding:64px 0;">
     <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Engagements</p>
-    <h2 id="offers-heading" class="sec-h2">Starting anchors for a written audit.</h2>
+    <h2 id="offers-heading" class="sec-h2">A 25-task pilot in 2 business days.</h2>
     <p class="page-sub">
-      The open-source CLI stays Apache-2.0. These are starting prices for a scoped engagement.
-      Larger or multi-repo suites are scoped custom. There is no public upper cap.
+      The open-source CLI stays Apache-2.0. Paid work is a written engagement scoped to your suite.
+      Every engagement can run in zero-data-sharing mode: you run Aethens, I only see the report.
     </p>
     <div class="offer-grid offer-grid--three">
       <article class="offer-card">
-        <p class="kicker">5 business days</p>
-        <h3 class="sec-h2 offer-title">Verifier Audit</h3>
-        <p class="offer-scope">50–100 tasks</p>
-        <p class="offer-anchor">Starting at $2,500</p>
+        <p class="kicker">2 business days</p>
+        <h3 class="sec-h2 offer-title">25-Task Verifier Pilot</h3>
+        <p class="offer-scope">25 tasks · Python or Harbor</p>
+        <p class="offer-anchor">$2,500</p>
         <p class="page-sub">
-          Automated and manual verifier audit across Python, Go, TypeScript/JS, and Rust suites.
-          Severity-ranked findings with repros, fix diffs, CI gate setup, and a 20-minute
-          engineering handoff.
+          Deterministic checks (C001–C008) plus hands-on engineer review of 25 tasks.
+          Severity-ranked findings with minimal repros, suggested fix diffs, and a short
+          walkthrough of the report.
         </p>
-        <p class="page-sub">Larger or multi-repo suites scoped custom.</p>
         <p class="offer-action">
-          <a class="btn-primary" href={bookingHref}>Request a verifier audit</a>
+          <a class="btn-primary" href={bookingHref}>Request a 25-task pilot</a>
+        </p>
+      </article>
+      <article class="offer-card">
+        <p class="kicker">5 business days</p>
+        <h3 class="sec-h2 offer-title">Full-Suite Audit</h3>
+        <p class="offer-scope">50–100 tasks · multi-language</p>
+        <p class="offer-anchor">Starting at $5,000</p>
+        <p class="page-sub">
+          The same checks and hands-on review across a full suite, including custom grader
+          harnesses that are audited by hand. Scope and timeline are agreed in writing first.
+        </p>
+        <p class="offer-action">
+          <a class="btn-secondary" href={bookingHref}>Ask about a full-suite audit</a>
         </p>
       </article>
       <article class="offer-card">
         <p class="kicker">Ongoing</p>
-        <h3 class="sec-h2 offer-title">Monthly QA Retainer</h3>
-        <p class="offer-scope">Active eval and RL teams</p>
-        <p class="offer-anchor">Starting at $2,000/mo</p>
+        <h3 class="sec-h2 offer-title">Monthly QA Retainer / Contract Verifier QA</h3>
+        <p class="offer-scope">Teams scaling task production</p>
+        <p class="offer-anchor">Starting at $3,000/mo</p>
+        <p class="offer-scope">$3,000–$6,000/mo</p>
         <p class="page-sub">
-          Ongoing PR and release verifier QA, regression protection, and benchmark hygiene for
-          teams that ship task suites continuously.
+          Ongoing verifier QA on new and changed tasks, regression protection, and benchmark
+          hygiene. Also open to part-time or contract verifier-QA engineering roles for teams
+          scaling task production.
         </p>
         <p class="offer-action">
-          <a class="btn-secondary" href={bookingHref}>Ask about a retainer</a>
+          <a class="btn-secondary" href={bookingHref}>Ask about ongoing QA</a>
         </p>
       </article>
-      <article class="offer-card">
-        <p class="kicker">Custom</p>
-        <h3 class="sec-h2 offer-title">Enterprise</h3>
-        <p class="offer-scope">Multi-repo · private Harbor · SLAs</p>
-        <p class="offer-anchor">Custom</p>
+    </div>
+
+    <div class="trust-grid" style="margin-top:32px;">
+      <article class="trust-card" id="zero-data">
+        <h3 class="trust-title">Zero-data-sharing mode: you run it, I only see the report</h3>
         <p class="page-sub">
-          Multi-repo suites, private Harbor environments, dedicated capacity, and written SLAs.
-          Scope and pricing are set after a short intake; NDA available first.
+          If your tasks cannot leave your machines, run Aethens yourself, locally, in its
+          <code>--network none</code> Docker container. Nothing is uploaded. You share only the
+          report and the failing cases, and I review those by hand. An NDA is available first.
         </p>
-        <p class="offer-action">
-          <a class="btn-secondary" href={bookingHref}>Talk about enterprise</a>
+      </article>
+      <article class="trust-card" id="harbor-scope">
+        <h3 class="trust-title">Harbor: what is automated and what is hands-on</h3>
+        <p class="page-sub">
+          On a Harbor task directory, the automated check is C008, a static scan of the verifier
+          files. C008 executes nothing. Dynamic Harbor execution (running the gold solution, an
+          empty no-op run, and early-exit probes against the task's own verifier) and audits of
+          custom grader harnesses are done hands-on during the engagement, with each result
+          reproduced against the suite's own harness.
+        </p>
+      </article>
+      <article class="trust-card">
+        <h3 class="trust-title">Evidence you can re-run</h3>
+        <p class="page-sub">
+          Every finding comes with the observed result and a repro command you can run yourself,
+          plus a statement of what was not checked.
         </p>
       </article>
     </div>

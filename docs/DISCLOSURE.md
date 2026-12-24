@@ -4,21 +4,22 @@ Aethens can find defects in public benchmarks and environments maintained by oth
 handles those findings as follows.
 
 Verifier and grader bugs in public benchmarks are benchmark QA defects. They are not security
-vulnerabilities or exploits. Transparent, reproducible public findings help benchmark users and
-maintainers fastest.
+vulnerabilities or exploits. This policy is a coordinated disclosure policy. It carries no
+commercial conditions: a notice is never tied to buying, discussing, or considering any paid
+service, and no message about a finding includes a price or a sales deadline.
 
-1. **Open publication first, for public academic and community benchmarks.** Confirmed, manually
-   and live-verified true positives on public academic and community benchmarks (for example
-   SWE-bench, EvalPlus, and Terminal-Bench) are published in this repository and on the public
-   Ledger. After publication, the maintainer notifies the benchmark maintainers and may raise an
-   issue on their repository. Tools and agents do not open issues, pull requests, or comments on
-   other repositories.
-2. **Commercial-vendor private heads-up.** For benchmarks or RL environments published by
-   commercial vendors (for example data labs and RL-environment providers), the maintainer first
-   sends a private 7-day heads-up with reproducible evidence. Public disclosure or promotion
-   waits for that window, so the vendor can fix the finding cooperatively or open a pilot audit
-   conversation. After the 7 days, or sooner if the vendor agrees, the same quality bar as item 3
-   applies. Tools and agents do not send that heads-up (AGENTS.md rule 12).
+1. **Private notice first, with the full evidence.** Before a confirmed finding on a public
+   open-source benchmark or environment is published, the maintainer of Aethens sends the
+   project's maintainers a private notice. The notice contains the full reproducible evidence
+   (the commit SHA, the harness or test file used, and the reproduction steps) and, where one is
+   available, a suggested fix. It asks for nothing in return. Tools and agents do not send that
+   notice (AGENTS.md rule 12).
+2. **Standard 28-day window.** The standard window before public disclosure is 28 days from the
+   private notice, for public open-source repositories. Maintainers may publish a fix, or agree
+   to publication, sooner. If the maintainers are actively working on a fix, or ask for more
+   time, the window is extended, typically by 14 to 30 days and longer when they are making
+   progress. If a finding is already public through another report, it may be referenced with
+   credit to that report.
 3. **Quality bar.** Only confirmed, manually and live-verified true positives may be published
    publicly. Each public finding names the exact commit SHA, the Docker image digest, and minimal
    reproduction steps. Unverified or suspected findings stay private until verified. That includes
@@ -26,15 +27,19 @@ maintainers fastest.
    findings.
 4. **Human verification.** The maintainer checks every finding by hand before it is named publicly,
    and notes how it could be wrong (for example, a rejected candidate that is not actually valid).
-5. **Notify maintainers.** After a confirmed finding on a public academic or community benchmark
-   is published, the maintainer notifies the benchmark's maintainers with the evidence and repro
-   command, and offers to help with a fix. Commercial-vendor findings follow item 2 first.
-6. **Public write-up.** The write-up describes method, numbers, misses, and disclosure status. It
-   credits maintainers who responded and does not shame those who did not.
+5. **Help with a fix.** The private notice offers help with a fix, such as a patch or a pull
+   request, if the maintainers want it.
+6. **Public write-up.** After the window, a published write-up describes method, numbers, misses,
+   and disclosure status. It credits maintainers who responded and does not shame those who did
+   not.
 
-Findings on commercial-vendor benchmarks follow the commercial-vendor policy in item 2.
-Until the owner signs off, their write-ups and Ledger entries stay out of this public
-repository.
+Confirmed, live-verified findings on public academic and community benchmarks that are already
+published in this repository and on the public Ledger stay published, and their maintainers are
+notified with the evidence and the repro command.
+
+Findings about benchmarks or environments published by commercial vendors follow the same
+no-strings-attached notice and window. Until the owner signs off, their write-ups and Ledger
+entries stay out of this public repository.
 
 Security reports about Aethens itself follow [SECURITY.md](../SECURITY.md). A benchmark QA defect
 is not handled as a security vulnerability.

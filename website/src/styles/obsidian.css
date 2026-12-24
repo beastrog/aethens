@@ -161,7 +161,7 @@ html[data-domain-live="true"] .hero-copy {
   z-index: 3;
 }
 
-/* Chamber + vault bands: dissolve top and bottom into the canvas, no rectangle. */
+/* Chamber + deletion bands: dissolve top and bottom into the canvas, no rectangle. */
 html[data-domain-live="true"] .monolith-band {
   border-bottom: 0;
   min-height: clamp(260px, 34vw, 420px);
@@ -188,7 +188,7 @@ html[data-domain-live="true"] .monolith-band .monolith-media img {
   mask-image: radial-gradient(70% 90% at 68% 50%, #000 30%, rgba(0, 0, 0, 0.65) 64%, transparent 100%);
 }
 
-html[data-domain-live="true"] .monolith-media--vault-gate img {
+html[data-domain-live="true"] .monolith-media--deletion-gate img {
   /* pull the pale sky toward cobalt so it sits in the blue-black palette */
   filter: brightness(1.35) contrast(1.12) saturate(0.7) hue-rotate(-8deg);
 }

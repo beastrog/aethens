@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -94,12 +95,23 @@ def test_commercial_components_exist_and_are_gated() -> None:
 
 def test_pricing_copy_uses_starting_anchors_only() -> None:
     text = PRICING.read_text(encoding="utf-8")
-    assert "Starting at $2,500" in text
-    assert "Starting at $2,000/mo" in text
-    assert "Verifier Audit" in text
+    assert "$2,500" in text
+    assert "25-Task Verifier Pilot" in text
+    for phrase in ("pay-on-proof", "no invoice", "refund", "paid only on proof"):
+        assert phrase not in text.lower()
+    assert "I only see the report" in text
+    assert "C008 executes nothing" in text
+    assert "Starting at $5,000" in text
+    assert "Starting at $3,000/mo" in text
+    assert "$3,000\u2013$6,000/mo" in text
+    assert "$2,000" not in text
+    assert "contract verifier-QA" in text
+    assert "50\u2013100 tasks" in text
+    assert "2 business days" in text
+    assert "5 business days" in text
     assert "Monthly QA Retainer" in text
-    assert "Enterprise" in text
-    assert "Custom" in text
+    assert "Enterprise" not in text
+    assert "SLA" not in text
     assert "$10,000" not in text
     assert "$1k" not in text
     workflow = WORKFLOW.read_text(encoding="utf-8")
@@ -117,10 +129,11 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     assert "contactEmail" not in booking
     assert "booking link" not in booking.lower()
     team = TEAM.read_text(encoding="utf-8")
-    assert "Ani Dey" in team
+    assert "Aniruddha Dey (Ani)" in team
     assert "Founder" in team
-    assert "Undisclosed engineers" in team
-    assert "final review" in team.lower()
+    assert "CS student" in team
+    assert "undisclosed" not in team.lower()
+    assert "assist under NDA" not in team
     product = PRODUCT.read_text(encoding="utf-8")
     assert "Verifier audits" in product
     deliverables = DELIVERABLES.read_text(encoding="utf-8")
@@ -177,15 +190,45 @@ def test_monolith_slots_and_theme_are_gated() -> None:
     assert "DOMAIN_LIVE" in hero
     assert "images/hero-horizon.jpg" in hero
     assert "audit-chamber" in workflow
-    assert "vault-gate" in trust
+    assert "deletion-gate" in trust
     assert 'data-domain-live={DOMAIN_LIVE ? "true" : undefined}' in base
     assert 'html[data-domain-live="true"]' in css
     assert "hero-monolith" in readme
     assert "audit-chamber" in readme
-    assert "vault-gate" in readme
+    assert "deletion-gate" in readme
     logo = (REPO / "website" / "public" / "brand" / "logo-mark.svg").read_text(encoding="utf-8")
     assert "Split Gate" in logo
-    for name in ("hero-monolith.jpg", "audit-chamber.jpg", "vault-gate.jpg"):
+    for name in ("hero-monolith.jpg", "audit-chamber.jpg", "deletion-gate.jpg"):
         path = REPO / "website" / "public" / "img" / name
         assert path.is_file(), f"missing {name}"
         assert path.stat().st_size > 10_000
+
+
+def test_no_fake_big_company_or_calendly_language_in_site_sources() -> None:
+    src = REPO / "website" / "src"
+    banned = ("undisclosed", "enterprise", "calendly", "assist under nda", "vault")
+    for path in sorted(src.rglob("*")):
+        if not path.is_file():
+            continue
+        body = path.read_text(encoding="utf-8").lower()
+        for word in banned:
+            assert word not in body, f"{word!r} found in {path.relative_to(REPO)}"
+        assert not re.search(r"slas?", body), f"SLA wording in {path.relative_to(REPO)}"
+
+
+def test_disclosure_policy_has_no_commercial_strings() -> None:
+    text = (REPO / "docs" / "DISCLOSURE.md").read_text(encoding="utf-8").lower()
+    assert "pilot audit conversation" not in text
+    assert "28 days" in text
+    assert "no commercial conditions" in " ".join(text.split())
+
+
+def test_no_conditional_billing_language_in_site_sources() -> None:
+    src = REPO / "website" / "src"
+    banned = ("pay-on-proof", "pay on proof", "no invoice", "refund", "paid only on proof")
+    for path in sorted(src.rglob("*")):
+        if not path.is_file():
+            continue
+        body = path.read_text(encoding="utf-8").lower()
+        for word in banned:
+            assert word not in body, f"{word!r} found in {path.relative_to(REPO)}"

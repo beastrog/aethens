@@ -12,6 +12,10 @@ const items = [
     body: "Docker sandbox, no outbound network, and zero model training on client code or tasks.",
   },
   {
+    title: "Zero-data-sharing mode",
+    body: "You run it, I only see the report: run Aethens locally in your own --network none container and share only the report and failing cases.",
+  },
+  {
     title: "NDA-ready",
     body: "An NDA is available before any private suite is shared.",
   },
@@ -22,11 +26,11 @@ const items = [
   {
     DOMAIN_LIVE ? (
       <div class="monolith-band" aria-hidden="true">
-        <MonolithMedia name="vault-gate" />
+        <MonolithMedia name="deletion-gate" />
         <div class="monolith-band-copy">
-          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Vault</p>
+          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Data handling</p>
           <h2 class="sec-h2">Held for delivery. Deleted on day seven.</h2>
-          <p class="page-sub">Client task data and artifacts leave the vault after the guarantee window.</p>
+          <p class="page-sub">Client task data and artifacts are deleted after the 7-day guarantee window.</p>
         </div>
       </div>
     ) : null

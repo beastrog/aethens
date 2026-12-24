@@ -13,10 +13,10 @@ This is a static Astro site, deployed to GitHub Pages at
 - [Tailwind CSS](https://tailwindcss.com) v4 via `@tailwindcss/vite`
 - Self-hosted fonts: Newsreader, IBM Plex Sans, and IBM Plex Mono (Fontsource). Night-observatory tokens live in `src/styles/tokens.css`.
 - Split Gate brand marks live in `public/brand/` (`logo-mark.svg`, light and monochrome variants, and `favicon.svg`).
-- `DOMAIN_LIVE=true` imagery lives in `public/img/` (`hero-monolith.jpg`, `audit-chamber.jpg`, `vault-gate.jpg`). Missing files fall back to a dark architectural gradient.
+- `DOMAIN_LIVE=true` imagery lives in `public/img/` (`hero-monolith.jpg`, `audit-chamber.jpg`, `deletion-gate.jpg`). Missing files fall back to a dark architectural gradient.
 - Horizon artworks live in `public/images/` (`hero-horizon.jpg`, `greek-observatory.jpg`, `aegean-horizon.jpg`). They are bespoke AI-generated images created for Aethens and committed under Apache-2.0; see `docs/LICENSING.md`. Image URLs go through Astro `BASE_URL` so they work on GitHub Pages and on a future `/` base.
 - Hero parallax is always on, including GitHub Pages. The ambient starfield and click-to-inspect finding pulse render only when `DOMAIN_LIVE` is true. Both respect `prefers-reduced-motion`.
-- `DOMAIN_LIVE` defaults to false in `src/config/domain-live.mjs`. Override at build time with `PUBLIC_DOMAIN_LIVE=true` or `DOMAIN_LIVE=true` for the Vercel `aethens.dev` commercial surface (product, deliverables, starting prices including custom enterprise, 5-day workflow, trust block, Team, SEO/sitemap/robots) at root `/`. Leave the default unset for GitHub Pages at `/aethens/`. Public CTAs use `mailto:adey@aethens.dev` only (`BOOKING_URL` stays empty; no Calendly on the public site).
+- `DOMAIN_LIVE` defaults to false in `src/config/domain-live.mjs`. Override at build time with `PUBLIC_DOMAIN_LIVE=true` or `DOMAIN_LIVE=true` for the Vercel `aethens.dev` commercial surface (product, deliverables, 25-task pilot, full-suite audit and retainer prices, audit workflow, trust block, founder strip, SEO/sitemap/robots) at root `/`. Leave the default unset for GitHub Pages at `/aethens/`. Public CTAs use `mailto:adey@aethens.dev` only (`BOOKING_URL` stays empty; no Calendly on the public site).
 - Bench figures are generated at build time from the repository's JSON, not typed into the page
 
 `astro.config.mjs` sets `site` to `https://beastrog.github.io` and `base` to `/aethens` when `DOMAIN_LIVE` is false. When `PUBLIC_DOMAIN_LIVE=true` or `DOMAIN_LIVE=true`, `site` is `https://aethens.dev` and `base` is `/`.

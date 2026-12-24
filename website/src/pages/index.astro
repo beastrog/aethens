@@ -42,12 +42,13 @@ const pageTitle = DOMAIN_LIVE
   ? "Aethens - verifier audits for RL environments and code benchmarks"
   : "Aethens - audit the tests that score your agents";
 const pageDescription = DOMAIN_LIVE
-  ? "Aethens audits the verifiers that score AI agents. Open-source CLI plus scoped verifier audits starting at $2,500, monthly retainers from $2,000/mo, and custom enterprise. 5-day workflow, 7-day deletion, NDA-ready."
+  ? "Aethens audits the verifiers that score AI agents. Open-source CLI plus a 25-task verifier pilot at $2,500, monthly retainers from $3,000/mo, and audits of 50-100 tasks from $5,000 in 5 business days. 2-day pilot, 7-day deletion, NDA-ready."
   : "Aethens runs a task’s verifier against solutions it should accept and solutions it should reject, and writes the evidence. Open-source Python CLI and GitHub Action.";
 ---
 
 <Page title={pageTitle} description={pageDescription}>
   <Hero />
+  {DOMAIN_LIVE ? <FindingsStrip /> : null}
   <section class="band">
     <div class="rail split-stage">
       <div>
@@ -125,7 +126,7 @@ const pageDescription = DOMAIN_LIVE
       </div>
     </div>
   </section>
-  <FindingsStrip />
+  {DOMAIN_LIVE ? null : <FindingsStrip />}
   <Observatory />
   <HomeChecks />
   {

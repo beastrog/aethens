@@ -2,38 +2,32 @@
 import { contactEmail } from "../config/site";
 
 /**
- * DOMAIN_LIVE-only team strip. Names only the founder; engineers stay undisclosed.
+ * DOMAIN_LIVE-only founder strip. Aethens is built and run by one person, named here.
  */
 const founderLinkedIn = "https://linkedin.com/in/aniruddha-dey-887b26312/";
 ---
 
 <section id="team" class="band" aria-labelledby="team-heading">
   <div class="rail" style="padding:64px 0;">
-    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Team</p>
-    <h2 id="team-heading" class="sec-h2">Founder-led audits. Final review before delivery.</h2>
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Founder</p>
+    <h2 id="team-heading" class="sec-h2">One engineer. Every audit done by hand.</h2>
     <p class="page-sub">
-      Engagements are scoped and delivered by the founder. Undisclosed engineers assist on
-      execution; the founder reviews every audit before it is sent.
+      Aethens is built and run by its founder. The person you email is the person who scopes,
+      runs, and reviews your audit.
     </p>
-    <div class="team-grid">
+    <div class="team-grid" style="grid-template-columns: minmax(0, 44rem);">
       <article class="trust-card team-card">
-        <p class="kicker">Founder</p>
-        <h3 class="trust-title">Ani Dey</h3>
+        <p class="kicker">Founder and verifier engineer</p>
+        <h3 class="trust-title">Aniruddha Dey (Ani)</h3>
         <p class="page-sub">
-          Founder of Aethens. Owns scope, delivery, and the final review of every audit report.
+          CS student and independent verifier engineer. Found 9 wrong patches graded resolved on
+          SWE-bench Verified, and real verifier bugs in Terminal-Bench 2, SWE-bench Multilingual,
+          and EvalPlus. Every finding is public, with repro steps, on the ledger.
         </p>
         <p class="page-sub" style="margin-top:16px;">
           <a class="prose-link" href={founderLinkedIn}>LinkedIn</a>
           {" · "}
           <a class="prose-link" href={`mailto:${contactEmail}`}>{contactEmail}</a>
-        </p>
-      </article>
-      <article class="trust-card team-card">
-        <p class="kicker">Engineering</p>
-        <h3 class="trust-title">Undisclosed engineers</h3>
-        <p class="page-sub">
-          Engineers assist on audit execution under NDA. Names are not listed publicly. The founder
-          remains the final reviewer on every delivered report.
         </p>
       </article>
     </div>

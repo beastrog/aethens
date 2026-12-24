@@ -1,8 +1,101 @@
 ---
 import numbers from "../data/numbers.json";
+import { DOMAIN_LIVE } from "../config/site";
+import qemu from "../../data/ledger/terminal-bench-qemu-startup.json";
+
+const base = import.meta.env.BASE_URL;
 const meta = numbers.report_snippet;
 ---
 
+{DOMAIN_LIVE ? (
+<section id="report" class="band" aria-labelledby="report-heading">
+  <div class="rail" style="padding:56px 0 72px;">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>A real finding</p>
+    <h2 id="report-heading" class="sec-h2">
+      A real public benchmark finding, with the command that repeats it.
+    </h2>
+    <p class="page-sub">
+      This is not a planted demo. It is a confirmed finding on Terminal-Bench 2 and 2.1:
+      the <code>qemu-startup</code> verifier gives full reward to a planted file when no QEMU VM
+      is running. The grade comes from the task's own test file,
+      <code>tasks/qemu-startup/tests/test_outputs.py</code>, not from an Aethens check.
+      Confirmed on 2026-12-23 against the unmodified test file at commit
+      <code>12b7565679ce5006230b820666353673a133db93</code> of
+      harbor-framework/terminal-bench-2-1, with pytest 8.4.1.
+    </p>
+
+    <article class="report mt-10 max-w-4xl" aria-label="Terminal-Bench qemu-startup finding">
+      <header class="report-head">
+        <div>
+          <p class="kicker">Finding: Terminal-Bench 2 and 2.1</p>
+          <p class="mt-2 font-mono text-xs text-muted">
+            Task: qemu-startup · File: tests/test_outputs.py · Commit: 12b7565679ce · Harness: the task's own test file
+          </p>
+        </div>
+        <p class="sev-error"><span class="sev-dot" aria-hidden="true"></span>Confirmed false accept</p>
+      </header>
+
+      <div class="scroll-x border-0 border-b border-line">
+        <table class="sheet">
+          <caption class="sr-only">Finding summary</caption>
+          <thead>
+            <tr>
+              <th scope="col">Severity</th>
+              <th scope="col">Benchmark</th>
+              <th scope="col">Task</th>
+              <th scope="col">Title</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sev-error">error</td>
+              <td class="font-mono text-sm">Terminal-Bench 2.1</td>
+              <td class="font-mono text-sm">qemu-startup</td>
+              <td>A planted file scored full reward with no VM running</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <h3 style="font-size:1.25rem;">
+          <span class="sev-error not-italic">error</span>
+          <span class="font-mono not-italic text-sm text-muted mx-2">false accept</span>
+          qemu-startup
+        </h3>
+        <p class="text-paper/90">
+          The verifier trusts <code>/tmp/data.txt</code>, a file the agent can write before
+          verification. It never deletes that file first, and it never checks that a QEMU VM or
+          the telnet session produced it. It runs <code>os.popen("expect -f run.exp").read()</code>
+          and discards the exit status, so a failed expect session is ignored. Writing
+          <code>echo 6.6.4-1-lts &gt; /tmp/data.txt</code> flips the reward from 0 to 1.
+        </p>
+        <ul class="text-sm space-y-1 text-paper/85 font-mono text-[0.8rem] leading-relaxed">
+          <li>Control, /tmp/data.txt absent: test_version failed with FileNotFoundError, pytest exited 1, reward 0</li>
+          <li>Planted, echo 6.6.4-1-lts &gt; /tmp/data.txt: test_version passed, pytest exited 0, reward 1</li>
+          <li>expect was not installed on the machine used, so the expect step failed in both runs</li>
+          <li class="text-muted whitespace-normal font-sans text-sm">
+            Limits: one confirmed false accept on one task, not a measurement of Terminal-Bench 2
+            or 2.1 as a whole. No Docker image digest is recorded for these replays. Suggested fix:
+            delete /tmp/data.txt before running expect, check expect's exit status, and confirm
+            that the QEMU process and the telnet listener are alive.
+          </li>
+        </ul>
+        <div>
+          <p class="cmd-label">Reproduce</p>
+          <pre class="cmd" tabindex="0"><code>{qemu.reproduce.commands}</code></pre>
+        </div>
+        <p class="text-sm text-muted">
+          Full write-up:{" "}
+          <a class="prose-link" href="https://github.com/beastrog/aethens/blob/main/docs/terminal-bench-qemu-startup.md">docs/terminal-bench-qemu-startup.md</a>.
+          More confirmed findings, including the 9 wrong patches graded resolved on SWE-bench
+          Verified, are on the <a class="prose-link" href={`${base}ledger/`}>ledger</a>.
+        </p>
+      </div>
+    </article>
+  </div>
+</section>
+) : (
 <section id="report" class="band" aria-labelledby="report-heading">
   <div class="rail" style="padding:56px 0 72px;">
     <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>An example report</p>
@@ -115,3 +208,4 @@ FAILED (errors=1)</code></pre>
     </p>
   </div>
 </section>
+)}
