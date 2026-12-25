@@ -129,7 +129,9 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     assert "contactEmail" not in booking
     assert "booking link" not in booking.lower()
     team = TEAM.read_text(encoding="utf-8")
-    assert "Aniruddha Dey (Ani)" in team
+    assert "Ani Dey" in team
+    assert "Aniruddha" not in team
+    assert "verifier engineer" not in team.lower()
     assert "Founder" in team
     assert "CS student" in team
     assert "undisclosed" not in team.lower()

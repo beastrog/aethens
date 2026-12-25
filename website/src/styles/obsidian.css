@@ -608,3 +608,68 @@ html[data-domain-live="true"] .brand {
     min-height: 44px;
   }
 }
+
+/* ---------- 8. Finishing touches (commercial surface only) ---------- */
+/* Cards ease their hairline on hover instead of snapping. */
+html[data-domain-live="true"] .offer-card,
+html[data-domain-live="true"] .trust-card,
+html[data-domain-live="true"] .workflow-step,
+html[data-domain-live="true"] .team-card,
+html[data-domain-live="true"] .booking-band {
+  transition:
+    border-color 180ms var(--ease-instrument),
+    box-shadow 180ms var(--ease-instrument);
+}
+
+/* Links: smooth colour change, underline firms up on hover. */
+html[data-domain-live="true"] .prose-link,
+html[data-domain-live="true"] footer a,
+html[data-domain-live="true"] .nav-panel a {
+  transition:
+    color var(--dur-fast) var(--ease-instrument),
+    text-decoration-color var(--dur-fast) var(--ease-instrument);
+}
+
+/* Keyboard focus: brighter glacier ring, readable on the obsidian canvas. */
+html[data-domain-live="true"] :focus-visible {
+  outline-color: var(--accent-hover);
+}
+html[data-domain-live="true"] .btn-primary:focus-visible,
+html[data-domain-live="true"] .btn-secondary:focus-visible,
+html[data-domain-live="true"] .btn-line:focus-visible {
+  outline-offset: 4px;
+}
+
+/* Founder card: contact row sits on its own hairline; name reads a touch tighter. */
+html[data-domain-live="true"] #team .team-card .trust-title {
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+html[data-domain-live="true"] #team .team-card > p.page-sub:last-child {
+  margin-top: 20px !important;
+  padding-top: 16px;
+  border-top: 1px solid var(--obsidian-hairline);
+}
+
+@media (max-width: 640px) {
+  /* Section headings keep an even rag on narrow screens. */
+  html[data-domain-live="true"] .sec-h2 {
+    line-height: 1.12;
+  }
+  /* Founder contact links reach a comfortable touch height. */
+  html[data-domain-live="true"] #team .team-card .prose-link {
+    display: inline-block;
+    padding-block: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-domain-live="true"] .offer-card,
+  html[data-domain-live="true"] .trust-card,
+  html[data-domain-live="true"] .workflow-step,
+  html[data-domain-live="true"] .team-card,
+  html[data-domain-live="true"] .booking-band,
+  html[data-domain-live="true"] .prose-link {
+    transition: none;
+  }
+}
