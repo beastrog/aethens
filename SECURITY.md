@@ -81,5 +81,5 @@ vulnerability in Discussions while it is unfixed.
 
 ## Supported versions
 
-The version in this tree is `0.4.0`. Security fixes land on `main` and in the most recent
+The version in this tree is `0.4.1`. Security fixes land on `main` and in the most recent
 published release. `v0.3.0` is the latest tag until `v0.4.0` is published.

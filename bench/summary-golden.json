@@ -1,6 +1,6 @@
 {
   "schema": "aethens-summary/v1",
-  "tool_version": "0.4.0",
+  "tool_version": "0.4.1",
   "budget": "smoke",
   "seed": 0,
   "checks_run": [

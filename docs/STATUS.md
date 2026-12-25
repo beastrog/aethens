@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-24. Package version in this tree is 0.4.0. The current
+Last updated: 2026-12-24. Package version in this tree is 0.4.1. The current
 published release is 0.4.0, on PyPI and GitHub Releases (`v0.4.0`, published
 2026-12-23), and `pip install aethens` installs 0.4.0.
 

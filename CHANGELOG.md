@@ -4,6 +4,10 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-25
+
+Refresh package README and metadata; no runtime or check-semantics changes.
+
 ## [0.4.0] - 2026-12-23
 
 Package version 0.4.0. Not tagged and not published in this change. Until the maintainer publishes `v0.4.0`, `pip install aethens` still serves 0.3.0. D-098, D-100, D-101, D-103 and D-105 were approved by Ani Dey on 2026-12-23.

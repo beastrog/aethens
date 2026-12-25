@@ -14,7 +14,7 @@ Execution-based QA for AI eval verifiers and RL environments: it runs the tests 
 [![License](https://img.shields.io/badge/license-Apache--2.0-1f6feb.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](pyproject.toml)
 
-[Site](https://beastrog.github.io/aethens/) · [Ledger](https://beastrog.github.io/aethens/ledger/) · [Docs](docs/README.md) · [PyPI 0.4.0](https://pypi.org/project/aethens/0.4.0/)
+[Site](https://beastrog.github.io/aethens/) · [Ledger](https://beastrog.github.io/aethens/ledger/) · [Docs](docs/README.md) · [PyPI 0.4.1](https://pypi.org/project/aethens/0.4.1/)
 
 </div>
 
@@ -40,7 +40,7 @@ Harness commands: [docs/reproduce-findings.md](docs/reproduce-findings.md). Poli
 
 ## Quickstart
 
-Needs Docker and Python 3.11+. `pip install aethens` installs `0.4.0` from PyPI ([`v0.4.0`](https://github.com/beastrog/aethens/releases/tag/v0.4.0) release).
+Needs Docker and Python 3.11+. `pip install aethens` installs `0.4.1` from PyPI ([`v0.4.1`](https://github.com/beastrog/aethens/releases/tag/v0.4.1) release).
 
 ```sh
 pip install aethens
@@ -88,10 +88,10 @@ Importers for MBPP+, HumanEval+, BigCodeBench, SWE-bench, and mapped SWE-style J
 
 ## GitHub Action
 
-[Marketplace](https://github.com/marketplace/actions/aethens-audit), pin `v0.4.0`:
+[Marketplace](https://github.com/marketplace/actions/aethens-audit), pin `v0.4.1`:
 
 ```yaml
-- uses: beastrog/aethens@v0.4.0
+- uses: beastrog/aethens@v0.4.1
   with:
     path: path/to/tasks
     budget: standard
