@@ -45,8 +45,8 @@ aethens = "aethens.cli:main"
 
 [dependency-groups]
 dev = [
-  "ruff==0.17.7",
-  "mypy==2.4.1",
+  "ruff==0.17.8",
+  "mypy==2.5.0",
   "pytest==9.2.0",
   "jsonschema==4.26.0",
   "types-PyYAML==6.0.12.20261113",
