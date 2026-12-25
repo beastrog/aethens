@@ -147,14 +147,22 @@
     "2026-12-22": {
       "count": 19,
       "uniques": 6
+    },
+    "2026-12-23": {
+      "count": 17,
+      "uniques": 5
+    },
+    "2026-12-24": {
+      "count": 21,
+      "uniques": 7
     }
   },
   "all_time": {
-    "count": 414,
-    "uniques": 168
+    "count": 452,
+    "uniques": 180
   },
   "window_14d": {
-    "count": 104,
-    "uniques": 18
+    "count": 130,
+    "uniques": 25
   }
 }
