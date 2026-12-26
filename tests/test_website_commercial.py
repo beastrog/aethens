@@ -107,7 +107,8 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     assert "$2,000" not in text
     assert "contract verifier-QA" in text
     assert "50\u2013100 tasks" in text
-    assert "2 business days" in text
+    assert "2 business days" not in text
+    assert "2-day" not in text
     assert "5 business days" in text
     assert "Monthly QA Retainer" in text
     assert "Enterprise" not in text
