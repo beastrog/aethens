@@ -119,7 +119,7 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
     assert "Day 1" in workflow
     assert "Days 2" in workflow
-    assert "Days 220136" in workflow
+    assert "Days 2\u20136" in workflow
     assert "Day 8" in workflow
     assert "Day 10" in workflow
     assert "Day 4" not in workflow
