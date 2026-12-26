@@ -9,17 +9,17 @@ const steps = [
     body: "Confirm the suite, languages, and what a finding must include. NDA first if the tasks are private.",
   },
   {
-    day: "Days 2–3",
+    day: "Days 2–6",
     title: "Isolated sandbox and manual audit",
     body: "Run the checks in a Docker sandbox with no outbound network, then review the verifier by hand.",
   },
   {
-    day: "Day 4",
+    day: "Day 8",
     title: "Ranked report, repros, and fix diffs",
     body: "Severity-ranked findings, a one-line repro for each, and suggested fix diffs.",
   },
   {
-    day: "Day 5",
+    day: "Day 10",
     title: "CI gate and engineering handoff",
     body: "Wire the gate, then a 20-minute engineering handoff on the report and the remaining limits.",
   },
@@ -41,10 +41,10 @@ const steps = [
   }
   <div class="rail" style="padding:64px 0;">
     <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Turnaround</p>
-    <h2 id="workflow-heading" class="sec-h2">Four steps. 5 business days for a 25-task pilot or for 50–100 tasks.</h2>
+    <h2 id="workflow-heading" class="sec-h2">Four steps. 5 business days for a 25-task pilot, 10 for 50–100 tasks.</h2>
     <p class="page-sub">
-      The day labels below are for a 50–100 task audit (5 business days). A 25-task pilot follows
-      the same four steps, also within 5 business days.
+      The day labels below are for a 50–100 task audit (10 business days). A 25-task pilot follows
+      the same four steps, within 5 business days.
     </p>
     <ol class="workflow-steps">
       {

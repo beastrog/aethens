@@ -110,6 +110,7 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     assert "2 business days" not in text
     assert "2-day" not in text
     assert "5 business days" in text
+    assert "10 business days" in text
     assert "Monthly QA Retainer" in text
     assert "Enterprise" not in text
     assert "SLA" not in text
@@ -118,8 +119,13 @@ def test_pricing_copy_uses_starting_anchors_only() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
     assert "Day 1" in workflow
     assert "Days 2" in workflow
-    assert "Day 4" in workflow
-    assert "Day 5" in workflow
+    assert "Days 2–6" in workflow
+    assert "Day 8" in workflow
+    assert "Day 10" in workflow
+    assert "Day 4" not in workflow
+    assert "Day 5" not in workflow
+    assert "10 business days" in workflow
+    assert "within 5 business days" in workflow
     trust = TRUST.read_text(encoding="utf-8")
     assert "7-day deletion" in trust
     assert "no outbound network" in trust.lower() or "No outbound network" in trust
