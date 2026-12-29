@@ -36,7 +36,27 @@ export const contactEmail = "adey@aethens.dev";
  */
 export const BOOKING_URL = "";
 
-export const bookingMailto = `mailto:${contactEmail}?subject=${encodeURIComponent("Aethens Verifier Audit")}`;
+/**
+ * Prefilled pilot inquiry. Every aethens.dev mailto CTA opens with this subject
+ * and a short body asking for the suite name, task count, and harness.
+ */
+export const pilotMailtoSubject = "Aethens 25-task pilot";
+export const pilotMailtoBody = [
+  "Hi Ani,",
+  "",
+  "I'd like to talk about an Aethens verifier audit.",
+  "",
+  "Suite name:",
+  "Approximate task count:",
+  "Harness (for example pytest, Harbor, or a custom grader):",
+  "",
+  "Thanks,",
+].join("\n");
+
+export const bookingMailto = `mailto:${contactEmail}?subject=${encodeURIComponent(pilotMailtoSubject)}&body=${encodeURIComponent(pilotMailtoBody)}`;
+
+/** Public sample of a 25-task pilot report, redacted. Served only on the aethens.dev build. */
+export const sampleReportHref = "/sample-report.pdf";
 
 /** Public CTA target: mailto while BOOKING_URL is empty. */
 export const bookingHref = BOOKING_URL.trim() === "" ? bookingMailto : BOOKING_URL.trim();

@@ -1,6 +1,7 @@
 ---
 import Page from "../layouts/Page.astro";
 import Hero from "../components/Hero.astro";
+import RunItYourself from "../components/RunItYourself.astro";
 import FindingsStrip from "../components/FindingsStrip.astro";
 import HomeChecks from "../components/HomeChecks.astro";
 import Observatory from "../components/Observatory.astro";
@@ -48,6 +49,7 @@ const pageDescription = DOMAIN_LIVE
 
 <Page title={pageTitle} description={pageDescription}>
   <Hero />
+  <RunItYourself />
   {DOMAIN_LIVE ? <FindingsStrip /> : null}
   <section class="band">
     <div class="rail split-stage">

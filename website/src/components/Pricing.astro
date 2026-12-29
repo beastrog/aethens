@@ -1,5 +1,5 @@
 ---
-import { bookingHref } from "../config/site";
+import { bookingHref, sampleReportHref } from "../config/site";
 ---
 
 <section id="offers" class="band" aria-labelledby="offers-heading">
@@ -9,6 +9,9 @@ import { bookingHref } from "../config/site";
     <p class="page-sub">
       The open-source CLI stays Apache-2.0. Paid work is a written engagement scoped to your suite.
       Every engagement can run in zero-data-sharing mode: you run Aethens, I only see the report.
+    </p>
+    <p class="page-sub offer-compare">
+      Fixed public price. 25 tasks in 5 business days. The open-source tool is yours to keep running.
     </p>
     <div class="offer-grid offer-grid--three">
       <article class="offer-card">
@@ -23,6 +26,9 @@ import { bookingHref } from "../config/site";
         </p>
         <p class="offer-action">
           <a class="btn-primary" href={bookingHref}>Request a 25-task pilot</a>
+        </p>
+        <p class="offer-action offer-sample">
+          <a class="prose-link" href={sampleReportHref}>See a sample report (PDF, redacted)</a>
         </p>
       </article>
       <article class="offer-card">

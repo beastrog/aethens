@@ -1,0 +1,109 @@
+---
+/**
+ * DOMAIN_LIVE-only slim announcement bar. Rendered above the sticky header.
+ * Dismissal is remembered per browser in localStorage.
+ */
+
+const base = import.meta.env.BASE_URL;
+---
+
+<div class="launch-bar" data-launch-bar role="region" aria-label="Announcement">
+      <div class="rail launch-bar-inner">
+        <a class="launch-bar-link" href={`${base}#offers`}>
+          <span class="launch-bar-dot" aria-hidden="true"></span>
+          <span>Now booking January 2027 verifier pilots</span>
+          <span class="launch-bar-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <button type="button" class="launch-bar-close" data-launch-bar-close aria-label="Dismiss announcement">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M2 2l8 8M10 2l-8 8"></path>
+          </svg>
+        </button>
+      </div>
+</div>
+
+<style>
+  .launch-bar {
+    position: relative;
+    background:
+      linear-gradient(90deg, rgba(86, 170, 240, 0.1), rgba(126, 196, 232, 0.04) 50%, rgba(86, 170, 240, 0.1)),
+      #05070b;
+    border-bottom: 1px solid rgba(126, 196, 232, 0.16);
+    color: #dbe7f3;
+    font-size: 0.82rem;
+  }
+  .launch-bar[hidden] {
+    display: none;
+  }
+  .launch-bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    position: relative;
+  }
+  .launch-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #dbe7f3;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    padding: 4px 32px;
+  }
+  .launch-bar-link:hover span:nth-child(2) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .launch-bar-link:focus-visible,
+  .launch-bar-close:focus-visible {
+    outline: 2px solid #9fd3f2;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  .launch-bar-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7ec4e8;
+    box-shadow: 0 0 0 3px rgba(126, 196, 232, 0.18);
+    flex: none;
+  }
+  .launch-bar-arrow {
+    color: #9fd3f2;
+    transition: transform 160ms ease;
+  }
+  .launch-bar-link:hover .launch-bar-arrow {
+    transform: translateX(2px);
+  }
+  .launch-bar-close {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #a7b4c4;
+    cursor: pointer;
+  }
+  .launch-bar-close:hover {
+    color: #e8eef6;
+    background: rgba(186, 206, 226, 0.08);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .launch-bar-arrow {
+      transition: none;
+    }
+    .launch-bar-link:hover .launch-bar-arrow {
+      transform: none;
+    }
+  }
+</style>
