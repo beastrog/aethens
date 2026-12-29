@@ -1,6 +1,8 @@
 ---
 import Base from "./Base.astro";
 import Header from "../components/Header.astro";
+import LaunchBar from "../components/LaunchBar.astro";
+import { DOMAIN_LIVE } from "../config/site";
 import Footer from "../components/Footer.astro";
 import DocsNav from "../components/DocsNav.astro";
 
@@ -13,6 +15,28 @@ const { title, description, current } = Astro.props;
 ---
 
 <Base title={`${title} - Aethens`} description={description}>
+  {DOMAIN_LIVE ? <LaunchBar /> : null}
+  {DOMAIN_LIVE ? (
+    <script is:inline>
+      (function () {
+        var bar = document.querySelector("[data-launch-bar]");
+        if (!bar) return;
+        var key = "aethens-launch-bar-dismissed";
+        try {
+          if (localStorage.getItem(key) === "1") bar.hidden = true;
+        } catch (e) {}
+        var close = bar.querySelector("[data-launch-bar-close]");
+        if (close) {
+          close.addEventListener("click", function () {
+            bar.hidden = true;
+            try {
+              localStorage.setItem(key, "1");
+            } catch (e) {}
+          });
+        }
+      })();
+    </script>
+  ) : null}
   <Header />
   <main id="main">
     <div class="rail spec-layout">

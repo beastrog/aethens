@@ -1,6 +1,6 @@
 ---
 import { assetUrl } from "../lib/asset";
-import { DOMAIN_LIVE, bookingHref, sampleReportHref } from "../config/site";
+import { DOMAIN_LIVE, bookingHref, sampleReportHref, packageTag, repoUrl } from "../config/site";
 import MonolithMedia from "./MonolithMedia.astro";
 
 const base = import.meta.env.BASE_URL;
@@ -34,7 +34,18 @@ const base = import.meta.env.BASE_URL;
   }
   <div class="hero-scrim" aria-hidden="true"></div>
   <div class="hero-copy">
-    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Verifier auditor · Apache-2.0</p>
+    {
+      DOMAIN_LIVE ? (
+        <div class="hero-eyebrow-row">
+          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Verifier auditor · Apache-2.0</p>
+          <a class="release-chip" href={`${repoUrl}/releases/tag/${packageTag}`}>
+            <span class="release-chip-dot" aria-hidden="true"></span>{packageTag} out
+          </a>
+        </div>
+      ) : (
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Verifier auditor · Apache-2.0</p>
+      )
+    }
     <h1 id="hero-heading" class="hero-h1">The score is only as honest as the tests.</h1>
     {
       DOMAIN_LIVE ? (
