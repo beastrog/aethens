@@ -1,6 +1,6 @@
 ---
 import BrandMark from "./BrandMark.astro";
-import { DOMAIN_LIVE, contactEmail, discussionsUrl, packageTag, repoUrl } from "../config/site";
+import { DOMAIN_LIVE, bookingHref, contactEmail, discussionsUrl, packageTag, repoUrl } from "../config/site";
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -46,7 +46,7 @@ const base = import.meta.env.BASE_URL;
         <a href="https://github.com/beastrog/aethens/blob/main/docs/DISCLOSURE.md">DISCLOSURE.md</a>
         {
           DOMAIN_LIVE ? (
-            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+            <a href={bookingHref}>{contactEmail}</a>
           ) : null
         }
       </div>

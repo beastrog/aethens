@@ -1,6 +1,6 @@
 ---
 import { assetUrl } from "../lib/asset";
-import { DOMAIN_LIVE, bookingHref } from "../config/site";
+import { DOMAIN_LIVE, bookingHref, sampleReportHref } from "../config/site";
 import MonolithMedia from "./MonolithMedia.astro";
 
 const base = import.meta.env.BASE_URL;
@@ -60,6 +60,7 @@ const base = import.meta.env.BASE_URL;
           <>
             <a class="btn-primary" href={bookingHref}>Request a verifier audit</a>
             <a class="btn-secondary" href={`${base}ledger/`}>Open the Ledger</a>
+            <a class="btn-secondary" href={sampleReportHref}>See a sample report</a>
           </>
         ) : (
           <>

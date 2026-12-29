@@ -51,7 +51,8 @@ def test_booking_url_falls_back_to_adey_mailbox() -> None:
     assert 'export const BOOKING_URL = "";' in text
     assert 'export const contactEmail = "adey@aethens.dev";' in text
     assert "mailto:" in text
-    assert "Aethens Verifier Audit" in text
+    assert "Aethens 25-task pilot" in text
+    assert "Suite name:" in text and "Approximate task count:" in text
     assert "ani@aethens.dev" not in text
     assert "calendly" not in text.lower()
     for path in (HERO, HEADER, CLOSING, PRICING, BOOKING, AUDITS):
