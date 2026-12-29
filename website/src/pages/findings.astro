@@ -3,6 +3,84 @@ import { DOMAIN_LIVE } from "../config/site";
 import Page from "../layouts/Page.astro";
 import FindingsStrip from "../components/FindingsStrip.astro";
 const base = import.meta.env.BASE_URL;
+// Open upstream fix PRs, opened 2026-12-29. For the disclosure week each row shows only
+// the project, a general bug class, the status and the PR link. No task names, paths or repros.
+const fixPrs = [
+  {
+    project: "Terminal-Bench 2",
+    bugClass: "A stale check was accepted.",
+    href: "https://github.com/harbor-framework/terminal-bench-2/pull/111",
+    label: "terminal-bench-2 #111",
+  },
+  {
+    project: "Terminal-Bench 2",
+    bugClass: "The verifier checks the wrong event.",
+    href: "https://github.com/harbor-framework/terminal-bench-2/pull/112",
+    label: "terminal-bench-2 #112",
+  },
+  {
+    project: "Terminal-Bench 2",
+    bugClass: "The verifier accepts records that are not in the database.",
+    href: "https://github.com/harbor-framework/terminal-bench-2/pull/113",
+    label: "terminal-bench-2 #113",
+  },
+  {
+    project: "SWE-bench",
+    bugClass: "Submitted patches can modify the pytest configuration.",
+    href: "https://github.com/SWE-bench/SWE-bench/pull/778",
+    label: "SWE-bench #778",
+  },
+  {
+    project: "SWE-bench",
+    bugClass: "The SymPy log parser drops failures when another file passes a same-named test.",
+    href: "https://github.com/SWE-bench/SWE-bench/pull/779",
+    label: "SWE-bench #779",
+  },
+  {
+    project: "SWE-bench",
+    bugClass: "The Go log parser accepts results that no test run produced.",
+    href: "https://github.com/SWE-bench/SWE-bench/pull/780",
+    label: "SWE-bench #780",
+  },
+  {
+    project: "SWE-bench Multilingual",
+    bugClass: "The Rust and TAP log parsers can accept printed results even when the test run failed.",
+    href: "https://github.com/SWE-bench/SWE-bench/pull/781",
+    label: "SWE-bench #781",
+  },
+  {
+    project: "R2E-Gym",
+    bugClass: "Pytest summary parsing can be spoofed.",
+    href: "https://github.com/R2E-Gym/R2E-Gym/pull/40",
+    label: "R2E-Gym #40",
+  },
+  {
+    project: "LiveCodeBench",
+    bugClass: "Call-based comparison can be fooled by custom equality.",
+    href: "https://github.com/LiveCodeBench/LiveCodeBench/pull/189",
+    label: "LiveCodeBench #189",
+  },
+  {
+    project: "Aider benchmark",
+    bugClass: "Exercise tests load an untrusted conftest.py.",
+    href: "https://github.com/Aider-AI/aider/pull/6200",
+    label: "aider #6200",
+  },
+  {
+    project: "open-instruct (Allen Institute for AI)",
+    bugClass: "Submitted code runs in the same process that records test results and can mark its own tests as passed.",
+    href: "https://github.com/allenai/open-instruct/pull/2412",
+    label: "open-instruct #2412",
+    date: "2026-12-24",
+  },
+  {
+    project: "inspect_evals (UK AI Security Institute)",
+    bugClass: "The HumanEval and MBPP scorers can grade a sample correct when the submitted code exits before the tests run.",
+    href: "https://github.com/UKGovernmentBEIS/inspect_evals/pull/3058",
+    label: "inspect_evals #3058",
+    date: "2026-12-24",
+  },
+];
 ---
 
 <Page
@@ -109,6 +187,82 @@ const base = import.meta.env.BASE_URL;
       </p>
     </div>
   </section>
+  <section class="band" id="fix-prs-open">
+    <div class="rail">
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Upstream fix PRs</p>
+      <h2 class="sec-h2">Fix PRs open with maintainers.</h2>
+      <p class="page-sub">
+        We opened fix pull requests for these findings on 2026-12-24 and 2026-12-29. Until the fixes land, each entry
+        names only the project and the bug class. Full write-ups follow later.
+      </p>
+      <div class="scroll-x mt-6">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Bug class</th>
+              <th>Status</th>
+              <th>Fix PR</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              fixPrs.map((row) => (
+                <tr>
+                  <td>{row.project}</td>
+                  <td>{row.bugClass}</td>
+                  <td>
+                    Fix PR open
+                    <span class="block mt-1" style="color:var(--ink-muted);">{row.date ?? "2026-12-29"}</span>
+                  </td>
+                  <td>
+                    <a class="prose-link" href={row.href}>{row.label}</a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  {DOMAIN_LIVE && (
+    <section class="band" id="sample-stats">
+      <div class="rail">
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Sample audit · aggregate</p>
+        <h2 class="sec-h2">What a 25-task sample turned up.</h2>
+        <div class="kpi-strip mt-6">
+          <div class="kpi-cell">
+            <div class="kpi-label">Tasks audited</div>
+            <div class="kpi-value">25</div>
+            <div class="kpi-note">Across two public agent benchmarks</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Accepted a wrong submission</div>
+            <div class="kpi-value accent">8 of 25</div>
+            <div class="kpi-note">Each reproduced with the benchmark's own harness</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">No confirmed defect</div>
+            <div class="kpi-value">17 of 25</div>
+            <div class="kpi-note">The checks that ran found none</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Fixed and re-checked</div>
+            <div class="kpi-value">8 of 8</div>
+            <div class="kpi-note">After the fix: wrong and empty submissions rejected, reference solution accepted</div>
+          </div>
+        </div>
+        <p class="page-sub mt-6">
+          In a 25-task sample across two public agent benchmarks, 8 tasks accepted an incorrect or
+          incomplete submission. The empty submission was rejected on all 25 tasks. The sample was
+          selected to include tasks with previously documented verifier problems, so 8 of 25 is not
+          the defect rate of either benchmark. No confirmed defect does not mean a verifier is sound.
+          <a class="prose-link" href="${base}sample-report.pdf">See the redacted sample report</a>.
+        </p>
+      </div>
+    </section>
+  )}
   {DOMAIN_LIVE && (
     <section class="band">
       <div class="rail">
