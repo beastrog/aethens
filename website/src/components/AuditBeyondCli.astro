@@ -1,0 +1,168 @@
+---
+import { DOMAIN_LIVE, bookingHref, sampleReportHref } from "../config/site";
+
+/**
+ * DOMAIN_LIVE-only: contrasts the free CLI with the hands-on paid audit.
+ */
+const added = [
+  {
+    title: "An engineer reads the verifier",
+    body: "I review the verifier logic by hand and separate real defects from artifacts of the audit setup.",
+  },
+  {
+    title: "Extra attempts to fool the grader",
+    body: "Beyond the built-in checks, I try incorrect and incomplete submissions to see whether a verifier still gives them a pass.",
+  },
+  {
+    title: "Your harness, your languages",
+    body: "Hands-on runs on Harbor tasks in Python, Go, TypeScript, JavaScript, and Rust, and on custom grader harnesses, with results reproduced in your suite's own harness.",
+  },
+  {
+    title: "Only findings that survive triage",
+    body: "Severity-ranked findings, each with the observed result, a one-line repro, a seed, a confidence level, and its limits. Every task gets a KEEP, FIX, or DROP verdict.",
+  },
+  {
+    title: "Fixes and a CI gate",
+    body: "Suggested fix diffs for confirmed defects, plus wiring for the Aethens GitHub Action gate in your repository.",
+  },
+  {
+    title: "A 20-minute walkthrough",
+    body: "We go through the report together, including the remaining limits and what was deliberately not checked.",
+  },
+];
+---
+
+{
+  DOMAIN_LIVE ? (
+    <section id="beyond-cli" class="band" aria-labelledby="beyond-cli-heading">
+      <div class="rail beyond-inner">
+        <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Free CLI vs. paid audit</p>
+        <h2 id="beyond-cli-heading" class="sec-h2">The CLI is the floor, not the audit.</h2>
+        <p class="page-sub">
+          The open-source tool runs the same automated checks for everyone. In a paid audit, an
+          engineer takes it from there.
+        </p>
+        <div class="beyond-grid">
+          <article class="trust-card beyond-free">
+            <p class="kicker">Free</p>
+            <h3 class="beyond-title">Run the open-source tool.</h3>
+            <ul class="beyond-list">
+              <li>The Apache-2.0 CLI and GitHub Action, on your machine or your own CI runners.</li>
+              <li>Automated checks C001–C008. On Harbor tasks, that is the static C008 scan.</li>
+              <li>A report with findings, repro commands, and the limits of each check.</li>
+            </ul>
+          </article>
+          <article class="trust-card beyond-paid">
+            <p class="kicker beyond-paid-label">Paid audit</p>
+            <h3 class="beyond-title">Get a hands-on audit.</h3>
+            <ul class="beyond-added">
+              {
+                added.map((item) => (
+                  <li>
+                    <h4>{item.title}</h4>
+                    <p>{item.body}</p>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="beyond-actions">
+              <a class="btn-primary" href={bookingHref}>Request a 25-task pilot</a>
+              <a class="prose-link" href={sampleReportHref}>See a sample report (PDF, redacted)</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  ) : null
+}
+
+<style>
+  .beyond-inner {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  .beyond-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 20px;
+    margin-top: 32px;
+  }
+  .beyond-grid .trust-card {
+    padding: 32px 28px;
+    border-left: 1px solid var(--border);
+    min-width: 0;
+  }
+  .beyond-grid .beyond-paid {
+    border-color: var(--accent-border);
+    border-top: 2px solid var(--accent);
+  }
+  .beyond-paid-label {
+    color: var(--accent-hover);
+  }
+  .beyond-title {
+    margin: 12px 0 20px;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: var(--ink-primary);
+  }
+  .beyond-list,
+  .beyond-added {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .beyond-list li {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    color: var(--ink-secondary);
+    line-height: 1.6;
+  }
+  .beyond-added {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+  .beyond-added li {
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+  }
+  .beyond-added h4 {
+    margin: 0 0 6px;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-primary);
+  }
+  .beyond-added p {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .beyond-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 16px;
+  }
+  @media (max-width: 860px) {
+    .beyond-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .beyond-inner {
+      padding-top: 48px;
+      padding-bottom: 48px;
+    }
+    .beyond-added {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .beyond-grid .trust-card {
+      padding: 24px 20px;
+    }
+  }
+</style>
