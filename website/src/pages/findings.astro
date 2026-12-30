@@ -1,5 +1,5 @@
 ---
-import { DOMAIN_LIVE } from "../config/site";
+import { DOMAIN_LIVE, sampleReportHref } from "../config/site";
 import Page from "../layouts/Page.astro";
 import FindingsStrip from "../components/FindingsStrip.astro";
 const base = import.meta.env.BASE_URL;
@@ -258,7 +258,7 @@ const fixPrs = [
           incomplete submission. The empty submission was rejected on all 25 tasks. The sample was
           selected to include tasks with previously documented verifier problems, so 8 of 25 is not
           the defect rate of either benchmark. No confirmed defect does not mean a verifier is sound.
-          <a class="prose-link" href="${base}sample-report.pdf">See the redacted sample report</a>.
+          <a class="prose-link" href={sampleReportHref}>See the redacted sample report</a>.
         </p>
       </div>
     </section>

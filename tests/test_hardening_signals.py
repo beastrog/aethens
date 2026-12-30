@@ -245,8 +245,9 @@ def test_an_ordinary_error_lets_running_tasks_finish(tmp_path: Path) -> None:
 # --- the command -------------------------------------------------------------------------------
 
 SLEEPER = """\
-import pathlib, sys, time
-pathlib.Path(sys.argv[1], f"started-{time.monotonic_ns()}").touch()
+import os, pathlib, sys, time
+# Parallel processes can read the same clock value; each process needs its own marker.
+pathlib.Path(sys.argv[1], f"started-{os.getpid()}-{time.monotonic_ns()}").touch()
 time.sleep(120)
 """
 
@@ -304,15 +305,28 @@ def test_a_stopped_local_audit_leaves_nothing_behind(
     suite = _suite(tmp_path, [sys.executable, "tests/sleeper.py", str(marks)], jobs)
     temp = tmp_path / "temp"
     proc = _audit(suite, temp, "--unsafe-local", "--jobs", str(jobs))
-    _wait_for(lambda: len(list(marks.iterdir())), jobs, proc)
-    for signum in signals:
-        proc.send_signal(signum)
-        time.sleep(0.05)
-    _out, err = proc.communicate(timeout=10)
-    assert proc.returncode == 2, err
-    assert "Traceback" not in err
-    assert list(temp.iterdir()) == []
-    assert len(list(marks.iterdir())) == jobs, "a run started after the signal"
+    try:
+        _wait_for(lambda: len(list(marks.iterdir())), jobs, proc)
+        for signum in signals:
+            proc.send_signal(signum)
+            time.sleep(0.05)
+        _out, err = proc.communicate(timeout=10)
+        assert proc.returncode == 2, err
+        assert "Traceback" not in err
+        assert list(temp.iterdir()) == []
+        assert len(list(marks.iterdir())) == jobs, "a run started after the signal"
+    finally:
+        # A failed assertion must not leave the audit and its sleepers running.
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGTERM)
+            try:
+                proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate()
+        for stream in (proc.stdout, proc.stderr):
+            if stream is not None:
+                stream.close()
 
 
 def test_an_ignored_sighup_stays_ignored() -> None:
