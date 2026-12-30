@@ -1,0 +1,79 @@
+---
+import { DOMAIN_LIVE, contactEmail } from "../config/site";
+
+const body = [
+  "Hi Ani,",
+  "",
+  "I'd like to talk about an independent Delivery Acceptance audit.",
+  "",
+  "Batch size:",
+  "Languages:",
+  "Harness (for example Harbor, pytest, or a custom harness):",
+  "",
+  "Thanks,",
+].join("\n");
+
+const acceptanceHref =
+  "mailto:" +
+  contactEmail +
+  "?subject=" +
+  encodeURIComponent("Aethens delivery acceptance") +
+  "&body=" +
+  encodeURIComponent(body);
+---
+
+{
+  DOMAIN_LIVE ? (
+    <article id="delivery-acceptance" class="offer-card delivery-card">
+      <div class="delivery-main">
+        <p class="kicker">Before handover</p>
+        <h3 class="sec-h2 offer-title">Delivery Acceptance</h3>
+        <p class="page-sub">
+          Before a batch of RL environment or coding tasks is accepted and paid for, Aethens
+          independently audits the batch. Each task gets an accept, reject, or needs-fix result,
+          with repros and suggested fixes.
+        </p>
+        <p class="delivery-neutral">Independent acceptance. Either the buyer or the vendor can commission it.</p>
+      </div>
+      <div class="delivery-side">
+        <p class="offer-anchor">Pricing on request</p>
+        <a class="btn-secondary" href={acceptanceHref}>Ask about Delivery Acceptance</a>
+      </div>
+    </article>
+  ) : null
+}
+
+<style>
+  .delivery-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 24px 40px;
+    align-items: center;
+    margin-top: 24px;
+    padding: 32px 28px;
+  }
+  .delivery-card .page-sub,
+  .delivery-neutral {
+    margin-top: 12px;
+  }
+  .delivery-neutral {
+    margin-bottom: 0;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+  .delivery-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .delivery-side .offer-anchor {
+    margin-top: 0;
+  }
+  @media (max-width: 760px) {
+    .delivery-card {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 24px 20px;
+    }
+  }
+</style>
